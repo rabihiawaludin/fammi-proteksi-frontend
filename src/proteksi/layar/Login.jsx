@@ -102,9 +102,9 @@ export default function Login() {
             {loading ? "Masuk..." : "Masuk"}
           </button>
 
-          <p className={css.hint}>
+          {/* <p className={css.hint}>
             Contoh: <code>ortu.demo</code> / <code>kirana.pratama</code> · sandi <code>password</code>
-          </p>
+          </p> */}
         </form>
 
         <p className={css.foot}>Orang tua dan siswa bisa pasang ke layar utama HP.</p>
