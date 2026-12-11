@@ -1150,3 +1150,227 @@
 .layar :global .hp-misidunia b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
 .layar :global .hp-misidunia .hp-cd { font-size: 12px; line-height: 16px; }
 .layar :global .hp-tagmisi { display: inline-flex; align-items: center; height: 24px; margin-bottom: 4px; padding: 0 12px; border-radius: 999px; background: #fff4d6; color: #8a5a00; font-size: 12px; line-height: 16px; font-weight: 600; }
+
+/* ---------- Checklist Figma: kartu indikator + pendampingan di rumah ---------- */
+.layar :global .hp-kartuind { gap: 12px; display: flex; flex-direction: column; }
+.layar :global .hp-indkepala { display: flex; align-items: center; gap: 8px; }
+.layar :global .hp-indikon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-ungu-tipis);
+  color: var(--sp-ungu);
+}
+.layar :global .hp-indjudul {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--sp-ungu);
+}
+.layar :global .hp-indteks {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--sp-tinta);
+}
+.layar :global .hp-indpill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.layar :global .hp-pill.aspek {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-ungu-tipis);
+  color: var(--sp-ungu);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.layar :global .hp-pendamping {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 12px;
+  box-shadow: 0 -1px 0 var(--sp-garis);
+}
+.layar :global .hp-tahap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.layar :global .hp-tahap li { margin: 0; }
+/* Figma: [centang] Tahap N deskripsi — satu baris horizontal, sejajar. */
+.layar :global .hp-tahapisi {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.layar :global .hp-tahapteks {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--sp-tinta);
+}
+.layar :global .hp-tahapteks b {
+  display: inline;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--sp-tinta);
+}
+/* Kotak centang bulat: sejajar baris pertama teks (line-height 20). */
+.layar :global .hp-tahap .hp-tahapcek,
+.layar :global input.hp-tahapcek[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  align-self: flex-start;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-abu-3) center / 12px 12px no-repeat;
+  cursor: pointer;
+}
+.layar :global .hp-tahap .hp-tahapcek:hover,
+.layar :global input.hp-tahapcek[type="checkbox"]:hover {
+  background-color: var(--sp-ungu-tipis);
+}
+.layar :global .hp-tahap .hp-tahapcek:checked,
+.layar :global input.hp-tahapcek[type="checkbox"]:checked {
+  background-color: var(--sp-ungu);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+}
+.layar :global .hp-tahap .hp-tahapcek:focus-visible,
+.layar :global input.hp-tahapcek[type="checkbox"]:focus-visible {
+  outline: var(--sp-fokus);
+  outline-offset: 2px;
+}
+.layar :global .hp-tahap li.beres .hp-tahapteks,
+.layar :global .hp-tahap li.beres .hp-tahapteks b { color: var(--sp-tinta-2); }
+.layar :global .hp-btn-hijau {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-hijau);
+  color: var(--sp-putih);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.layar :global .hp-btn-hijau:active { transform: scale(0.98); }
+/* Figma: belum semua tahap → Tandai Selesai (hijau lembut, belum aktif). */
+.layar :global .hp-btn-tandai {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-hijau-tipis);
+  color: var(--sp-hijau);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: default;
+}
+.layar :global .hp-btn-tandai:disabled { opacity: 1; }
+.layar :global .hp-tahaptercatat {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--sp-hijau-tipis);
+  color: var(--sp-hijau);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Lembar penilaian Figma (setelah Selesai, Isi Catatan). */
+.layar :global .hp-lembarnilai { display: flex; flex-direction: column; gap: 16px; }
+.layar :global .hp-nilaiopsi { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.layar :global .hp-nilaibtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-abu);
+  color: var(--sp-tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.layar :global .hp-nilaibtn.on {
+  background: var(--sp-ungu-tipis);
+  color: var(--sp-ungu);
+}
+.layar :global .hp-nilaidot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sp-putih);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.layar :global .hp-nilaibtn.on .hp-nilaidot {
+  background: var(--sp-ungu);
+}
+.layar :global .hp-nilaibtn.on .hp-nilaidot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sp-putih);
+}
+.layar :global .hp-nilaibtn:disabled { opacity: 0.6; cursor: default; }
+.layar :global .hp-catatanteks {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sp-abu);
+  color: var(--sp-tinta);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+  min-height: 96px;
+}
+.layar :global .hp-catatanteks:focus { outline: var(--sp-fokus); outline-offset: 1px; }
+.layar :global .hp-catatanteks:disabled { opacity: 0.6; }

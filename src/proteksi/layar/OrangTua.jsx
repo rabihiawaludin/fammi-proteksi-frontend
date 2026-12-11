@@ -332,7 +332,13 @@ export default function OrangTua() {
 
   // ---------- checklist ----------
   function centangTugas(butir, selesai) {
-    ubahCentang(butir.id, selesai);
+    // Live: kirim butir lengkap supaya tahap saran (belum punya apiId) ikut upsert ke API.
+    ubahCentang(butir.id, selesai, {
+      ...butir,
+      studentId: butir.studentId ?? butir.student_id ?? studentIdAnak,
+      anak: butir.anak || namaAnak,
+      oleh: butir.oleh || "ortu",
+    });
     if (!selesai) {
       tampilkanToast("Tanda selesai dibatalkan.");
       return;
@@ -507,9 +513,15 @@ export default function OrangTua() {
     tampilkanToast("Screening tersimpan.");
   }
 
-  function jawabPantau(idAspek, jawaban) {
+  function jawabPantau(idAspek, jawaban, catatan = "") {
+    const teksCatatan = String(catatan || "").trim();
     if (live && apiAktif() && studentIdAnak) {
-      apiSimpanPantau({ student_id: studentIdAnak, aspek: idAspek, jawaban })
+      apiSimpanPantau({
+        student_id: studentIdAnak,
+        aspek: idAspek,
+        jawaban,
+        ...(teksCatatan ? { catatan: teksCatatan } : {}),
+      })
         .then((res) => {
           setPantauLive((p) => ({ ...(p || {}), [idAspek]: res.riwayat || [] }));
           setCekLive((c) => ({ ...c, [idAspek]: true }));
@@ -525,7 +537,7 @@ export default function OrangTua() {
       ikon: "grafik",
       nada: "p",
       judul: `${namaOrtu} mengisi cek mingguan ${namaPendek}`,
-      isi: "Grafik perkembangan sesudah screening diperbarui.",
+      isi: teksCatatan || "Grafik perkembangan sesudah screening diperbarui.",
       tujuan: { layar: "anak", aksi: { jenis: "gulir", id: "hasil", studentId: studentIdAnak, nama: namaAnak } },
     });
   }
@@ -685,6 +697,7 @@ export default function OrangTua() {
                 rutin={rutin}
                 tugasSekolah={tugasSekolah}
                 namaAnak={namaAnak}
+                laporan={laporanHeart}
               />
             )}
             {halaman === "laporanku" && (

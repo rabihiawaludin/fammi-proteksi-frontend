@@ -214,33 +214,65 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
     setNotifikasi((d) => d.map((n) => (n.peran === p ? { ...n, dibaca: true } : n)));
   }, [modeDemo]);
 
-  const ubahCentang = useCallback((id, selesai) => {
+  const ubahCentang = useCallback((id, selesai, butir = null) => {
     setCentang((c) => ({ ...c, [id]: selesai }));
     setChecklistLive((daftar) => {
       if (!daftar) return daftar;
       return daftar.map((b) => (b.id === id ? { ...b, selesai } : b));
     });
 
-    const apiId = checklistApiIdRef.current.get(id);
-    if (!apiId || !apiAktif() || modeDemo) return;
+    if (!apiAktif() || modeDemo) return;
 
-    apiCentangChecklist(apiId, selesai)
-      .then((res) => {
-        const nilai = Boolean(res?.selesai);
-        setCentang((c) => ({ ...c, [id]: nilai }));
-        setChecklistLive((daftar) => {
-          if (!daftar) return daftar;
-          return daftar.map((b) => (b.id === id ? { ...b, selesai: nilai } : b));
-        });
-      })
-      .catch(() => {
-        setCentang((c) => ({ ...c, [id]: !selesai }));
-        setChecklistLive((daftar) => {
-          if (!daftar) return daftar;
-          return daftar.map((b) => (b.id === id ? { ...b, selesai: !selesai } : b));
-        });
-        toast("Gagal menyimpan centang");
+    const terapkanRes = (res, kunci) => {
+      const { butir: mappedList, centang: c } = mapChecklistDariApi([res]);
+      const mapped = mappedList[0];
+      if (!mapped) return;
+      if (mapped.apiId) {
+        checklistApiIdRef.current.set(mapped.id, mapped.apiId);
+        if (kunci && kunci !== mapped.id) checklistApiIdRef.current.set(kunci, mapped.apiId);
+      }
+      setChecklistLive((lama) => {
+        const base = Array.isArray(lama) ? lama : [];
+        return [...base.filter((x) => x.id !== kunci && x.id !== mapped.id), mapped];
       });
+      setCentang((prev) => ({ ...prev, ...c, [kunci]: Boolean(res?.selesai), [mapped.id]: Boolean(res?.selesai) }));
+    };
+
+    const gagal = () => {
+      setCentang((c) => ({ ...c, [id]: !selesai }));
+      setChecklistLive((daftar) => {
+        if (!daftar) return daftar;
+        return daftar.map((b) => (b.id === id ? { ...b, selesai: !selesai } : b));
+      });
+      toast("Gagal menyimpan centang");
+    };
+
+    const apiId = checklistApiIdRef.current.get(id) || butir?.apiId;
+    if (apiId) {
+      apiCentangChecklist(apiId, selesai).then((res) => terapkanRes(res, id)).catch(gagal);
+      return;
+    }
+
+    // Tahap saran HEART / butir rumah baru: buat (upsert) di server lalu simpan status centang.
+    const butuhBuat =
+      butir &&
+      (String(id).startsWith("ortu-tahap-") || (butir.oleh === "ortu" && !butir.dariApi));
+    if (!butuhBuat) return;
+
+    apiBuatChecklist({
+      judul: butir.judul || butir.teks || "Tahap pendampingan",
+      student_id: butir.studentId || butir.student_id || null,
+      anak: butir.anak || null,
+      aspek: butir.aspek || null,
+      alur: butir.alur || "cegah",
+      oleh: "ortu",
+      ritme: butir.ritme || "mingguan",
+      sumber: butir.sumber || "Pendampingan di rumah",
+      kode: id,
+      selesai,
+    })
+      .then((res) => terapkanRes(res, id))
+      .catch(gagal);
   }, [modeDemo, toast]);
 
   useEffect(() => {

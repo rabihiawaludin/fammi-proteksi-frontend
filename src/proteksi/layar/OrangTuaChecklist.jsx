@@ -1,49 +1,184 @@
+import { useMemo, useState } from "react";
 import { PEMILIK } from "../bersama/tindakLanjut";
 import { Ikon } from "../komponen";
 import { Perisai } from "../gim/GambarGim";
 import { misiProfil } from "../gim/gimAturan";
-import { HEART, MANFAAT } from "../bersama/heart";
+import { HEART, MANFAAT, STATUS, URUTAN_STATUS } from "../bersama/heart";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { PANTAU_RAKA } from "../bersama/pantau";
+import { PilStatus } from "../bersama/HeartKecil";
 import { BarisTugas, Kemajuan, Lipat } from "./OrangTuaBagian";
 import { gabungNama, hitungSelesai } from "./OrangTuaAlat";
-import { ASPEK_PER_STATUS, EVALUASI, RITME, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
+import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
 
 const PENGERJA_SEKOLAH = gabungNama([...new Set(TUGAS_SEKOLAH.map((c) => PEMILIK[c.oleh].orang))]);
-/** Aspek yang belum Aman, Perlu Perhatian Lebih lebih dulu: masing-masing punya grafik perkembangan. */
-const ASPEK_DIJAGA = [...ASPEK_PER_STATUS.waspada, ...ASPEK_PER_STATUS.perhatian];
-const ID_DIJAGA = new Set(ASPEK_DIJAGA.map((a) => a.id));
-const ASPEK_AMAN = HEART.filter((a) => !ID_DIJAGA.has(a.id));
+
+/** Jawaban penilaian ulang indikator (Figma node catatan). */
+const PENILAIAN = [
+  { id: 0, label: "Tidak pernah" },
+  { id: 1, label: "Kadang-kadang" },
+  { id: 2, label: "Sering" },
+];
+
+/** Ambil teks indikator (API objek atau string). */
+function teksIndikator(ind) {
+  if (!ind) return "";
+  if (typeof ind === "string") return ind;
+  return String(ind.deskripsi || ind.nama || "").trim();
+}
+
+function tanyaPantau(aspekId, aspekNama, namaPendek) {
+  const mentah = PANTAU_RAKA[aspekId]?.tanya;
+  if (mentah) return String(mentah).replace(/\bRaka\b/g, namaPendek);
+  return `Bagaimana kondisi indikator di atas setelah Anda melakukan pendampingan ${namaPendek} di rumah?`;
+}
+
+function statusIndikator(ind, statusAspek) {
+  if (ind && typeof ind === "object" && ind.status) return ind.status;
+  return statusAspek || "perhatian";
+}
 
 /**
- * Checklist Raka sebagai rutinitas orang tua (masukan pemilik produk 2026-11-25): dibagi "Setiap
- * hari" dan "Minggu ini", karena tiap tugas rumah paling jarang dikerjakan seminggu sekali. Isinya
- * tugas rumah per aspek HEART (rekomendasi Fammi dan tambahan sekolah) dan kebiasaan menjaga aspek
- * yang sudah Aman. Di bawahnya grafik perkembangan aspek yang belum Aman beserta cek mingguan,
- * lalu tugas sekolah dan manfaat aspek Aman yang dilipat. Centang lewat konteks prototipe.
+ * Tahap Figma: selalu bisa dicentang. Teks dari saran.caranya;
+ * kode stabil supaya upsert ke API checklist.
+ */
+function bangunTahapCentang({ aspekId, indIdx, saran, tugasAspek, pakaiChecklistAspek }) {
+  const sumber = saran[indIdx] || (indIdx === 0 ? saran[0] : null);
+  let teksList = [];
+  if (sumber?.caranya?.length) teksList = sumber.caranya.map((t) => String(t));
+  else if (sumber?.lakukan) teksList = [String(sumber.lakukan)];
+
+  if (!teksList.length && pakaiChecklistAspek && tugasAspek?.length) {
+    return tugasAspek
+      .filter((c) => !String(c.id).startsWith("ortu-tahap-"))
+      .slice(0, 5)
+      .map((c) => ({ id: c.id, teks: c.judul, butir: c }));
+  }
+
+  return teksList.slice(0, 5).map((teks, j) => {
+    const id = `ortu-tahap-${aspekId}-${indIdx}-${j}`;
+    const dariApi = (tugasAspek || []).find((c) => c.id === id);
+    if (dariApi) return { id: dariApi.id, teks: dariApi.judul || teks, butir: dariApi };
+    return {
+      id,
+      teks,
+      butir: { id, judul: teks, aspek: aspekId, oleh: "ortu", ritme: "mingguan", alur: "cegah" },
+    };
+  });
+}
+
+function introPendampingan(st, cuplikan, aspekNama, saranRow) {
+  if (saranRow?.lakukan) return String(saranRow.lakukan);
+  if (st === "waspada") {
+    return cuplikan
+      ? `Hasil screening mengindikasikan ${cuplikan.toLowerCase()}, jadi langkah berikut membantu dampingan di rumah.`
+      : `Hasil screening mengindikasikan aspek ${aspekNama.toLowerCase()} perlu dampingan lebih intensif di rumah.`;
+  }
+  return cuplikan
+    ? `Hasil screening terkait ${cuplikan.toLowerCase()}. Langkah berikut membantu menjaga kebiasaan baik Ananda.`
+    : `Hasil awal untuk ${aspekNama.toLowerCase()} perlu dipantau. Langkah berikut membantu menjaga Ananda di rumah.`;
+}
+
+/**
+ * Checklist orang tua = Figma node 2-571 / versi asli:
+ * Misi Dunia → kartu Indikator + Pendampingan (tahap centang) → tombol Tandai Selesai /
+ * Selesai Isi Catatan → lembar penilaian → grafik pantau → Kenapa Aman.
+ * Data live HEART + checklist API.
  */
 export default function OrangTuaChecklist({
   gim,
   onDunia,
   centang,
   onCentang,
-  onBukaAspek,
   pantau,
   sudahCek,
   onJawabPantau,
   rutin,
   tugasSekolah = TUGAS_SEKOLAH,
-  namaAnak = "Raka",
+  namaAnak = "Anak",
+  laporan = null,
 }) {
   const semua = rutin || rutinOrtu();
   const namaPendek = (namaAnak || "Anak").split(/\s+/).filter(Boolean)[0] || "Anak";
   const nSekolah = hitungSelesai(tugasSekolah, centang);
   const sekolah = [...tugasSekolah].sort((a, b) => Number(Boolean(centang[a.id])) - Number(Boolean(centang[b.id])));
-
   const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : 4;
+  const [catatanKartu, setCatatanKartu] = useState(null);
+
+  const kartuIndikator = useMemo(() => {
+    const aspekLaporan = laporan?.aspek || {};
+    const out = [];
+    const urut = [...HEART].sort(
+      (a, b) =>
+        URUTAN_STATUS.indexOf(aspekLaporan[b.id]?.status || "baik") -
+        URUTAN_STATUS.indexOf(aspekLaporan[a.id]?.status || "baik"),
+    );
+
+    for (const a of urut) {
+      const row = aspekLaporan[a.id];
+      if (!row || row.status === "baik") continue;
+
+      const indikator = Array.isArray(row.indikator) ? row.indikator : [];
+      const saran = Array.isArray(row.saran) ? row.saran : [];
+      const tugasAspek = semua.filter((c) => c.aspek === a.id);
+      const butuh = indikator.filter((ind) => statusIndikator(ind, row.status) !== "baik");
+      const daftar = butuh.length
+        ? butuh
+        : [{ nama: a.nama, deskripsi: STATUS[row.status]?.arti || a.nama, status: row.status }];
+
+      daftar.forEach((ind, i) => {
+        const st = statusIndikator(ind, row.status);
+        if (st === "baik") return;
+        const saranRow = saran[i] || saran[0] || null;
+        const tahap = bangunTahapCentang({
+          aspekId: a.id,
+          indIdx: i,
+          saran,
+          tugasAspek,
+          pakaiChecklistAspek: i === 0,
+        });
+        const cuplikan = teksIndikator(ind);
+        out.push({
+          key: `${a.id}-${i}-${cuplikan.slice(0, 24)}`,
+          aspekId: a.id,
+          aspekNama: a.nama,
+          status: st,
+          teks: cuplikan || a.nama,
+          intro: introPendampingan(st, cuplikan, a.nama, saranRow),
+          tahap: tahap.slice(0, 5),
+          tugasAspek,
+        });
+      });
+    }
+    return out;
+  }, [laporan, semua]);
+
+  const aspekAman = HEART.filter((a) => (laporan?.aspek?.[a.id]?.status || "baik") === "baik");
+  const aspekDijaga = HEART.filter((a) => {
+    const st = laporan?.aspek?.[a.id]?.status;
+    return st && st !== "baik";
+  });
+
+  const lembar = catatanKartu ? kartuIndikator.find((k) => k.key === catatanKartu) : null;
+
+  if (lembar) {
+    return (
+      <LembarPenilaian
+        kartu={lembar}
+        namaPendek={namaPendek}
+        tanya={tanyaPantau(lembar.aspekId, lembar.aspekNama, namaPendek)}
+        sudahCek={sudahCek?.[lembar.aspekId]}
+        onKembali={() => setCatatanKartu(null)}
+        onKirim={(j, catatan) => {
+          onJawabPantau?.(lembar.aspekId, j, catatan);
+          setCatatanKartu(null);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="hp-pad">
-      {/* Checklist = misi personal orang tua; Misi Dunia Proteksi terpisah. */}
       {gim && (
         <button type="button" className="hp-card hp-misidunia" onClick={onDunia}>
           <span className="hp-misiduniaikon" aria-hidden="true">
@@ -52,53 +187,48 @@ export default function OrangTuaChecklist({
           <span className="hp-fleks">
             <span className="hp-tagmisi">Misi Dunia Proteksi</span>
             <b>{sisaDunia ? `${sisaDunia} misi sekolah minggu ini` : "Misi Dunia Proteksi minggu ini selesai"}</b>
-            <span className="hp-cd">Checklist di bawah adalah misi personal: tiap butir +2 keping, semua selesai bonus +5 keping.</span>
+            <span className="hp-cd">
+              +2 keping per butir, bonus +5 bila semua selesai. Checklist di bawah untuk dampingan {namaPendek} di rumah.
+            </span>
           </span>
           <Ikon nama="kanan" size={20} />
         </button>
       )}
-      {Object.entries(RITME).map(([ritme, judul]) => {
-        const daftar = semua.filter((b) => b.ritme === ritme);
-        if (daftar.length === 0) return null;
-        const n = hitungSelesai(daftar, centang);
-        return (
-          <section key={ritme} className="hp-card" aria-labelledby={`ortu-c-${ritme}`}>
-            <div className="hp-row hp-antara">
-              <h3 id={`ortu-c-${ritme}`} className="hp-ct">
-                {judul}
-              </h3>
-              <span className="hp-hitung">{`${n} dari ${daftar.length}`}</span>
-            </div>
-            <ul className="hp-tugaslist">
-              {daftar.map((c) => (
-                <BarisTugas
-                  key={c.id}
-                  butir={c}
-                  selesai={Boolean(centang[c.id])}
-                  bisaCentang
-                  tanpaWaktu={!c.sumber}
-                  onCentang={onCentang}
-                  onBukaAspek={onBukaAspek}
-                />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
 
-      {HEART.some((a) => pantau?.[a.id]?.length) ? (
+      {kartuIndikator.length === 0 ? (
+        <section className="hp-card" aria-label="Checklist rumah">
+          <p className="hp-cd">
+            Belum ada indikator yang perlu dampingan di rumah
+            {laporan?.dariApi ? " dari hasil screening." : ". Hasil screening anak belum tersedia."}
+          </p>
+        </section>
+      ) : (
+        kartuIndikator.map((k) => (
+          <KartuIndikatorRumah
+            key={k.key}
+            kartu={k}
+            centang={centang}
+            onCentang={onCentang}
+            sudahCek={sudahCek?.[k.aspekId]}
+            onCatatan={() => setCatatanKartu(k.key)}
+          />
+        ))
+      )}
+
+      {aspekDijaga.some((a) => pantau?.[a.id]?.length) ? (
         <>
-          <h3 className="hp-sub">{`Perkembangan ${namaPendek}`}</h3>
-          {HEART.filter((a) => pantau?.[a.id]?.length).map((a) => (
-            <KartuPantau
-              key={a.id}
-              idAspek={a.id}
-              tanya={PANTAU_RAKA[a.id]?.tanya || `Bagaimana ${a.nama.toLowerCase()} minggu ini?`}
-              riwayat={pantau[a.id]}
-              sudahCek={sudahCek[a.id]}
-              onJawab={(j) => onJawabPantau(a.id, j)}
-            />
-          ))}
+          {aspekDijaga
+            .filter((a) => pantau?.[a.id]?.length)
+            .map((a) => (
+              <KartuPantau
+                key={a.id}
+                idAspek={a.id}
+                tanya={tanyaPantau(a.id, a.nama, namaPendek)}
+                riwayat={pantau[a.id]}
+                sudahCek={sudahCek[a.id]}
+                onJawab={(j) => onJawabPantau(a.id, j)}
+              />
+            ))}
         </>
       ) : null}
 
@@ -111,21 +241,178 @@ export default function OrangTuaChecklist({
         </ul>
       </Lipat>
 
-      <Lipat judul="Kenapa yang Aman tetap dijaga" ket={ASPEK_AMAN.map((a) => a.nama).join(", ")}>
-        <ul className="hp-pertahankan">
-          {ASPEK_AMAN.map((a) => (
-            <li key={a.id}>
-              <span className="hp-huruf hp-baik" aria-hidden="true">
-                {a.kode}
-              </span>
-              <span className="hp-fleks">
-                <b>{a.nama}</b>
-                <span>{MANFAAT[a.id]}</span>
-              </span>
-            </li>
+      {aspekAman.length > 0 && (
+        <Lipat judul="Kenapa yang Aman tetap dijaga" ket={aspekAman.map((a) => a.nama).join(", ")}>
+          <ul className="hp-pertahankan">
+            {aspekAman.map((a) => (
+              <li key={a.id}>
+                <span className="hp-huruf hp-baik" aria-hidden="true">
+                  {a.kode}
+                </span>
+                <span className="hp-fleks">
+                  <b>{a.nama}</b>
+                  <span>{MANFAAT[a.id]}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Lipat>
+      )}
+    </div>
+  );
+}
+
+/** Kartu Indikator + Pendampingan di Rumah (Figma). */
+function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan }) {
+  const n = kartu.tahap.length;
+  const nSelesai = kartu.tahap.filter((t) => centang[t.id]).length;
+  const semuaSelesai = n > 0 && nSelesai === n;
+  const bisaCatatan = semuaSelesai && !sudahCek;
+
+  return (
+    <section className="hp-card hp-kartuind" aria-label={`Indikator ${kartu.aspekNama}`}>
+      <div className="hp-indkepala">
+        <span className="hp-indikon" aria-hidden="true">
+          <Ikon nama="puzzle" size={18} />
+        </span>
+        <h3 className="hp-indjudul">Indikator</h3>
+      </div>
+      <p className="hp-indteks">{kartu.teks}</p>
+      <div className="hp-indpill">
+        <span className="hp-pill aspek">{kartu.aspekNama}</span>
+        <PilStatus status={kartu.status} kecil />
+      </div>
+
+      <div className="hp-pendamping">
+        <div className="hp-indkepala">
+          <span className="hp-indikon" aria-hidden="true">
+            <Ikon nama="rumah" size={18} />
+          </span>
+          <h3 className="hp-indjudul">Pendampingan di Rumah</h3>
+        </div>
+        <p className="hp-cd">{kartu.intro}</p>
+
+        {kartu.tahap.length > 0 ? (
+          <ul className="hp-tahap">
+            {kartu.tahap.map((t, i) => {
+              const selesai = Boolean(centang[t.id]);
+              const deskripsi = String(t.teks || "")
+                .replace(/^Tahap\s*\d+\s*[:.\-–]?\s*/i, "")
+                .trim();
+              return (
+                <li key={t.id} className={selesai ? "beres" : ""}>
+                  <label className="hp-tahapisi">
+                    <input
+                      type="checkbox"
+                      className="hp-tahapcek"
+                      checked={selesai}
+                      onChange={() => onCentang(t.butir || { id: t.id, judul: t.teks }, !selesai)}
+                    />
+                    <span className="hp-tahapteks">
+                      <b>{`Tahap ${i + 1}`}</b>
+                      {deskripsi ? ` ${deskripsi}` : ""}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="hp-cd">Belum ada langkah rumah dari sekolah untuk indikator ini.</p>
+        )}
+
+        {sudahCek ? (
+          <p className="hp-tahaptercatat">Cek minggu ini sudah tercatat.</p>
+        ) : bisaCatatan ? (
+          <button type="button" className="hp-btn-hijau" onClick={onCatatan}>
+            <Ikon nama="orang" size={18} />
+            Selesai, Isi Catatan Lagi
+          </button>
+        ) : (
+          <button type="button" className="hp-btn-tandai" disabled title="Centang semua tahap dulu">
+            Tandai Selesai
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Lembar Figma "Penilaian Kembali Indikator":
+ * ringkas indikator → pilihan Tidak pernah / Kadang-kadang / Sering → catatan → kirim.
+ */
+function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKirim }) {
+  const [nilai, setNilai] = useState(null);
+  const [catatan, setCatatan] = useState("");
+
+  return (
+    <div className="hp-pad hp-lembarnilai">
+      <button type="button" className="hp-back" onClick={onKembali}>
+        <Ikon nama="kembali" size={20} />
+        <span>Yang mendampingi {namaPendek}</span>
+      </button>
+
+      <section className="hp-card hp-kartuind" aria-label="Ringkas indikator">
+        <div className="hp-indkepala">
+          <span className="hp-indikon" aria-hidden="true">
+            <Ikon nama="puzzle" size={18} />
+          </span>
+          <h3 className="hp-indjudul">Indikator</h3>
+        </div>
+        <p className="hp-indteks">{kartu.teks}</p>
+        <div className="hp-indpill">
+          <span className="hp-pill aspek">{kartu.aspekNama}</span>
+          <PilStatus status={kartu.status} kecil />
+        </div>
+      </section>
+
+      <section className="hp-card" aria-labelledby="ortu-nilai-judul">
+        <h3 id="ortu-nilai-judul" className="hp-ct">
+          Penilaian kembali indikator
+        </h3>
+        <p className="hp-cd">{tanya}</p>
+        <div className="hp-nilaiopsi" role="radiogroup" aria-label={tanya}>
+          {PENILAIAN.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={nilai === o.id}
+              className={`hp-nilaibtn${nilai === o.id ? " on" : ""}`}
+              onClick={() => setNilai(o.id)}
+              disabled={sudahCek}
+            >
+              <span className="hp-nilaidot" aria-hidden="true" />
+              {o.label}
+            </button>
           ))}
-        </ul>
-      </Lipat>
+        </div>
+      </section>
+
+      <section className="hp-card" aria-labelledby="ortu-catatan-judul">
+        <h3 id="ortu-catatan-judul" className="hp-ct">
+          Catatan orang tua
+        </h3>
+        <p className="hp-cd">Catatan lain yang perlu diketahui sekolah selama mendampingi Ananda di rumah.</p>
+        <textarea
+          className="hp-catatanteks"
+          rows={4}
+          value={catatan}
+          onChange={(e) => setCatatan(e.target.value)}
+          placeholder="Tulis singkat di sini"
+          disabled={sudahCek}
+        />
+      </section>
+
+      <button
+        type="button"
+        className="hp-btnp"
+        disabled={sudahCek || nilai == null}
+        onClick={() => onKirim(nilai, catatan.trim())}
+      >
+        Kirim Laporan Pendampingan
+      </button>
     </div>
   );
 }

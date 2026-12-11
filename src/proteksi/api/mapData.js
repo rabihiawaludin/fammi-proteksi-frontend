@@ -272,15 +272,21 @@ export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
   for (const a of HEART) {
     aspek[a.id] = proseCadangan
       ? { ...(cadangan.aspek?.[a.id] || kosong) }
-      : { ...kosong, ...(cadangan.aspek?.[a.id] ? { status: cadangan.aspek[a.id].status, skor: cadangan.aspek[a.id].skor } : {}) };
-    if (!proseCadangan) {
-      aspek[a.id] = { ...aspek[a.id], indikator: [], pendukung: [], saran: [] };
-    }
+      : { ...kosong };
   }
 
-  const daftar = Array.isArray(r.aspek) ? r.aspek : [];
+  const daftar = Array.isArray(r.aspek)
+    ? r.aspek
+    : r.aspek && typeof r.aspek === "object"
+      ? Object.entries(r.aspek).map(([k, v]) => ({
+          ...(v && typeof v === "object" ? v : {}),
+          kode: (v && v.kode) || k,
+        }))
+      : [];
   for (const row of daftar) {
-    const id = KODE_KE_ID[String(row.kode || "").toUpperCase()];
+    const id =
+      KODE_KE_ID[String(row.kode || "").toUpperCase()] ||
+      (HEART.some((a) => a.id === row.kode || a.id === row.id) ? row.kode || row.id : null);
     if (!id || !aspek[id]) continue;
     const cadInd = proseCadangan ? aspek[id].indikator : [];
     const cadPen = proseCadangan ? aspek[id].pendukung : [];
