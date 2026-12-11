@@ -13,18 +13,43 @@ import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
 
 const PENGERJA_SEKOLAH = gabungNama([...new Set(TUGAS_SEKOLAH.map((c) => PEMILIK[c.oleh].orang))]);
 
-/** Jawaban penilaian ulang indikator (Figma node catatan). */
-const PENILAIAN = [
+/** Label baku jawaban 0/1/2; keterangan (rubrik) dinamis dari sheet. */
+const PENILAIAN_BAKU = [
   { id: 0, label: "Tidak pernah" },
   { id: 1, label: "Kadang-kadang" },
   { id: 2, label: "Sering" },
 ];
 
-/** Ambil teks indikator (API objek atau string). */
-function teksIndikator(ind) {
+function opsiPenilaian(rubrikList) {
+  const peta = {};
+  (Array.isArray(rubrikList) ? rubrikList : []).forEach((r) => {
+    const skor = Number(r.skor);
+    if (Number.isNaN(skor)) return;
+    peta[skor] = String(r.rubrik || r.teks || r.keterangan || "").trim() || null;
+  });
+  return PENILAIAN_BAKU.map((o) => ({
+    ...o,
+    keterangan: peta[o.id] || null,
+  }));
+}
+
+/**
+ * Mapping master sheet → checklist (FYI client):
+ * Indikator = pernyataan; Pendampingan = pembuka; Tahap = tindak lanjut (caranya).
+ */
+function teksPernyataan(ind) {
   if (!ind) return "";
   if (typeof ind === "string") return ind;
-  return String(ind.deskripsi || ind.nama || "").trim();
+  return String(ind.pernyataan || ind.nama || "").trim();
+}
+
+function teksPembuka(ind, saranRow) {
+  if (saranRow?.pembuka) return String(saranRow.pembuka).trim();
+  if (ind && typeof ind === "object") {
+    const dariInd = String(ind.pembuka || ind.deskripsi || "").trim();
+    if (dariInd) return dariInd;
+  }
+  return "";
 }
 
 function tanyaPantau(aspekId, aspekNama, namaPendek) {
@@ -38,15 +63,24 @@ function statusIndikator(ind, statusAspek) {
   return statusAspek || "perhatian";
 }
 
+/** Cocokkan saran ke pernyataan yang sama (bukan indeks array). */
+function saranUntukPernyataan(saran, pernyataan, fallbackIdx) {
+  const daftar = Array.isArray(saran) ? saran : [];
+  if (pernyataan) {
+    const cocok = daftar.find(
+      (s) => String(s.pernyataan || "").trim() === pernyataan || String(s.lakukan || "").includes(pernyataan.slice(0, 40)),
+    );
+    if (cocok) return cocok;
+  }
+  return daftar[fallbackIdx] || daftar[0] || null;
+}
+
 /**
- * Tahap Figma: selalu bisa dicentang. Teks dari saran.caranya;
- * kode stabil supaya upsert ke API checklist.
+ * Tahap = tindak lanjut master (caranya). Selalu bisa dicentang; kode stabil ke API.
  */
-function bangunTahapCentang({ aspekId, indIdx, saran, tugasAspek, pakaiChecklistAspek }) {
-  const sumber = saran[indIdx] || (indIdx === 0 ? saran[0] : null);
+function bangunTahapCentang({ aspekId, indIdx, saranRow, tugasAspek, pakaiChecklistAspek }) {
   let teksList = [];
-  if (sumber?.caranya?.length) teksList = sumber.caranya.map((t) => String(t));
-  else if (sumber?.lakukan) teksList = [String(sumber.lakukan)];
+  if (saranRow?.caranya?.length) teksList = saranRow.caranya.map((t) => String(t));
 
   if (!teksList.length && pakaiChecklistAspek && tugasAspek?.length) {
     return tugasAspek
@@ -65,18 +99,6 @@ function bangunTahapCentang({ aspekId, indIdx, saran, tugasAspek, pakaiChecklist
       butir: { id, judul: teks, aspek: aspekId, oleh: "ortu", ritme: "mingguan", alur: "cegah" },
     };
   });
-}
-
-function introPendampingan(st, cuplikan, aspekNama, saranRow) {
-  if (saranRow?.lakukan) return String(saranRow.lakukan);
-  if (st === "waspada") {
-    return cuplikan
-      ? `Hasil screening mengindikasikan ${cuplikan.toLowerCase()}, jadi langkah berikut membantu dampingan di rumah.`
-      : `Hasil screening mengindikasikan aspek ${aspekNama.toLowerCase()} perlu dampingan lebih intensif di rumah.`;
-  }
-  return cuplikan
-    ? `Hasil screening terkait ${cuplikan.toLowerCase()}. Langkah berikut membantu menjaga kebiasaan baik Ananda.`
-    : `Hasil awal untuk ${aspekNama.toLowerCase()} perlu dipantau. Langkah berikut membantu menjaga Ananda di rumah.`;
 }
 
 /**
@@ -129,23 +151,28 @@ export default function OrangTuaChecklist({
       daftar.forEach((ind, i) => {
         const st = statusIndikator(ind, row.status);
         if (st === "baik") return;
-        const saranRow = saran[i] || saran[0] || null;
+        const pernyataan = teksPernyataan(ind);
+        const saranRow = saranUntukPernyataan(saran, pernyataan, i);
         const tahap = bangunTahapCentang({
           aspekId: a.id,
           indIdx: i,
-          saran,
+          saranRow,
           tugasAspek,
           pakaiChecklistAspek: i === 0,
         });
-        const cuplikan = teksIndikator(ind);
+        const pembuka = teksPembuka(ind, saranRow);
         out.push({
-          key: `${a.id}-${i}-${cuplikan.slice(0, 24)}`,
+          key: `${a.id}-${i}-${pernyataan.slice(0, 24)}`,
           aspekId: a.id,
           aspekNama: a.nama,
           status: st,
-          teks: cuplikan || a.nama,
-          intro: introPendampingan(st, cuplikan, a.nama, saranRow),
+          // Indikator = pernyataan master.
+          teks: pernyataan || a.nama,
+          // Pendampingan di rumah = pembuka master.
+          intro: pembuka || `Langkah berikut membantu dampingan ${a.nama.toLowerCase()} di rumah.`,
           tahap: tahap.slice(0, 5),
+          // Rubrik 0/1/2 dari sheet untuk opsi penilaian kembali.
+          rubrik: Array.isArray(ind.rubrik) ? ind.rubrik : [],
           tugasAspek,
         });
       });
@@ -345,6 +372,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
 function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKirim }) {
   const [nilai, setNilai] = useState(null);
   const [catatan, setCatatan] = useState("");
+  const opsi = opsiPenilaian(kartu.rubrik);
 
   return (
     <div className="hp-pad hp-lembarnilai">
@@ -373,7 +401,7 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
         </h3>
         <p className="hp-cd">{tanya}</p>
         <div className="hp-nilaiopsi" role="radiogroup" aria-label={tanya}>
-          {PENILAIAN.map((o) => (
+          {opsi.map((o) => (
             <button
               key={o.id}
               type="button"
@@ -384,7 +412,10 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
               disabled={sudahCek}
             >
               <span className="hp-nilaidot" aria-hidden="true" />
-              {o.label}
+              <span className="hp-nilaiisi">
+                <b>{o.label}</b>
+                {o.keterangan ? <span className="hp-nilaiket">{o.keterangan}</span> : null}
+              </span>
             </button>
           ))}
         </div>
