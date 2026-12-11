@@ -153,6 +153,18 @@ export default function OrangTua() {
   const namaPendek = namaAnak.split(/\s+/).filter(Boolean)[0] || namaAnak;
   const kelasAnak = anakApi?.kelas || ANAK.kelas;
   const studentIdAnak = anakApi?.id || null;
+  // Nama live buat UI gim: anak remaja (pasangan), ortu, anak muda yang di-checklist.
+  const namaLiveGim = live
+    ? {
+        anak:
+          (
+            daftarAnak.find((a) => /^[5-9]/.test(String(a.kelas || ""))) ||
+            daftarAnak.find((a) => Number(a.id) !== Number(studentIdAnak))
+          )?.nama?.split(/\s+/)[0] || "anak",
+        ortu: namaOrtu,
+        anakMuda: namaPendek,
+      }
+    : null;
   const laporanHeart = useMemo(() => {
     if (!anakApi?.heart) {
       if (!live) return LAPORAN_RAKA;
@@ -631,6 +643,7 @@ export default function OrangTua() {
                 gim={gim}
                 onBukaGim={() => setGimBuka("peta")}
                 namaAnak={namaAnak}
+                namaLiveGim={namaLiveGim}
                 laporanHeart={laporanHeart}
                 live={live}
               />
@@ -773,19 +786,7 @@ export default function OrangTua() {
                 if (butir) centangTugas(butir, !centang[id]);
               }}
               guruBk={namaBk}
-              namaLive={
-                live
-                  ? {
-                      anak:
-                        (
-                          daftarAnak.find((a) => /^[5-9]/.test(String(a.kelas || ""))) ||
-                          daftarAnak.find((a) => Number(a.id) !== Number(studentIdAnak))
-                        )?.nama?.split(/\s+/)[0] || "anak",
-                      ortu: namaOrtu,
-                      anakMuda: namaPendek,
-                    }
-                  : null
-              }
+              namaLive={namaLiveGim}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {
                 setGimBuka(false);

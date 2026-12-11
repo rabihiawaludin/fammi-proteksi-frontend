@@ -153,15 +153,25 @@ function kataUntuk(p, namaLive = null) {
     pribadiSama: ortu ? "Daftar yang sama ada di menu Checklist." : "Daftar yang sama ada di menu Misi.",
     pasanganNama: ortu ? `${anak}, anak ${sebutIbu}` : `${ibu}, ibumu`,
     pasanganBelum: ortu ? `${anak} belum mulai main.` : "Ibumu belum mulai main.",
+    sekolahTab: ortu ? `Sekolah ${anak}` : "Sekolahku",
+    tagSekolah: ortu ? `Sekolah ${anak}` : "Sekolahmu",
+    kawasanKunci: ortu
+      ? `Terbuka setelah sekolah ${anak} jadi Sekolah PROTEKSI.`
+      : "Terbuka setelah sekolahmu jadi Sekolah PROTEKSI.",
+    pulangSekolah: ortu ? `Kembali ke sekolah ${anak}` : "Kembali ke sekolahmu",
+    kutipanKeluarga: ortu
+      ? `Terima kasih sudah ikut menjaga bersama ${anak}, Bu.`
+      : "Kamu dan ibumu sama-sama ikut jaga. Keren.",
+    namaPasanganPeta: ortu ? anak : sebutIbu === "Ibu" ? "Ibu" : sebutIbu,
   };
 }
 
 /* ================================ Kartu Beranda ================================ */
 
 /** Kartu di Beranda aplikasi: sekolah berkabut, karakter, dan badge misi baru. */
-export function KartuGim({ state, onBuka }) {
+export function KartuGim({ state, onBuka, namaLive = null }) {
   const r = ringkasSekolah(state, "kita");
-  const k = kataUntuk(profilDari(state));
+  const k = kataUntuk(profilDari(state), namaLive);
   const kar = ringkasKarakter(state);
   const main = state.fase === "main";
   const baru = main ? misiBaru(state) : 0;
@@ -353,7 +363,7 @@ export default function GimSekolah({
                 <div className="gp-isi rapat">
                   <div className="gp-segmen" role="tablist" aria-label="Pilih peta">
                     <button type="button" role="tab" aria-selected={lihat === "sekolah"} className={lihat === "sekolah" ? "on" : ""} onClick={() => setLihat("sekolah")}>
-                      {state.aktif === "kita" ? (kata.ortu ? "Sekolah Kirana" : "Sekolahku") : "Sedang dibantu"}
+                      {state.aktif === "kita" ? kata.sekolahTab : "Sedang dibantu"}
                     </button>
                     <button type="button" role="tab" aria-selected={lihat === "kawasan"} className={lihat === "kawasan" ? "on" : ""} onClick={() => setLihat("kawasan")}>
                       Sekolah sekitar
@@ -375,7 +385,7 @@ export default function GimSekolah({
                     onKawasan={() => setLihat("kawasan")}
                   />
                 ) : (
-                  <GimKawasan state={state} onBantu={bantu} onPulang={() => { kirim({ jenis: "pulangSekolah" }); setLihat("sekolah"); }} />
+                  <GimKawasan state={state} kata={kata} onBantu={bantu} onPulang={() => { kirim({ jenis: "pulangSekolah" }); setLihat("sekolah"); }} />
                 )}
               </>
             )}
@@ -488,7 +498,7 @@ export default function GimSekolah({
           sub={d.sekolah.kita}
           skin="keluarga"
           teks="80% orang tua ikut menjalankan misi. Sekolah PROTEKSI kini berskin keluarga: perisai bersayap dan bermahkota."
-          kutipan={kata.ortu ? "Terima kasih sudah ikut menjaga bersama Kirana, Bu." : "Kamu dan ibumu sama-sama ikut jaga. Keren."}
+          kutipan={kata.kutipanKeluarga}
           bintang={rKita.bintang}
           aksi="Lihat sekolah"
           onLanjut={() => kirim({ jenis: "rayakan", id: "kita-keluarga" })}
@@ -773,7 +783,7 @@ function TabPeta({ state, kata, namaSekolah, pasangan, onTempat, onMisi, onTempa
       </div>
       <LangkahBerikutnya state={state} kata={kata} onMisi={onMisi} onTempa={onTempa} onMinggu={onMinggu} onKawasan={onKawasan} />
       <div className="gp-isi">
-        <GimPeta state={state} pasangan={pasangan} onTempat={onTempat} onUjung={() => (kita ? onSyarat() : onKawasan())} />
+        <GimPeta state={state} pasangan={pasangan} namaPasangan={kata.namaPasanganPeta} onTempat={onTempat} onUjung={() => (kita ? onSyarat() : onKawasan())} />
         <ul className="gp-legenda" aria-label="Keterangan peta">
           <li>
             <Perisai tingkat={1} ukuran={16} />

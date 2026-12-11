@@ -39,7 +39,7 @@ function jalan(titik) {
 const persenX = (x) => `${(x / L) * 100}%`;
 const persenY = (y) => `${(y / T) * 100}%`;
 
-export default function GimPeta({ state, pasangan, onTempat, onUjung }) {
+export default function GimPeta({ state, pasangan, namaPasangan: namaPasanganProp, onTempat, onUjung }) {
   const urut = urutanTempat(state);
   const depan = tempatBerikutnya(state);
   const iDepan = depan ? urut.indexOf(depan) : urut.length;
@@ -49,7 +49,9 @@ export default function GimPeta({ state, pasangan, onTempat, onUjung }) {
   const sudah = semua.slice(0, iDepan + 1);
   // Pasangan keluarga main di peta yang sama: avatarnya berdiri di sisi lain tempat tujuan.
   const kp = pasangan && pasangan.fase === "main" && pasangan.aktif === state.aktif ? ringkasKarakter(pasangan) : null;
-  const namaPasangan = pasangan?.profil === "ortu" ? "Ibu" : pasangan ? "Kirana" : "";
+  const namaPasangan =
+    namaPasanganProp ||
+    (pasangan?.profil === "ortu" ? "Ibu" : pasangan ? "Kirana" : "");
 
   return (
     <div className="gp-petasekolah" style={{ aspectRatio: `${L} / ${T}` }}>
@@ -153,13 +155,16 @@ export default function GimPeta({ state, pasangan, onTempat, onUjung }) {
 }
 
 /** Daftar sekolah di kawasan pemain. Sekolah sekitar bisa dibantu setelah sekolah sendiri menyala. */
-export function GimKawasan({ state, onBantu, onPulang }) {
+export function GimKawasan({ state, kata, onBantu, onPulang }) {
   const d = dunia(state);
   const p = profilDari(state);
   const kita = ringkasSekolah(state, "kita");
   const kw = ringkasKawasan(state);
   const ortu = p.id === "ortu";
   const daftar = [{ id: "kita" }, ...SEKOLAH_SEKITAR];
+  const tagKita = kata?.tagSekolah || (ortu ? "Sekolah Kirana" : "Sekolahmu");
+  const kunci = kata?.kawasanKunci || (ortu ? "Terbuka setelah sekolah Kirana jadi Sekolah PROTEKSI." : "Terbuka setelah sekolahmu jadi Sekolah PROTEKSI.");
+  const pulang = kata?.pulangSekolah || (ortu ? "Kembali ke sekolah Kirana" : "Kembali ke sekolahmu");
 
   return (
     <div className="gp-isi">
@@ -178,7 +183,7 @@ export function GimKawasan({ state, onBantu, onPulang }) {
       {!kita.proteksi && (
         <p className="gp-kunciinfo">
           <Ikon nama="gembok" size={16} />
-          {ortu ? "Terbuka setelah sekolah Kirana jadi Sekolah PROTEKSI." : "Terbuka setelah sekolahmu jadi Sekolah PROTEKSI."}
+          {kunci}
         </p>
       )}
       <ul className="gp-sekolahlist">
@@ -204,7 +209,7 @@ export function GimKawasan({ state, onBantu, onPulang }) {
                   <span style={{ width: `${(rs.terang / rs.total) * 100}%` }} />
                 </span>
               </span>
-              {s.id === "kita" && <span className="gp-tag">{ortu ? "Sekolah Kirana" : "Sekolahmu"}</span>}
+              {s.id === "kita" && <span className="gp-tag">{tagKita}</span>}
               {s.id !== "kita" && aktif && <span className="gp-tag ungu">Dibantu</span>}
               {bisa && (
                 <button type="button" className="gp-tombol kecil" onClick={() => onBantu(s.id)}>
@@ -217,7 +222,7 @@ export function GimKawasan({ state, onBantu, onPulang }) {
       </ul>
       {state.aktif !== "kita" && (
         <button type="button" className="gp-tombol lembut" onClick={onPulang}>
-          {ortu ? "Kembali ke sekolah Kirana" : "Kembali ke sekolahmu"}
+          {pulang}
         </button>
       )}
       <p className="gp-ket">{ortu ? "Nama sekolah di gim ini fiksi, dibuat dari daerah yang Ibu pilih." : "Nama sekolah di gim ini fiksi, dibuat dari daerah yang kamu pilih."}</p>

@@ -58,6 +58,7 @@ export default function OrangTuaBeranda({
   gim,
   onBukaGim,
   namaAnak = ANAK.nama,
+  namaLiveGim = null,
   laporanHeart = null,
   live = false,
 }) {
@@ -176,7 +177,7 @@ export default function OrangTuaBeranda({
         )}
 
         {/* Gim Sekolah Proteksi: tambahan, selalu paling bawah supaya urutan prioritas tidak berubah. */}
-        {gim && <KartuGim state={gim} onBuka={onBukaGim} />}
+        {gim && <KartuGim state={gim} onBuka={onBukaGim} namaLive={namaLiveGim} />}
       </div>
     </div>
   );

@@ -330,6 +330,7 @@ export default function Remaja() {
   const nMisi = SEMUA_MISI.filter((m) => misiSelesaiEfektif[m.id]).length;
   const bisaKeluar = live;
   const menuAkun = bisaKeluar ? <MenuAkun inisial={inisialRemaja} username={user?.username} /> : null;
+  const namaLiveGim = live ? { anak: namaRemaja, ortu: "Ibu" } : null;
 
   return (
     <div className={css.layar}>
@@ -350,6 +351,7 @@ export default function Remaja() {
                 onCekDiri={() => setDialogCek(true)}
                 gim={gim}
                 onBukaGim={() => setGimBuka("peta")}
+                namaLiveGim={namaLiveGim}
                 nama={namaRemaja}
                 kelas={kelasRemaja}
                 inisial={inisialRemaja}
@@ -404,7 +406,7 @@ export default function Remaja() {
               pribadi={SEMUA_MISI.map((m) => ({ id: m.id, judul: m.teks, aspek: m.aspek, selesai: Boolean(misiSelesaiEfektif[m.id]) }))}
               onPribadi={ubahMisi}
               guruBk={guruBk}
-              namaLive={live ? { anak: namaRemaja, ortu: "Ibu" } : null}
+              namaLive={namaLiveGim}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {
                 setGimBuka(false);
@@ -472,6 +474,7 @@ function Beranda({
   onCekDiri,
   gim,
   onBukaGim,
+  namaLiveGim = null,
   nama,
   kelas,
   inisial,
@@ -527,7 +530,7 @@ function Beranda({
           <Ikon nama="kanan" size={22} />
         </button>
 
-        <KartuGim state={gim} onBuka={onBukaGim} />
+        <KartuGim state={gim} onBuka={onBukaGim} namaLive={namaLiveGim} />
 
         <section className="rj-kartu rj-putih rj-lebar rj-mood" style={{ "--urut": 1 }} aria-labelledby="rj-mood">
           <h2 id="rj-mood" className="rj-judulkartu">
