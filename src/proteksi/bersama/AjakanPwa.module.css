@@ -1,0 +1,66 @@
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 80;
+  width: min(420px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 16px;
+  background: var(--sp-putih, #fff);
+  box-shadow: 0 8px 28px rgba(46, 26, 120, 0.16);
+}
+
+.isi {
+  flex: 1;
+  min-width: 0;
+}
+
+.judul {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sp-tinta, #1c1830);
+}
+
+.ket {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sp-tinta-3, #6e6b78);
+  line-height: 1.35;
+}
+
+.aksi {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.nanti,
+.pasang {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nanti {
+  background: transparent;
+  color: var(--sp-tinta-3, #6e6b78);
+}
+
+.pasang {
+  background: var(--sp-ungu, #4f1db8);
+  color: #fff;
+}
+
+.pasang:hover {
+  background: var(--sp-ungu-tekan, #3d1594);
+}

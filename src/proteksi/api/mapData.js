@@ -1,0 +1,468 @@
+/**
+ * Pemetaan respons API Laravel → bentuk yang dipakai layar prototipe.
+ * Sengaja lengkapi default supaya UI lama tidak pecah bila field API masih tipis.
+ */
+import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
+import { JAM_AWAL } from "../layar/kasusData.js";
+
+function singkatNama(nama) {
+  if (!nama) return "Belum diketahui";
+  return nama
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0) + ".")
+    .join(" ");
+}
+
+function inisialDariNama(nama) {
+  return (
+    (nama || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase())
+      .join("") || "?"
+  );
+}
+
+function labelWaktuIso(iso) {
+  if (!iso) return "—";
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "—";
+    const hari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][d.getDay()];
+    const jam = String(d.getHours()).padStart(2, "0");
+    const mnt = String(d.getMinutes()).padStart(2, "0");
+    return `${hari} ${jam}.${mnt}`;
+  } catch {
+    return "—";
+  }
+}
+
+function rencanaKosong() {
+  return [
+    ["Pastikan anak aman hari ini", "Guru BK", "Hari ini", false],
+    ["Hubungi orang tua dengan tenang", "Wali kelas", "Hari ini", false],
+    ["Catat kejadian dan langkah berikutnya", "Guru BK", "2 hari", false],
+  ];
+}
+
+/** Rencana API → tuple [langkah, oleh, batas, selesai]. */
+function mapRencanaDariApi(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  return rows.map((r) => {
+    if (Array.isArray(r)) {
+      return [String(r[0] || ""), String(r[1] || "Guru BK"), String(r[2] || ""), Boolean(r[3])];
+    }
+    return [
+      String(r.langkah || r[0] || ""),
+      String(r.oleh || r[1] || "Guru BK"),
+      String(r.batas || r[2] || ""),
+      Boolean(r.selesai ?? r[3]),
+    ];
+  });
+}
+
+const KODE_KE_ID = {
+  H: "hiperaktivitas",
+  E: "emosional",
+  A: "agresi",
+  R: "relasi",
+  T: "tolong",
+};
+
+/** Jawaban cek awal dari API (array angka) atau cadangan nol. */
+function jawabanDariCekAwal(cek) {
+  if (Array.isArray(cek?.jawaban) && cek.jawaban.length >= 6) {
+    return cek.jawaban.slice(0, 6).map((n) => Number(n) || 0);
+  }
+  if (Array.isArray(cek) && cek.length >= 6 && typeof cek[0] === "number") {
+    return cek.slice(0, 6);
+  }
+  return [0, 0, 0, 0, 0, 0];
+}
+
+/** Kasus API → objek layar Kasus. */
+export function mapKasusDariApi(k) {
+  const nama = k.siswa?.nama || "Belum diketahui";
+  const tingkat = k.tingkat || null;
+  const usulan = k.tingkat_usulan || null;
+  const cap = labelWaktuIso(k.created_at);
+  const punyaDetail = k.uraian != null || Array.isArray(k.riwayat);
+  const riwayat = Array.isArray(k.riwayat)
+    ? k.riwayat.map((r) => [labelWaktuIso(r.at), `${r.judul || ""}${r.isi ? `: ${r.isi}` : ""}`.trim()])
+    : [[cap, "Laporan masuk."]];
+
+  return {
+    id: k.kode || `API-${k.id}`,
+    apiId: k.id,
+    dariApi: true,
+    detailDimuat: punyaDetail,
+    judul: k.topik || "Lapor Aman",
+    kategori: k.topik || "Lapor Aman",
+    anak: nama,
+    anakSingkat: singkatNama(nama),
+    kelas: k.siswa?.kelas || "—",
+    lokasi: k.lokasi || "",
+    sumber: k.pelapor?.anonim
+      ? "Anonim · Lapor Aman"
+      : `${k.pelapor?.nama || "Pelapor"} · ${k.kanal || "lapor_aman"}`,
+    uraian: k.uraian || (punyaDetail ? "Belum ada uraian." : "Memuat uraian…"),
+    tingkat,
+    tingkatUsulan: usulan,
+    tahap: k.tahap || "triage",
+    masuk: JAM_AWAL,
+    jawaban: jawabanDariCekAwal(k.cek_awal),
+    catatanCek: k.catatan_cek || "",
+    hasilAkhir: k.hasil_akhir || null,
+    tugas: k.pj
+      ? {
+          utama: String(k.pj.id),
+          pendukung: [],
+          nama: k.pj.nama,
+          waktu: cap,
+          tetap: k.tahap !== "tugas" && k.tahap !== "triage",
+        }
+      : null,
+    waktu: { lapor: cap },
+    rencanaBawaan: !(Array.isArray(k.rencana) && k.rencana.length),
+    rencana: mapRencanaDariApi(k.rencana) || rencanaKosong(),
+    riwayat,
+    kodeLacak: k.kode_lacak,
+    kanal: k.kanal || null,
+  };
+}
+
+/** Checklist API → butir seperti CHECKLIST + peta centang. */
+export function mapChecklistDariApi(items) {
+  const butir = (items || []).map((i) => ({
+    id: i.kode || `api-cl-${i.id}`,
+    apiId: i.id,
+    dariApi: true,
+    anak: i.anak,
+    studentId: i.student_id ?? i.studentId ?? null,
+    aspek: i.aspek,
+    alur: i.alur || "cegah",
+    judul: i.judul,
+    ket: i.ket,
+    oleh: i.oleh || "walas",
+    waktu: i.waktu || "",
+    ritme: i.ritme,
+    kasus: i.kasus,
+    sumber: i.sumber,
+    selesai: Boolean(i.selesai),
+  }));
+  const centang = Object.fromEntries(butir.map((b) => [b.id, b.selesai]));
+  return { butir, centang };
+}
+
+const JANJI = {
+  Darurat: "paling lambat 1 jam, Kepala Sekolah langsung menerima laporan ini",
+  Tinggi: "paling lambat 4 jam di hari sekolah",
+  Sedang: "paling lambat 1 hari sekolah",
+  Rendah: "paling lambat 2 hari sekolah",
+};
+
+/** Kasus family/home → bentuk Laporanku orang tua (wajib punya sla). */
+export function mapLaporanKeluargaDariApi(k) {
+  const tingkat = k.tingkat || k.tingkat_usulan || "Sedang";
+  const jam = labelWaktuIso(k.created_at);
+  const kode = k.kode_lacak || k.kode;
+  return {
+    kode,
+    judul: k.topik || "Laporan",
+    dikirim: jam === "—" ? "dikirim baru saja" : `dikirim ${jam}`,
+    tingkat,
+    tahap: k.tahap || "triage",
+    sla: {
+      judul: `Sekolah menanggapi ${JANJI[tingkat] || JANJI.Sedang}`,
+      ket: "Guru BK mengecek seberapa serius, lalu menunjuk penanggung jawab.",
+    },
+    penangan: k.pj?.nama
+      ? [{ inisial: inisialDariNama(k.pj.nama), nama: k.pj.nama, peran: "penanggung jawab" }]
+      : null,
+    langkah: {
+      lapor: { waktu: jam, ket: "Laporan masuk lewat aplikasi." },
+      triage: { ket: "Guru BK mengecek seberapa serius kejadiannya." },
+      tugas: { ket: "Sekolah menunjuk penanggung jawab dan batas waktunya." },
+      tangani: { ket: "Anak ditemui dan keluarga dikabari." },
+      pantau: { ket: "Kondisi anak dicek 2 sampai 4 minggu, lalu laporan ditutup." },
+    },
+    dariApi: true,
+    apiId: k.id,
+    idKasus: k.kode,
+    sumber: k.kanal || "Lapor Aman",
+  };
+}
+
+/** Notifikasi API → bentuk lonceng prototipe. */
+export function mapNotifikasiDariApi(rows, peranUi) {
+  return (rows || []).map((n) => ({
+    id: `api-n-${n.id}`,
+    apiId: n.id,
+    peran: n.peran || peranUi,
+    ikon: n.ikon || "lonceng",
+    nada: n.nada || "p",
+    judul: n.judul,
+    isi: n.isi,
+    tujuan: n.tujuan || null,
+    waktu: labelWaktuIso(n.created_at),
+    dibaca: Boolean(n.dibaca),
+    dariApi: true,
+  }));
+}
+
+/** Hasil HEART API → anak untuk Pemetaan / Skrining. */
+export function mapHeartAnakDariApi(r) {
+  const heart = {
+    hiperaktivitas: "baik",
+    emosional: "baik",
+    agresi: "baik",
+    relasi: "baik",
+    tolong: "baik",
+  };
+  const daftar = Array.isArray(r.aspek) ? r.aspek : [];
+  for (const a of daftar) {
+    const id = KODE_KE_ID[String(a.kode || "").toUpperCase()];
+    if (id && a.status) heart[id] = a.status;
+  }
+  return {
+    nama: r.siswa?.nama || "Tanpa nama",
+    kelas: r.siswa?.kelas || "—",
+    status: r.status_ringkas || "baik",
+    heart,
+    studentId: r.siswa?.id || null,
+    kode: r.id,
+    data: r,
+    dariApi: true,
+  };
+}
+
+/** Ringkasan HEART API → bentuk RINGKAS_SEKOLAH. */
+export function mapHeartRingkasDariApi(h) {
+  if (!h) return null;
+  const baik = h.baik ?? h.ringkas?.baik ?? 0;
+  const perhatian = h.perhatian ?? h.ringkas?.perhatian ?? 0;
+  const waspada = h.waspada ?? h.ringkas?.waspada ?? 0;
+  return {
+    total: h.total ?? baik + perhatian + waspada,
+    terpetakan: h.terpetakan ?? baik + perhatian + waspada,
+    baik,
+    perhatian,
+    waspada,
+    tandaBahaya: h.tandaBahaya ?? 0,
+    perAspek: h.perAspek || {},
+  };
+}
+
+/**
+ * Detail / cuplikan HEART API → bentuk LAPORAN_RAKA.
+ * Skor dan status dari server. Indikator/pendukung/saran dari API bila ada; bila `proseCadangan`
+ * false (mode live), jangan jatuh ke prosa persona Raka.
+ */
+export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
+  if (!r) return cadangan;
+  const proseCadangan = opsi.proseCadangan !== false;
+  const nama = r.siswa?.nama || cadangan.anak.nama;
+  const namaPendek = nama.split(/\s+/).filter(Boolean)[0] || nama;
+  const namaLama = (cadangan.anak.nama || "").split(/\s+/).filter(Boolean)[0] || "";
+  const kosong = { skor: 0, status: "baik", indikator: [], pendukung: [], saran: [] };
+
+  const aspek = {};
+  for (const a of HEART) {
+    aspek[a.id] = proseCadangan
+      ? { ...(cadangan.aspek?.[a.id] || kosong) }
+      : { ...kosong, ...(cadangan.aspek?.[a.id] ? { status: cadangan.aspek[a.id].status, skor: cadangan.aspek[a.id].skor } : {}) };
+    if (!proseCadangan) {
+      aspek[a.id] = { ...aspek[a.id], indikator: [], pendukung: [], saran: [] };
+    }
+  }
+
+  const daftar = Array.isArray(r.aspek) ? r.aspek : [];
+  for (const row of daftar) {
+    const id = KODE_KE_ID[String(row.kode || "").toUpperCase()];
+    if (!id || !aspek[id]) continue;
+    const cadInd = proseCadangan ? aspek[id].indikator : [];
+    const cadPen = proseCadangan ? aspek[id].pendukung : [];
+    const cadSar = proseCadangan ? aspek[id].saran : [];
+    aspek[id] = {
+      ...aspek[id],
+      skor: row.skor ?? aspek[id].skor ?? 0,
+      status: row.status || aspek[id].status || "baik",
+      indikator: Array.isArray(row.indikator) && row.indikator.length ? row.indikator : cadInd,
+      pendukung: Array.isArray(row.pendukung) && row.pendukung.length ? row.pendukung : cadPen,
+      saran: Array.isArray(row.saran) && row.saran.length ? row.saran : cadSar,
+    };
+  }
+
+  // Family/home kadang hanya kirim skor h/e/a/r/t tanpa array aspek.
+  if (!daftar.length && r.skor) {
+    const peta = { h: "hiperaktivitas", e: "emosional", a: "agresi", r: "relasi", t: "tolong" };
+    for (const [k, id] of Object.entries(peta)) {
+      if (r.skor[k] == null) continue;
+      aspek[id] = { ...aspek[id], skor: Number(r.skor[k]) || 0 };
+    }
+  }
+
+  const ringkasApi = r.arti_ringkas || r.ringkas || r.label_ringkas;
+  const ringkas = proseCadangan
+    ? ringkasApi ||
+      (namaLama && namaPendek !== namaLama
+        ? String(cadangan.ringkas || "").split(namaLama).join(namaPendek)
+        : cadangan.ringkas)
+    : ringkasApi || `${namaPendek} sudah punya hasil screening HEART dari sekolah.`;
+
+  return {
+    ...cadangan,
+    anak: {
+      ...cadangan.anak,
+      nama,
+      inisial: inisialDariNama(nama),
+      kelas: r.siswa?.kelas || cadangan.anak.kelas,
+      // Jaga field live (wali/ortu) dari cadangan pemanggil; jangan dipaksa persona demo.
+      wali: cadangan.anak?.wali,
+      ortu: cadangan.anak?.ortu,
+    },
+    tanggal: r.periode || cadangan.tanggal,
+    status: r.status_ringkas || cadangan.status,
+    ringkas,
+    aspek,
+    dariApi: true,
+    apiId: r.id,
+  };
+}
+
+/** Peta { aspekId: status } untuk PetaHati. */
+export function statusAspekDariLaporan(laporan) {
+  const sumber = laporan?.aspek || LAPORAN_RAKA.aspek;
+  return Object.fromEntries(HEART.map((a) => [a.id, sumber[a.id]?.status || "baik"]));
+}
+
+const ASPEK_KODE_KE_ID = {
+  h: "hiperaktivitas",
+  e: "emosional",
+  a: "agresi",
+  r: "relasi",
+  t: "tolong",
+};
+
+/** Label singkat dari rubrik panjang sheet ("Tidak Benar (…)" → "Tidak Benar"). */
+export function labelRubrikSingkat(rubrik) {
+  const teks = String(rubrik || "").trim();
+  if (!teks) return "";
+  const m = teks.match(/^([^(]+)/);
+  return (m ? m[1] : teks).trim();
+}
+
+/**
+ * Master instrumen API → butir form screening (satu pernyataan, tiga opsi skor 0/1/2).
+ * @param {Array<object>} items
+ */
+export function mapInstrumenKeScreening(items) {
+  return (items || []).map((it) => {
+    const opsi = (Array.isArray(it.skor) ? [...it.skor] : [])
+      .sort((a, b) => Number(a.skor) - Number(b.skor))
+      .map((s) => ({
+        skor: Number(s.skor),
+        label: labelRubrikSingkat(s.rubrik) || `Skor ${s.skor}`,
+        rubrik: s.rubrik,
+        pembuka: s.pembuka,
+        tindak_lanjut: s.tindak_lanjut || [],
+      }));
+    return {
+      id: `instrumen-${it.id}`,
+      apiId: it.id,
+      aspek: ASPEK_KODE_KE_ID[it.aspek] || it.aspek,
+      aspekKode: it.aspek,
+      nomor: it.nomor,
+      teks: it.pernyataan,
+      opsi,
+      dariApi: true,
+    };
+  });
+}
+
+/**
+ * Ambil pembuka + tindak lanjut untuk satu aspek menurut status ringkas.
+ * Status baik→skor 0, perhatian→1, waspada→2; diambil dari pernyataan pertama aspek itu.
+ */
+export function saranAspekDariInstrumen(mentah, aspekId, status) {
+  const kode = Object.entries(ASPEK_KODE_KE_ID).find(([, id]) => id === aspekId)?.[0];
+  if (!kode || !Array.isArray(mentah)) return null;
+  const item = mentah.find((r) => r.aspek === kode);
+  if (!item) return null;
+  const skor = status === "waspada" ? 2 : status === "perhatian" ? 1 : 0;
+  const baris = (item.skor || []).find((s) => Number(s.skor) === skor);
+  if (!baris) return null;
+  return {
+    pembuka: baris.pembuka || "",
+    tindak_lanjut: baris.tindak_lanjut || [],
+    skor,
+  };
+}
+
+/**
+ * Overlay skor/status API ke bentuk HASIL_KIRANA.
+ * Live (`proseCadangan: false`): jangan jatuh ke indikator/saran persona Kirana.
+ * @param {object|null} heart cuplikan family/home atau detail API
+ * @param {object} cadangan
+ * @param {{ proseCadangan?: boolean }} [opsi]
+ */
+export function mapHasilRemajaDariApi(heart, cadangan, opsi = {}) {
+  if (!heart || !cadangan?.aspek) return cadangan;
+  const proseCadangan = opsi.proseCadangan !== false;
+  const aspek = {};
+  for (const [id, isi] of Object.entries(cadangan.aspek)) {
+    aspek[id] = proseCadangan
+      ? { ...isi }
+      : {
+          skor: isi.skor ?? 0,
+          status: isi.status || "baik",
+          arti: "",
+          indikator: [],
+          coba: [],
+          pertahanin: "",
+        };
+  }
+  const daftar = Array.isArray(heart.aspek) ? heart.aspek : [];
+  for (const row of daftar) {
+    const id = KODE_KE_ID[String(row.kode || "").toUpperCase()];
+    if (!id || !aspek[id]) continue;
+    aspek[id] = {
+      ...aspek[id],
+      skor: row.skor ?? aspek[id].skor,
+      status: row.status || aspek[id].status,
+      arti: row.arti || (proseCadangan ? aspek[id].arti : "") || "",
+      indikator:
+        Array.isArray(row.indikator) && row.indikator.length
+          ? row.indikator
+          : proseCadangan
+            ? aspek[id].indikator
+            : [],
+      coba:
+        Array.isArray(row.coba) && row.coba.length
+          ? row.coba
+          : proseCadangan
+            ? aspek[id].coba
+            : [],
+      pertahanin: row.pertahanin || (proseCadangan ? aspek[id].pertahanin : "") || "",
+    };
+  }
+  if (!daftar.length && heart.skor) {
+    const peta = { h: "hiperaktivitas", e: "emosional", a: "agresi", r: "relasi", t: "tolong" };
+    for (const [k, id] of Object.entries(peta)) {
+      if (heart.skor[k] == null || !aspek[id]) continue;
+      aspek[id] = { ...aspek[id], skor: Number(heart.skor[k]) || 0 };
+    }
+  }
+  const ringkasApi = heart.arti_ringkas || heart.ringkas || heart.label_ringkas;
+  return {
+    ...cadangan,
+    ringkas: proseCadangan
+      ? ringkasApi || cadangan.ringkas
+      : ringkasApi || "Hasil screening HEART dari sekolah. Ini gambaran, bukan diagnosis.",
+    aspek,
+    dariApi: true,
+    apiId: heart.id,
+  };
+}

@@ -1,0 +1,237 @@
+/* Masuk aplikasi (ortu/siswa/staf). Beda dari CMS: rasa app Fammi, token --sp-*. */
+
+.page {
+  --lg-ungu: #4f1db8;
+  --lg-ungu-tekan: #43179e;
+  --lg-ungu-tipis: #ece6fd;
+  --lg-latar: #f6f1fd;
+  --lg-putih: #ffffff;
+  --lg-tinta: #17151f;
+  --lg-tinta-2: #55525f;
+  --lg-tinta-3: #6e6b78;
+  --lg-abu: #f4f3f6;
+  --lg-merah: #b71c1c;
+  --lg-merah-tipis: #fdecec;
+  --lg-kuning: #9a5800;
+  --lg-kuning-latar: #ffebc9;
+  --lg-bayangan: 0 4px 24px rgba(23, 21, 31, 0.05);
+
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--lg-latar);
+  font-family: var(--font-body, "Google Sans Flex", system-ui, sans-serif);
+  color: var(--lg-tinta);
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell {
+  width: min(100%, 400px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--lg-ungu-tipis);
+  display: block;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--lg-tinta);
+}
+
+.brand p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--lg-tinta-2);
+  max-width: 280px;
+}
+
+.card {
+  background: var(--lg-putih);
+  border-radius: 16px;
+  box-shadow: var(--lg-bayangan);
+  padding: 24px 20px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field:last-of-type {
+  margin-bottom: 20px;
+}
+
+.card label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lg-tinta-3);
+  margin-bottom: 8px;
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.card input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px; /* cegah zoom iOS */
+  font-weight: 400;
+  font-family: inherit;
+  color: var(--lg-tinta);
+  background: var(--lg-abu);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.card input:focus {
+  background: #f7f4fe;
+  box-shadow: 0 0 0 3px rgba(79, 29, 184, 0.18);
+}
+
+.card input:disabled {
+  opacity: 0.6;
+}
+
+.card input.hasToggle {
+  padding-right: 72px;
+}
+
+.toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--lg-ungu);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.toggle:hover {
+  background: var(--lg-ungu-tipis);
+}
+
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: var(--lg-ungu);
+  color: var(--lg-putih);
+  padding: 14px 16px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--lg-ungu-tekan);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--lg-ungu);
+  outline-offset: 3px;
+}
+
+.err {
+  background: var(--lg-merah-tipis);
+  color: var(--lg-merah);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.warn {
+  background: var(--lg-kuning-latar);
+  color: var(--lg-kuning);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hint {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--lg-tinta-3);
+  text-align: center;
+}
+
+.hint code,
+.warn code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lg-tinta-2);
+}
+
+.foot {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--lg-tinta-3);
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 40px 24px;
+  }
+  .shell {
+    width: min(100%, 420px);
+  }
+  .card {
+    padding: 28px 24px;
+  }
+}

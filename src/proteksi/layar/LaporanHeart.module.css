@@ -1,0 +1,262 @@
+/* Bagian Hasil HEART di Laporan anak (LaporanHeart.jsx): kartu ringkas (.laporan) dan laci rincian
+   satu aspek (.rincian). Keduanya memakai .lh sebagai akar kelas bersama, jadi aturan di bawah tidak
+   menjalar ke layar lain. Kelas dasar ada di proteksi.module.css. Warna hanya token --sp-*.
+   Tanpa garis tepi: pembeda keadaan memakai latar lembut, titik berwarna, atau teks tebal. */
+
+.laporan { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.lh.rincian { gap: 16px; }
+
+/* ---------- huruf aspek berwarna status ---------- */
+.lh :global .lhkode {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.lh :global .lhkode.besar { width: 40px; height: 40px; border-radius: 16px; font-size: 18px; }
+.lh :global .st-baik { background: var(--sp-hijau-latar); color: var(--sp-hijau); }
+.lh :global .st-perhatian { background: var(--sp-kuning-latar); color: var(--sp-kuning); }
+.lh :global .st-waspada { background: var(--sp-merah-latar); color: var(--sp-merah); }
+
+/* ---------- kepala dan penjelasan "Apa yang dinilai HEART" ---------- */
+.lh :global .lhkepala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lh :global .lhtanggal { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.lh :global .lhbukapj { margin-left: auto; }
+.lh :global .lhbukapj svg:last-child { transition: transform 0.18s ease; }
+.lh :global .lhputar { transform: rotate(180deg); }
+
+.lh :global .lhpj {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--sp-ungu-hover);
+}
+/* Kelas di atas memberi display, jadi atribut hidden perlu ditegaskan. */
+.lh :global .lhpj[hidden] { display: none; }
+.lh :global .lhpjket { font-size: 12px; line-height: 17px; color: var(--sp-tinta-2); }
+.lh :global .lhpjgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.lh :global .lhpjitem { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lh :global .lhpjitem dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sp-ungu-tua);
+}
+.lh :global .lhpjitem dd { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-5); }
+.lh :global .lhpjitem dd b { font-weight: 600; color: var(--sp-tinta); }
+
+/* ---------- ringkasan naratif dan catatan kaki sumber ---------- */
+.lh :global .lhringkas {
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--sp-ungu-lembut);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sp-tinta);
+}
+.lh :global .lhkaki {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sp-tinta-3);
+}
+.lh :global .lhkaki svg { flex: none; margin-top: 1px; color: var(--sp-tinta-pudar); }
+
+/* ---------- peta hati dan daftar lima aspek ---------- */
+.lh :global .lhpeta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.lh :global .lhhati { display: flex; justify-content: center; }
+.lh :global .lhdaftar { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lh :global .lhdaftar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lh :global .lhdaftarkepala,
+.lh :global .lhbaris {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 40px 116px 18px;
+  align-items: center;
+  gap: 10px;
+}
+.lh :global .lhdaftarkepala {
+  padding: 0 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-tinta-3);
+}
+.lh :global .lhdaftarkepala span:first-child { grid-column: 1 / 3; }
+.lh :global .lhdaftarkepala span:nth-child(2) { text-align: right; }
+.lh :global .lhbaris {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--sp-abu-4);
+  text-align: left;
+  font-size: 14px;
+  color: var(--sp-tinta);
+}
+.lh :global .lhbaris:hover { background: var(--sp-ungu-lembut); }
+.lh :global .lhbaris:focus-visible { outline: var(--sp-fokus); outline-offset: 1px; }
+.lh :global .lhnama { min-width: 0; font-weight: 600; }
+.lh :global .lhskor { font-weight: 600; text-align: right; }
+.lh :global .lhskor small { font-size: 12px; font-weight: 400; color: var(--sp-tinta-3); }
+.lh :global .lhbaris .pill { justify-self: start; }
+.lh :global .lhpanah { color: var(--sp-tinta-pudar); }
+.lh :global .lhbaris:hover .lhpanah { color: var(--sp-ungu); }
+.lh :global .lhpetunjuk { padding: 2px 10px 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+
+/* ---------- laci rincian satu aspek ---------- */
+/* Huruf H E A R T: latar abu, titik kecil berwarna status; yang terpilih ungu pekat teks putih. */
+.lh :global .lhsegmen {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--sp-abu);
+}
+.lh :global .lhhuruf {
+  flex: 1;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sp-tinta-2);
+}
+.lh :global .lhhuruf:hover { background: var(--sp-ungu-hover); color: var(--sp-ungu); }
+.lh :global .lhhuruf.on { background: var(--sp-ungu); color: var(--sp-putih); }
+.lh :global .lhhuruf:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
+.lh :global .lhtitik { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.lh :global .lhtitik.st-baik { background: var(--sp-hijau-batang); }
+.lh :global .lhtitik.st-perhatian { background: var(--sp-jingga); }
+.lh :global .lhtitik.st-waspada { background: var(--sp-merah-teks); }
+
+.lh :global .lhstatus { display: flex; flex-direction: column; gap: 14px; }
+.lh :global .lharti {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 17px;
+}
+.lh :global .lharti span:last-child { flex: 1 1 200px; }
+.lh :global .lharti.st-baik { background: var(--sp-hijau-tipis); color: var(--sp-hijau-tua); }
+.lh :global .lharti.st-perhatian { background: var(--sp-kuning-tipis); color: var(--sp-kuning-tua); }
+.lh :global .lharti.st-waspada { background: var(--sp-merah-tipis); color: var(--sp-merah-tua); }
+.lh :global .lhskala { min-width: 0; }
+
+/* Tabel indikator dan faktor pendukung: teks boleh turun baris (dasar .tbl memaksa satu baris).
+   Garis 1px antarbaris tabel boleh tetap. */
+.lh :global .lhind tbody th,
+.lh :global .lhpend tbody th {
+  height: 42px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--sp-garis-3);
+  background: none;
+  white-space: normal;
+  line-height: 16px;
+}
+.lh :global .lhind td,
+.lh :global .lhpend td { height: 42px; white-space: normal; line-height: 16px; }
+.lh :global .lhind tbody th { width: 30%; font-weight: 600; }
+.lh :global .lhind td:nth-child(2) { width: 1%; white-space: nowrap; }
+.lh :global .lhind td:last-child { color: var(--sp-tinta-5); }
+.lh :global .lhpend thead th { height: 30px; padding-top: 6px; padding-bottom: 6px; }
+.lh :global .lhpend tbody th { width: 56%; font-weight: 400; color: var(--sp-tinta-5); }
+.lh :global .lhpend td { font-weight: 600; }
+
+.lh :global .lhblok { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lh :global .lhsub { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-ungu-tua); }
+
+/* Kartu saran: label "Lakukan" dan "Caranya" di kolom kiri kecil, isinya di kanan. */
+.lh :global .lhsaran { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lh :global .lhsarankartu {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--sp-abu);
+}
+.lh :global .lhno {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-ungu-tipis);
+  color: var(--sp-ungu);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lh :global .lhsaranisi {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 4px 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+}
+.lh :global .lhsaranisi dt { padding-top: 1px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta-3); }
+.lh :global .lhsaranisi dd { margin: 0; min-width: 0; }
+.lh :global .lhsaranisi b { font-size: 14px; line-height: 20px; color: var(--sp-tinta); }
+.lh :global .lhsaranisi ul { margin: 0; padding: 0 0 0 16px; color: var(--sp-tinta-5); }
+.lh :global .lhsaranisi li + li { margin-top: 2px; }
+
+/* ---------- lebar layar ---------- */
+@media (max-width: 1060px) {
+  .lh :global .lhpjgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .lh :global .lhpeta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 600px) {
+  .laporan { padding: 14px; }
+  .lh :global .lhpjgrid { grid-template-columns: minmax(0, 1fr); }
+  .lh :global .lhdaftarkepala,
+  .lh :global .lhbaris { grid-template-columns: 22px minmax(0, 1fr) 36px auto 18px; gap: 8px; }
+  /* Nomor saran hanya hiasan; di layar sempit ruangnya dipakai teks. */
+  .lh :global .lhsarankartu { grid-template-columns: minmax(0, 1fr); }
+  .lh :global .lhno { display: none; }
+  /* Tabel indikator jadi baris bertumpuk: nama dan status di atas, keterangan di bawahnya. */
+  .lh :global .lhind thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lh :global .lhind tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border-top: 1px solid var(--sp-garis-3);
+  }
+  .lh :global .lhind tbody tr:first-child { border-top: 0; }
+  .lh :global .lhind tbody th,
+  .lh :global .lhind td { display: block; width: auto; height: auto; padding: 0; border: 0; }
+  .lh :global .lhind td:last-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh :global .lhbukapj svg:last-child { transition: none; }
+}

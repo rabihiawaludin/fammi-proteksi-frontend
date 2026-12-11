@@ -1,0 +1,114 @@
+/* Dasar global yang di FIR datang dari src/tokens.css dan src/index.css. Prototipe hanya
+   butuh --font-body dan reset ini; seluruh warnanya sendiri ada di --sp-* (proteksi.module.css)
+   dan --gp-* (gim/gim.module.css). */
+@import "@fontsource-variable/google-sans-flex/wght.css";
+
+:root {
+  --font-body: "Google Sans Flex Variable", system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #F6F1FD;
+  color: #17151F;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Bingkai, meniru DemoReportViewer FIR */
+.penampil {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+
+.bingkai {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  contain: layout paint;
+  overflow: hidden;
+}
+
+.gulir {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Bilah pembungkus handoff (bukan bagian desain prototipe) */
+.bilah {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(23, 21, 31, 0.06);
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.bilahJudul {
+  font-weight: 600;
+}
+
+.bilahCatatan {
+  color: #6B6577;
+}
+
+.bilahPeran {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.bilahPeran button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #4A4458;
+  background: #F4F2F7;
+}
+
+.bilahPeran button.aktif {
+  background: #4F1DB8;
+  color: #FFFFFF;
+}
+
+.bilahPeran button:focus-visible {
+  outline: 2px solid #4F1DB8;
+  outline-offset: 2px;
+}

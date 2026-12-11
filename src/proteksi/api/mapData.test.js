@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { LAPORAN_RAKA } from "../bersama/heart.js";
+import {
+  labelRubrikSingkat,
+  mapHeartAnakDariApi,
+  mapHasilRemajaDariApi,
+  mapInstrumenKeScreening,
+  mapKasusDariApi,
+  mapLaporanDariApi,
+  mapLaporanKeluargaDariApi,
+  saranAspekDariInstrumen,
+  statusAspekDariLaporan,
+} from "./mapData.js";
+
+describe("mapKasusDariApi", () => {
+  it("memetakan kode, tahap, dan riwayat detail", () => {
+    const k = mapKasusDariApi({
+      id: 9,
+      kode: "KS-020",
+      kode_lacak: "LA-ABC123",
+      tahap: "triage",
+      tingkat: null,
+      tingkat_usulan: "Sedang",
+      kanal: "lapor_aman",
+      topik: "Diganggu di kantin",
+      lokasi: "Kantin",
+      uraian: "Cerita singkat.",
+      siswa: { id: 1, nama: "Raka Pratama", kelas: "2B" },
+      pelapor: { nama: "Ibu Dewi", peran: "OrangTua", anonim: false },
+      pj: null,
+      created_at: "2026-12-08T08:30:00+07:00",
+      riwayat: [{ at: "2026-12-08T08:30:00+07:00", judul: "Lapor Aman masuk", isi: "Diganggu di kantin" }],
+      cek_awal: { jawaban: [0, 1, 0, 0, 0, 0] },
+    });
+    assert.equal(k.id, "KS-020");
+    assert.equal(k.apiId, 9);
+    assert.equal(k.dariApi, true);
+    assert.equal(k.detailDimuat, true);
+    assert.equal(k.uraian, "Cerita singkat.");
+    assert.equal(k.jawaban[1], 1);
+    assert.equal(k.riwayat.length, 1);
+  });
+
+  it("tanpa uraian menandai detail belum dimuat", () => {
+    const k = mapKasusDariApi({
+      id: 1,
+      kode: "KS-001",
+      tahap: "tugas",
+      topik: "Tes",
+      siswa: { nama: "A", kelas: "1A" },
+      pelapor: { anonim: true },
+      created_at: null,
+    });
+    assert.equal(k.detailDimuat, false);
+    assert.match(k.uraian, /Memuat/);
+  });
+});
+
+describe("mapLaporanDariApi", () => {
+  it("overlay skor dan status, jaga indikator cadangan", () => {
+    const L = mapLaporanDariApi(
+      {
+        id: 3,
+        status_ringkas: "perhatian",
+        arti_ringkas: "Terindikasi perlu dipantau.",
+        siswa: { nama: "Raka Pratama", kelas: "2B" },
+        aspek: [
+          { kode: "H", skor: 2, status: "baik" },
+          { kode: "E", skor: 7, status: "waspada" },
+          { kode: "A", skor: 1, status: "baik" },
+          { kode: "R", skor: 5, status: "perhatian" },
+          { kode: "T", skor: 2, status: "baik" },
+        ],
+      },
+      LAPORAN_RAKA,
+    );
+    assert.equal(L.dariApi, true);
+    assert.equal(L.status, "perhatian");
+    assert.equal(L.aspek.emosional.skor, 7);
+    assert.equal(L.aspek.emosional.status, "waspada");
+    assert.ok(L.aspek.emosional.indikator.length >= 5);
+    assert.equal(statusAspekDariLaporan(L).emosional, "waspada");
+  });
+});
+
+describe("mapHeartAnakDariApi", () => {
+  it("mengisi peta heart per kode", () => {
+    const a = mapHeartAnakDariApi({
+      id: 1,
+      status_ringkas: "waspada",
+      siswa: { nama: "Budi", kelas: "3A" },
+      aspek: [{ kode: "R", status: "waspada" }],
+    });
+    assert.equal(a.heart.relasi, "waspada");
+    assert.equal(a.status, "waspada");
+  });
+});
+
+describe("mapInstrumenKeScreening", () => {
+  it("menyusun butir form dengan tiga opsi skor", () => {
+    const butir = mapInstrumenKeScreening([
+      {
+        id: 11,
+        aspek: "e",
+        nomor: 1,
+        pernyataan: "Anak tampak cemas.",
+        skor: [
+          { skor: 0, rubrik: "Tidak Benar (tidak pernah)", pembuka: "A", tindak_lanjut: ["1"] },
+          { skor: 1, rubrik: "Agak Benar (kadang)", pembuka: "B", tindak_lanjut: ["2"] },
+          { skor: 2, rubrik: "Benar (sering)", pembuka: "C", tindak_lanjut: ["3"] },
+        ],
+      },
+    ]);
+    assert.equal(butir.length, 1);
+    assert.equal(butir[0].aspek, "emosional");
+    assert.equal(butir[0].opsi.length, 3);
+    assert.equal(labelRubrikSingkat("Tidak Benar (x)"), "Tidak Benar");
+    const saran = saranAspekDariInstrumen(
+      [
+        {
+          aspek: "e",
+          skor: [{ skor: 2, pembuka: "Perlu dampingan.", tindak_lanjut: ["Tahap 1: Amati"] }],
+        },
+      ],
+      "emosional",
+      "waspada",
+    );
+    assert.equal(saran.pembuka, "Perlu dampingan.");
+    assert.equal(saran.tindak_lanjut.length, 1);
+  });
+});
+
+describe("mapLaporanKeluargaDariApi", () => {
+  it("selalu punya sla dan tahap untuk Laporanku", () => {
+    const l = mapLaporanKeluargaDariApi({
+      id: 12,
+      kode: "KS-021",
+      kode_lacak: "LA-ZZ99",
+      tahap: "triage",
+      tingkat: null,
+      tingkat_usulan: "Tinggi",
+      topik: "Didorong di tangga",
+      created_at: "2026-12-10T10:00:00+07:00",
+      pj: { id: 3, nama: "Bu Laras" },
+    });
+    assert.equal(l.kode, "LA-ZZ99");
+    assert.equal(l.tahap, "triage");
+    assert.equal(l.tingkat, "Tinggi");
+    assert.ok(l.sla?.judul);
+    assert.match(l.sla.judul, /4 jam/);
+    assert.equal(l.penangan[0].nama, "Bu Laras");
+    assert.ok(l.langkah.lapor);
+  });
+});
+
+describe("mapHasilRemajaDariApi", () => {
+  it("menyimpan saran remaja saat skor overlay", () => {
+    const cadangan = {
+      ringkas: "Cadangan.",
+      aspek: {
+        emosional: { skor: 6, status: "perhatian", arti: "A", indikator: [], coba: ["satu"] },
+        hiperaktivitas: { skor: 2, status: "baik", arti: "B", indikator: [], pertahanin: "jaga" },
+        agresi: { skor: 1, status: "baik", arti: "C", indikator: [] },
+        relasi: { skor: 4, status: "perhatian", arti: "D", indikator: [] },
+        tolong: { skor: 2, status: "baik", arti: "E", indikator: [] },
+      },
+    };
+    const h = mapHasilRemajaDariApi(
+      { id: 2, aspek: [{ kode: "E", skor: 8, status: "waspada", arti: "Baru" }] },
+      cadangan,
+    );
+    assert.equal(h.aspek.emosional.skor, 8);
+    assert.equal(h.aspek.emosional.status, "waspada");
+    assert.deepEqual(h.aspek.emosional.coba, ["satu"]);
+  });
+});
