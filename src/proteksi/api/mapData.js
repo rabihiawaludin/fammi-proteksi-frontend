@@ -3,7 +3,7 @@
  * Sengaja lengkapi default supaya UI lama tidak pecah bila field API masih tipis.
  */
 import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
-import { JAM_AWAL } from "../layar/kasusData.js";
+import { JAM_AWAL, menitDariIso } from "../layar/kasusData.js";
 
 function singkatNama(nama) {
   if (!nama) return "Belum diketahui";
@@ -111,14 +111,16 @@ export function mapKasusDariApi(k) {
     tingkat,
     tingkatUsulan: usulan,
     tahap: k.tahap || "triage",
-    masuk: JAM_AWAL,
+    masuk: menitDariIso(k.created_at) ?? JAM_AWAL,
+    masukLabel: cap,
+    batasResponAt: k.batas_respon_at || null,
     jawaban: jawabanDariCekAwal(k.cek_awal),
     catatanCek: k.catatan_cek || "",
     hasilAkhir: k.hasil_akhir || null,
     tugas: k.pj
       ? {
           utama: String(k.pj.id),
-          pendukung: [],
+          pendukung: (k.pendukung || []).map((p) => String(p.id)),
           nama: k.pj.nama,
           waktu: cap,
           tetap: k.tahap !== "tugas" && k.tahap !== "triage",

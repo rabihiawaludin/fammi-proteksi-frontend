@@ -34,11 +34,17 @@ export function HasilHeart({
   onScreening,
   heartSelesai = true,
   laporan = LAPORAN_RAKA,
+  live = false,
 }) {
   const L = laporan || LAPORAN_RAKA;
   const namaPendek = L.anak.nama.split(/\s+/)[0] || "Anak";
   const hasilStatus = statusAspekDariLaporan(L);
   const ringkas = L.dariApi ? L.ringkas : RINGKAS_ORTU;
+  const tanggalTampil = live
+    ? L.tanggal && L.tanggal !== LAPORAN_RAKA.tanggal
+      ? L.tanggal
+      : L.periode || "—"
+    : L.tanggal;
 
   return (
     <div className="hp-pad">
@@ -62,7 +68,7 @@ export function HasilHeart({
             <h3 id="ortu-h-judul" className="hp-ct">
               {`Hasil Screening HEART ${namaPendek}`}
             </h3>
-            <p className="hp-cm">{heartSelesai ? `${L.tanggal} · bukan diagnosis` : "Isian wali kelas · bukan diagnosis"}</p>
+            <p className="hp-cm">{heartSelesai ? `${tanggalTampil} · bukan diagnosis` : "Isian wali kelas · bukan diagnosis"}</p>
           </div>
         </div>
         <p className="hp-cd">{ringkas}</p>
@@ -101,13 +107,23 @@ export function HasilHeart({
         {heartSelesai && (
           <MenuBaris ikon="gembok" nada="p" judul="Screening sudah diisi" ket="Tonton video Fammi" onClick={onInfoSkrining} />
         )}
-        <MenuBaris
-          ikon="kelompok"
-          nada="g"
-          judul={`Yang mendampingi ${namaPendek}`}
-          ket={gabungNama(PENDAMPING_UTAMA.map((o) => (o.buddy ? `${o.nama.split(" ")[0]} (teman)` : o.nama.split(" ").slice(0, 2).join(" "))))}
-          onClick={onBukaPendamping}
-        />
+        {live ? (
+          <MenuBaris
+            ikon="kelompok"
+            nada="g"
+            judul={`Yang mendampingi ${namaPendek}`}
+            ket="Belum diisi sekolah"
+            onClick={onBukaPendamping}
+          />
+        ) : (
+          <MenuBaris
+            ikon="kelompok"
+            nada="g"
+            judul={`Yang mendampingi ${namaPendek}`}
+            ket={gabungNama(PENDAMPING_UTAMA.map((o) => (o.buddy ? `${o.nama.split(" ")[0]} (teman)` : o.nama.split(" ").slice(0, 2).join(" "))))}
+            onClick={onBukaPendamping}
+          />
+        )}
       </ul>
 
     </div>

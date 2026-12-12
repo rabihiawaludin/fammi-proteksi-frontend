@@ -162,12 +162,14 @@ function PantauMisi({ kelas = null }) {
 }
 
 /**
- * Kepala halaman yang sama untuk ketiga sudut pandang, dengan lencana Sekolah PROTEKSI di kanan:
- * lencana yang sama dengan ujung peta gim keluarga, berganti wujud mengikuti statusnya.
+ * Kepala halaman yang sama untuk ketiga sudut pandang, dengan lencana Sekolah PROTEKSI di kanan.
+ * `statusG` wajib dari sumber yang sama dengan kartu syarat (API live atau ringkasGerakan demo).
  */
-function Judul({ eyebrow, judul, lead }) {
+function Judul({ eyebrow, judul, lead, statusG }) {
   const { keluarga } = useProteksi();
-  const g = ringkasGerakan(keluarga);
+  const g = statusG || ringkasGerakan(keluarga);
+  const skin = g?.skin || "redup";
+  const label = g?.status?.label || "Belum menyala";
   return (
     <section className="titlerow gkJudul">
       <div>
@@ -177,11 +179,11 @@ function Judul({ eyebrow, judul, lead }) {
         </h1>
         <p className="lead">{lead}</p>
       </div>
-      <div className={`gkLencana s-${g.skin}`}>
-        <PerisaiSekolah skin={g.skin} ukuran={64} label={`Lencana Sekolah PROTEKSI: ${g.status.label}`} />
+      <div className={`gkLencana s-${skin}`}>
+        <PerisaiSekolah skin={skin} ukuran={64} label={`Lencana Sekolah PROTEKSI: ${label}`} />
         <span className="gkLencanaTeks">
           <span>Sekolah PROTEKSI</span>
-          <b>{g.status.label}</b>
+          <b>{label}</b>
         </span>
       </div>
     </section>
@@ -327,6 +329,7 @@ function GerakanKepsek() {
       <Judul
         eyebrow={`Gerakan Sekolah PROTEKSI · ${TANGGAL}`}
         judul="Sekolah PROTEKSI"
+        statusG={g}
         lead={
           dariServer
             ? `${kalimatGerakan(g)} Angka dari checklist, screening, dan hasil HEART.`
@@ -494,10 +497,11 @@ function useKasusKeluargaApi(modeDemo) {
 }
 
 function GerakanBk() {
-  const { misiRemaja, centang, checklistTambahan, laporanBaru, pindah, modeDemo, user } = useProteksi();
+  const { keluarga, misiRemaja, centang, checklistTambahan, laporanBaru, pindah, modeDemo, user } = useProteksi();
   const gerakanApi = useGerakanApi({ enabled: !modeDemo });
   const kasusApi = useKasusKeluargaApi(modeDemo);
   const dariServer = !modeDemo && gerakanApi.data;
+  const g = dariServer ? ringkasDariGerakanApi(gerakanApi.data) : ringkasGerakan(keluarga);
   const aspek = dariServer
     ? gerakanApi.data.misi_per_aspek || []
     : misiPerAspek({ misiRemaja, centang, tambahan: checklistTambahan });
@@ -522,6 +526,7 @@ function GerakanBk() {
       <Judul
         eyebrow={`${ORANG.bk.peran} · ${namaBk} · ${TANGGAL}`}
         judul="Gerakan PROTEKSI"
+        statusG={g}
         lead={
           dariServer
             ? "Laporan dari aplikasi keluarga dulu, lalu misi personal dari checklist server."
@@ -640,6 +645,7 @@ function GerakanWalas() {
   const { keluarga, centang, checklistTambahan, pindah, modeDemo, user } = useProteksi();
   const gerakanApi = useGerakanApi({ enabled: !modeDemo });
   const dariServer = !modeDemo && gerakanApi.data?.walas;
+  const g = !modeDemo ? ringkasDariGerakanApi(gerakanApi.data) : ringkasGerakan(keluarga);
   const kMock = kelas2B({ keluarga, centang, tambahan: checklistTambahan });
   const w = gerakanApi.data?.walas;
   const k = dariServer
@@ -652,6 +658,9 @@ function GerakanWalas() {
     : kMock;
   const labelKelas = dariServer ? w.label_kelas || (w.kelas || []).join(", ") || "Kelas" : "2B";
   const namaWalas = !modeDemo && user?.name ? user.name : ORANG.walas.nama;
+  const tanggalKepala = !modeDemo
+    ? new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })
+    : TANGGAL;
 
   if (!modeDemo && gerakanApi.loading) {
     return (
@@ -664,8 +673,9 @@ function GerakanWalas() {
   return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`${ORANG.walas.peran} · ${TANGGAL}`}
+        eyebrow={`${ORANG.walas.peran} · ${tanggalKepala}`}
         judul={`Gerakan PROTEKSI kelas ${labelKelas}`}
+        statusG={g}
         lead={`Orang tua kelas ikut lewat aplikasi. ${k.ortu.n} dari ${k.ortu.dari} orang tua sudah menjalankan misi.`}
       />
 

@@ -337,12 +337,14 @@ export default function Ringkasan() {
           <h1 className="h1">{salam}, {namaTampil}</h1>
           <p className="lead">{kalimatPembuka(tindak)}</p>
         </div>
-        <div className="tbtns">
-          <button type="button" className="ghost sm" onClick={() => toast(PESAN_UNDUH)}>
-            <Ikon nama="unduh" size={16} />
-            Unduh laporan pimpinan
-          </button>
-        </div>
+        {!live && (
+          <div className="tbtns">
+            <button type="button" className="ghost sm" onClick={() => toast(PESAN_UNDUH)}>
+              <Ikon nama="unduh" size={16} />
+              Unduh laporan pimpinan
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="card tcard keputusan">

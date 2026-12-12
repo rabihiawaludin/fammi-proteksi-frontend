@@ -13,8 +13,6 @@
 const RAW = import.meta.env.VITE_API_BASE;
 const SAME_ORIGIN = RAW === "" || RAW === "/";
 const BASE = SAME_ORIGIN ? "" : String(RAW || "").replace(/\/$/, "");
-const DEMO_TOKEN = import.meta.env.VITE_API_TOKEN || "fammi-demo-heart";
-
 const TOKEN_KEY = "sp_api_token";
 
 export function apiAktif() {
@@ -29,8 +27,9 @@ export function simpanToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+/** Hanya token login. Tanpa fallback demo supaya data tidak terbuka tanpa login. */
 export function bacaToken() {
-  return localStorage.getItem(TOKEN_KEY) || DEMO_TOKEN;
+  return localStorage.getItem(TOKEN_KEY) || "";
 }
 
 /**

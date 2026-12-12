@@ -63,16 +63,18 @@ function statusIndikator(ind, statusAspek) {
   return statusAspek || "perhatian";
 }
 
-/** Cocokkan saran ke pernyataan yang sama (bukan indeks array). */
-function saranUntukPernyataan(saran, pernyataan, fallbackIdx) {
+/** Cocokkan saran lewat heart_item_id dulu; teks hanya cadangan. Tanpa cocokan → null. */
+function saranUntukPernyataan(saran, pernyataan, fallbackIdx, heartItemId = null) {
   const daftar = Array.isArray(saran) ? saran : [];
+  if (heartItemId != null) {
+    const byId = daftar.find((s) => Number(s.heart_item_id) === Number(heartItemId));
+    if (byId) return byId;
+  }
   if (pernyataan) {
-    const cocok = daftar.find(
-      (s) => String(s.pernyataan || "").trim() === pernyataan || String(s.lakukan || "").includes(pernyataan.slice(0, 40)),
-    );
+    const cocok = daftar.find((s) => String(s.pernyataan || "").trim() === String(pernyataan).trim());
     if (cocok) return cocok;
   }
-  return daftar[fallbackIdx] || daftar[0] || null;
+  return null;
 }
 
 /**
@@ -152,7 +154,7 @@ export default function OrangTuaChecklist({
         const st = statusIndikator(ind, row.status);
         if (st === "baik") return;
         const pernyataan = teksPernyataan(ind);
-        const saranRow = saranUntukPernyataan(saran, pernyataan, i);
+        const saranRow = saranUntukPernyataan(saran, pernyataan, i, ind?.heart_item_id ?? ind?.id);
         const tahap = bangunTahapCentang({
           aspekId: a.id,
           indIdx: i,

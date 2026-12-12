@@ -216,8 +216,12 @@ export function awalGim(profil = "remaja") {
 }
 
 /** Tingkat perisai 0..4 sebuah tempat di sebuah sekolah. */
-export function tingkatTempat(state, id, sekolah = state.aktif) {
-  return Math.min(TINGKAT_MAKS, Math.floor(state.sekolah[sekolah][id] / dasarSekolah(sekolah)));
+export function tingkatTempat(state, id, sekolah = state?.aktif) {
+  const skor = state?.sekolah?.[sekolah]?.[id];
+  if (typeof skor !== "number" || !Number.isFinite(skor)) return 0;
+  const dasar = dasarSekolah(sekolah);
+  if (!dasar) return 0;
+  return Math.min(TINGKAT_MAKS, Math.floor(skor / dasar));
 }
 
 /** Kemajuan sebuah tempat menuju tingkat berikutnya. `sisa` = keping yang masih kurang. */
@@ -570,10 +574,31 @@ function simpan(kel, profil, s) {
   return { ...kel, ...bersama(s), pemain: { ...kel.pemain, [profil]: pribadi(s) } };
 }
 
+/** Gabungkan snapshot server dengan bawaan supaya field hilang tidak merusak UI. */
+export function hydrateKeluarga(state) {
+  const dasar = awalKeluarga();
+  if (!state || typeof state !== "object" || !state.pemain) return dasar;
+  const pemain = { ...dasar.pemain };
+  for (const profil of ["remaja", "ortu"]) {
+    const masuk = state.pemain[profil];
+    if (masuk && typeof masuk === "object") {
+      pemain[profil] = { ...dasar.pemain[profil], ...masuk };
+    }
+  }
+  return {
+    ...dasar,
+    ...Object.fromEntries(BERSAMA.map((k) => [k, state[k] !== undefined ? state[k] : dasar[k]])),
+    pemain,
+    sekolah: state.sekolah && typeof state.sekolah === "object" ? state.sekolah : dasar.sekolah,
+    warga: state.warga && typeof state.warga === "object" ? { ...dasar.warga, ...state.warga } : dasar.warga,
+  };
+}
+
 export function keluargaReducer(kel, aksi) {
-  // Hidrasi dari server (live): ganti seluruh snapshot keluarga.
-  if (aksi?.jenis === "hydrate" && aksi.state?.pemain) return aksi.state;
+  // Hidrasi dari server (live): gabung dengan bawaan agar state rusak tidak crash.
+  if (aksi?.jenis === "hydrate" && aksi.state?.pemain) return hydrateKeluarga(aksi.state);
   const oleh = PROFIL[aksi.oleh] ? aksi.oleh : "remaja";
+  if (!kel?.pemain?.[oleh]) kel = awalKeluarga();
   const sebelum = lihat(kel, oleh);
   const sesudah = gimReducer(sebelum, aksi);
   if (sesudah === sebelum) return kel;

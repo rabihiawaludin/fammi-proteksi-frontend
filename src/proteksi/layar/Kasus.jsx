@@ -14,6 +14,7 @@ import {
   CATATAN_ATURAN,
   HASIL_AKHIR,
   JAM_AWAL,
+  menitSekarang,
   JAWABAN,
   JENIS_KEJADIAN,
   KELAS,
@@ -174,7 +175,7 @@ export default function Kasus() {
   const [sumberData, setSumberData] = useState(live ? "api" : "mock");
   const [memuat, setMemuat] = useState(live);
   const [stafSekolah, setStafSekolah] = useState([]);
-  const [kini, setKini] = useState(JAM_AWAL);
+  const [kini, setKini] = useState(() => (live ? menitSekarang() : JAM_AWAL));
   const laporMenungguRef = useRef(false);
 
   useEffect(() => {
@@ -184,11 +185,13 @@ export default function Kasus() {
     }
     let hidup = true;
     setMemuat(true);
+    setKini(menitSekarang());
     apiKasusList({ per_page: 100 })
       .then((res) => {
         if (!hidup) return;
         setDaftar((res?.data || []).map(mapKasusDariApi));
         setSumberData("api");
+        setKini(menitSekarang());
       })
       .catch(() => {
         if (!hidup) return;
@@ -446,11 +449,18 @@ export default function Kasus() {
       const pjAngka = pjKandidat != null && /^\d+$/.test(String(pjKandidat)) ? Number(pjKandidat) : undefined;
       // Id mock prototipe (laras/hartini/…) dipetakan ke user seed lewat staf dari dashboard.
       const pjDariStaf = !pjAngka && stafSekolah?.length ? idPjDariMock(pjKandidat, stafSekolah) : undefined;
+      const pendukungIds = (setelah.tugas?.pendukung || [])
+        .map((id) => {
+          if (id != null && /^\d+$/.test(String(id))) return Number(id);
+          return stafSekolah?.length ? idPjDariMock(id, stafSekolah) : null;
+        })
+        .filter((id) => id != null);
       apiUbahKasus(c.apiId, {
         tahap: setelah.tahap,
         tingkat: setelah.tingkat || undefined,
         hasil_akhir: setelah.hasilAkhir || setelah.hasil_akhir || undefined,
         pj_user_id: pjAngka || pjDariStaf || undefined,
+        pendukung_user_ids: pendukungIds,
         catatan_cek: catatan || undefined,
         cek_awal: setelah.jawaban ? { jawaban: setelah.jawaban } : undefined,
       })
