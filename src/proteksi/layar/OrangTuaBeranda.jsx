@@ -65,8 +65,10 @@ export default function OrangTuaBeranda({
   const NAMA = (namaAnak || ANAK.nama).split(/\s+/).filter(Boolean)[0] || "Anak";
   const hasilHeart = laporanHeart ? statusAspekDariLaporan(laporanHeart) : HASIL_RAKA;
   const SOROT = sorotDariHasil(laporanHeart ? hasilHeart : null);
-  const laporan = laporanBaru[0] || (live ? null : KS015);
-  const jumlahAktif = live ? laporanBaru.length : laporanBaru.length + 1;
+  const laporanAktif = (laporanBaru || []).filter((l) => l.tahap !== "selesai");
+  // Live: hanya laporan belum selesai. Demo: tambah KS-015 contoh bila tidak ada di daftar.
+  const laporan = laporanAktif[0] || (live ? null : KS015);
+  const jumlahAktif = live ? laporanAktif.length : laporanAktif.length + 1;
   const nSelesai = hitungSelesai(rutin, centang);
   // Butir cuplikan dipilih sekali saat Beranda dibuka, supaya butir yang baru dicentang tetap di
   // tempatnya (tercoret) dan tidak langsung diganti butir lain.

@@ -168,13 +168,11 @@ export default function OrangTua() {
   const laporanHeart = useMemo(() => {
     if (!anakApi?.heart) {
       if (!live) return LAPORAN_RAKA;
-      const nama = anakApi?.nama || ANAK.nama;
+      const nama = anakApi?.nama || "Anak";
       return {
-        ...LAPORAN_RAKA,
         anak: {
-          ...LAPORAN_RAKA.anak,
           nama,
-          kelas: anakApi?.kelas || ANAK.kelas,
+          kelas: anakApi?.kelas || "",
           inisial: nama
             .split(/\s+/)
             .filter(Boolean)
@@ -182,7 +180,10 @@ export default function OrangTua() {
             .map((k) => k[0])
             .join("")
             .toUpperCase(),
+          ortu: null,
         },
+        tanggal: "—",
+        periode: null,
         ringkas: `Belum ada hasil screening HEART untuk ${nama.split(/\s+/)[0] || "anak"}.`,
         aspek: Object.fromEntries(
           Object.keys(LAPORAN_RAKA.aspek || {}).map((id) => [
@@ -196,6 +197,7 @@ export default function OrangTua() {
     return mapLaporanDariApi(
       {
         id: anakApi.heart.id,
+        periode: anakApi.heart.periode,
         status_ringkas: anakApi.heart.status_ringkas,
         label_ringkas: anakApi.heart.label_ringkas,
         arti_ringkas: anakApi.heart.arti_ringkas,
@@ -203,7 +205,13 @@ export default function OrangTua() {
         aspek: anakApi.heart.aspek,
         siswa: { nama: anakApi.nama, kelas: anakApi.kelas },
       },
-      LAPORAN_RAKA,
+      live
+        ? {
+            anak: { nama: anakApi.nama, kelas: anakApi.kelas || "", inisial: "", ortu: null },
+            tanggal: anakApi.heart.periode || "—",
+            aspek: {},
+          }
+        : LAPORAN_RAKA,
       { proseCadangan: !live },
     );
   }, [anakApi, live]);
@@ -656,6 +664,7 @@ export default function OrangTua() {
                 onScreening={() => mulaiAlur("screening")}
                 heartSelesai={heartOrtu.selesai || Boolean(anakApi?.heart)}
                 laporan={laporanHeart}
+                live={live}
               />
             )}
             {halaman === "aspek" && (

@@ -119,8 +119,9 @@ export default function Remaja() {
       .join("") || REMAJA.inisial;
   const guruBk =
     (live && stafSekolah?.find((s) => s.ui === "bk")?.nama) || GURU_BK;
+  // Tanggal mengikuti hasil HEART yang ditampilkan, bukan isian screening terbaru.
   const tanggalScreening =
-    (siswaApi?.screening_ortu?.diisi_at || siswaApi?.heart?.periode || "").slice(0, 10) ||
+    (siswaApi?.heart?.periode || "").slice(0, 10) ||
     (live ? "—" : CEK_DIRI.tanggal);
 
   const hasilHeart = useMemo(() => {

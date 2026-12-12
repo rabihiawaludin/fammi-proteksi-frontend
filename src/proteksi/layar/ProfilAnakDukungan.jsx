@@ -187,13 +187,17 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                       <Ikon nama="perisaiCentang" size={15} />
                       Tempat aman
                     </span>
-                    <ul className="dkcips">
-                      {tempatAman.map((t) => (
-                        <li key={t} className="dkcip aman">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+                    {tempatAman.length > 0 ? (
+                      <ul className="dkcips">
+                        {tempatAman.map((t) => (
+                          <li key={t} className="dkcip aman">
+                            {t}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="dkket">Belum diisi sekolah.</p>
+                    )}
                   </div>
                   {titikRawan.length > 0 && (
                     <div className="dktempatgrup">

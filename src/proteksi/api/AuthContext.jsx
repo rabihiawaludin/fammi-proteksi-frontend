@@ -31,8 +31,7 @@ export function AuthProvider({ children }) {
     }
     let hidup = true;
     const token = bacaToken();
-    if (!token || token === (import.meta.env.VITE_API_TOKEN || "fammi-demo-heart")) {
-      // Token demo generik: belum login user.
+    if (!token) {
       setLoading(false);
       return undefined;
     }

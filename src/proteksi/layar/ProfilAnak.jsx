@@ -84,7 +84,8 @@ function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
     anak: namaAnak,
     diperbarui: "Disusun dari data sekolah",
     kelompok,
-    tempatAman: ["Ruang BK", "Perpustakaan", "Ruang kelas"],
+    // Tempat aman belum punya API: jangan isi data contoh di live.
+    tempatAman: [],
     titikRawan: [],
   };
 }
@@ -137,15 +138,21 @@ export default function ProfilAnak() {
   const akarRef = useRef(null);
   const namaSaya = !modeDemo && user?.name ? user.name : ORANG[peran]?.nama ?? "Wali kelas";
   const labelBk = live ? namaBk(stafSekolah) : "Bu Laras";
+  const peranWa =
+    peran === "bk" ? "Guru BK" : peran === "kepsek" ? "Kepala Sekolah" : "wali kelas";
   const ANAK = laporan?.anak;
   const studentIdAksi = aksi?.studentId || aksi?.student_id || null;
   const namaAksi = aksi?.nama || null;
+  const namaWalasAsli = live
+    ? ANAK?.wali || stafSekolah?.find((s) => s.ui === "walas")?.nama || null
+    : null;
   const pesanWa = live
     ? pesanWalasKeOrtu({
         namaOrtu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : "Orang tua",
         namaWalas: namaSaya,
         kelas: ANAK?.kelas || "",
         namaAnak: ANAK?.nama || "anak",
+        peran: peranWa,
       })
     : pesanWalasKeOrtu();
   const petaLive = live
@@ -153,7 +160,7 @@ export default function ProfilAnak() {
         namaAnak: ANAK?.nama,
         ortu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : null,
         buddy,
-        wali: namaSaya,
+        wali: namaWalasAsli || (peran === "walas" ? namaSaya : null),
         bk: labelBk,
         kelas: ANAK?.kelas,
       })
@@ -202,7 +209,7 @@ export default function ProfilAnak() {
             nama: namaAnak,
             inisial: inisialDariNama(namaAnak),
             kelas: kelasAnak,
-            wali: namaSaya,
+            wali: stafSekolah?.find((s) => s.ui === "walas")?.nama || null,
             ortu: ortuAnak,
             usia: "",
           },

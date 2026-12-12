@@ -23,6 +23,22 @@ const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 /** Rabu 11 Nov 2026, 10.30. */
 export const JAM_AWAL = 2 * MENIT_SEHARI + 630;
 
+/** Epoch prototipe: Senin 9 Nov 2026 00.00 WIB, untuk memetakan ISO server ke menit layar. */
+const EPOCH_MS = Date.parse("2026-11-09T00:00:00+07:00");
+
+/** ISO server → menit sejak epoch prototipe. */
+export function menitDariIso(iso) {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return null;
+  return Math.round((ms - EPOCH_MS) / 60000);
+}
+
+/** Menit "sekarang" menurut jam mesin, dalam skala prototipe. */
+export function menitSekarang() {
+  return Math.round((Date.now() - EPOCH_MS) / 60000);
+}
+
 // ---------- waktu ----------
 export const hariKe = (t) => Math.floor(t / MENIT_SEHARI);
 const namaHari = (hari) => HARI[((hari % 7) + 7) % 7];
@@ -316,7 +332,9 @@ export function slaKasus(c, kini) {
   const aturan = ATURAN[tingkatEfektif(c)];
   const tahapRespon = c.tahap === "triage" || c.tahap === "tugas" || responBelum(c);
   const masuk = typeof c.masuk === "number" ? c.masuk : kini;
-  const batas = tahapRespon ? aturan.respon(masuk) : aturan.rencana(masuk);
+  // Live: pakai batas_respon_at dari server bila ada (tahap tanggapan pertama).
+  const batasServer = tahapRespon && c.batasResponAt ? menitDariIso(c.batasResponAt) : null;
+  const batas = batasServer != null ? batasServer : tahapRespon ? aturan.respon(masuk) : aturan.rencana(masuk);
   const sisa = batas - kini;
   const nama = tahapRespon ? "Tanggapan pertama" : "Rencana penanganan";
   if (sisa < 0) return { nama, label: "Terlambat " + durasi(-sisa), pil: "pill sm bad", telat: true, hampir: false, sisa };
