@@ -60,6 +60,20 @@ export const DAERAH = [
 ];
 
 /**
+ * Cadangan demo bila API master sekolah belum ada: tiap kecamatan punya 1–2 sekolah contoh
+ * supaya onboarding dropdown + checklist tetap bisa dicoba.
+ */
+export const SEKOLAH_DAERAH_DEMO = DAERAH.flatMap((d, i) =>
+  d.kecamatan.map((kec, j) => ({
+    id: `demo-${i}-${j}`,
+    nama: `${j % 2 === 0 ? "SMP" : "SMA"} ${kec}`,
+    kota: d.kota,
+    kecamatan: kec,
+    jenjang: j % 2 === 0 ? "SMP" : "SMA",
+  })),
+);
+
+/**
  * Kata untuk merangkai nama fiksi. Dua kata dari kolom berbeda, misalnya "Pijar Ilalang". Dipilih
  * karena jarang dipakai berpasangan sebagai nama sekolah, dan di layar selalu ada tanda "nama fiksi".
  */
@@ -291,11 +305,11 @@ export const PROLOG = {
     { id: "p5", adegan: "perisai", tokoh: "Pak Darto", teks: "\"Tempa kepingnya jadi perisai. Kalau semua tempat terlindungi, sekolahmu jadi Sekolah PROTEKSI.\"" },
   ],
   ortu: [
-    { id: "p1", adegan: "pagi", teks: "Pagi ini sekolah Kirana berkabut. Anak-anak masuk dengan kepala menunduk." },
+    { id: "p1", adegan: "pagi", teks: "Pagi ini sekolah {anak} berkabut. Anak-anak masuk dengan kepala menunduk." },
     { id: "p2", adegan: "bayangan", bayangan: ["sepi", "bungkam"], teks: "Di kantin ada bayangan duduk sendirian. Di tangga belakang, satu lagi menutup mulutnya." },
     { id: "p3", adegan: "darto", tokoh: "Pak Darto, penjaga sekolah", teks: "\"Kabut ini tebal tiap ada anak disakiti dan tidak ada yang tahu, termasuk orang tuanya.\"" },
     { id: "p4", adegan: "keping", tokoh: "Pak Darto", teks: "\"Orang tua yang mau mendengar itu penolong. Tiap kebiasaan baik di rumah jadi satu keping.\"" },
-    { id: "p5", adegan: "perisai", tokoh: "Pak Darto", teks: "\"Tempa kepingnya jadi perisai. Kalau semua tempat terlindungi, sekolah Kirana jadi Sekolah PROTEKSI.\"" },
+    { id: "p5", adegan: "perisai", tokoh: "Pak Darto", teks: "\"Tempa kepingnya jadi perisai. Kalau semua tempat terlindungi, sekolah {anak} jadi Sekolah PROTEKSI.\"" },
   ],
 };
 

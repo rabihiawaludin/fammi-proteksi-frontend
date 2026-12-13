@@ -135,7 +135,11 @@ export function dunia(state) {
   const benih = urut.includes(kunci) ? urut.indexOf(kunci) : hashTeks(kunci);
   const { depan, belakang } = NAMA_FIKSI;
   const nama = (k) => `${depan[(benih + k * 3) % depan.length]} ${belakang[(benih * 3 + Math.floor(benih / depan.length) + k * 7) % belakang.length]}`;
-  const jenjangPemain = state.jenjang || jenjangDariKelas(state.kelasku) || p.jenjang;
+  const jenjangPemain =
+    state.jenjang ||
+    state.sekolahPilih?.[0]?.jenjang ||
+    jenjangDariKelas(state.kelasku) ||
+    p.jenjang;
   const lain = jenjangPemain === "SD" ? "SMP" : "SD";
   const jenjang = (s) => (s.jenjang === "lain" ? lain : s.jenjang === "sama" ? jenjangPemain : s.jenjang);
   return {
@@ -255,6 +259,7 @@ export function awalGim(profil = "remaja") {
     sebutOrtu: null,
     kelasku: null,
     jenjang: null,
+    sekolahPilih: [],
     sambutanKeping: null,
     mingguId: null,
   };
@@ -509,7 +514,18 @@ export function gimReducer(state, aksi) {
 
     case "pilihDaerah": {
       if (state.fase !== "daerah" || !aksi.kota || !aksi.kecamatan) return state;
-      return { ...state, daerah: { kota: aksi.kota, kecamatan: aksi.kecamatan }, fase: "sambutan" };
+      const daftar = Array.isArray(aksi.sekolah) ? aksi.sekolah.filter((s) => s && s.id != null) : [];
+      // Satu sekolah saja (pilihan radio di onboarding).
+      const satu = daftar[0];
+      if (!satu) return state;
+      const jenjang = satu.jenjang || jenjangDariKelas(state.kelasku) || state.jenjang || null;
+      return {
+        ...state,
+        daerah: { kota: aksi.kota, kecamatan: aksi.kecamatan },
+        sekolahPilih: [{ id: satu.id, nama: satu.nama || "", jenjang: satu.jenjang || null }],
+        jenjang,
+        fase: "sambutan",
+      };
     }
 
     case "setKelasku": {
@@ -658,7 +674,18 @@ export function langkahBerikutnya(state) {
  * Reducer keluarga memotret keadaan satu pemain (`lihat`), menjalankan gimReducer, lalu menyimpan
  * kembali bagian bersama dan bagian pribadinya. Aksi wajib membawa `oleh` ("remaja" atau "ortu").
  */
-const BERSAMA = ["minggu", "daerah", "sekolah", "warga", "wargaTotal", "sebutOrtu", "kelasku", "jenjang", "mingguId"];
+const BERSAMA = [
+  "minggu",
+  "daerah",
+  "sekolah",
+  "warga",
+  "wargaTotal",
+  "sebutOrtu",
+  "kelasku",
+  "jenjang",
+  "sekolahPilih",
+  "mingguId",
+];
 export const PASANGAN = { remaja: "ortu", ortu: "remaja" };
 
 const pribadi = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !BERSAMA.includes(k)));

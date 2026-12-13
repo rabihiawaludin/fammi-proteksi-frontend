@@ -251,13 +251,10 @@ export default function OrangTua() {
   const kirimGim = useCallback((a) => kirimKeluarga({ ...a, oleh: "ortu" }), [kirimKeluarga]);
   const namaLiveGim = live
     ? {
-        anak:
-          (
-            daftarAnak.find((a) => /^[5-9]/.test(String(a.kelas || ""))) ||
-            daftarAnak.find((a) => Number(a.id) !== Number(studentIdAnak))
-          )?.nama?.split(/\s+/)[0] || "anak",
+        // Nama anak di aplikasi ortu (bukan persona demo Kirana).
+        anak: namaPendek || "anak",
         ortu: namaOrtu,
-        anakMuda: namaPendek,
+        anakMuda: namaPendek || "anak",
         sebut: gim?.sebutOrtu || undefined,
       }
     : null;
@@ -804,6 +801,7 @@ export default function OrangTua() {
               guruBk={namaBk}
               namaLive={namaLiveGim}
               modeDemo={modeDemo}
+              sekolahAwalId={user?.school_id || null}
               sudahScreening={modeDemo ? true : Boolean(heartOrtu.selesai || anakApi?.heart || anakApi?.screening_ortu?.sudah)}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {

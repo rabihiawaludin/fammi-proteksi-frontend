@@ -1,5 +1,6 @@
 import { AuthProvider, useAuth } from "./proteksi/api/AuthContext";
 import AjakanPwa from "./proteksi/bersama/AjakanPwa";
+import DialogGantiSandi from "./proteksi/bersama/DialogGantiSandi";
 import Login from "./proteksi/layar/Login";
 import SekolahProteksi from "./proteksi/SekolahProteksi";
 
@@ -90,6 +91,8 @@ export default function App() {
   return (
     <AuthProvider>
       <Gerbang />
+      {/* Di luar Gerbang supaya tetap tampil apa pun cabang layar. */}
+      <DialogGantiSandi />
     </AuthProvider>
   );
 }

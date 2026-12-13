@@ -7,7 +7,7 @@ import { Ikon } from "../komponen";
  * Sengaja bukan pil ungu "Keluar" yang mencolok di kepala layar.
  */
 export default function MenuAkun({ inisial = "?", username, className = "" }) {
-  const { logout, user } = useAuth();
+  const { logout, user, bukaGantiSandi } = useAuth();
   const [buka, setBuka] = useState(false);
   const akarRef = useRef(null);
   const label = username || user?.username || "Akun";
@@ -46,6 +46,18 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
       {buka ? (
         <div className="sp-akun-menu" role="menu">
           <p className="sp-akun-user">{label}</p>
+          <button
+            type="button"
+            className="sp-akun-keluar"
+            role="menuitem"
+            onClick={() => {
+              setBuka(false);
+              bukaGantiSandi();
+            }}
+          >
+            <Ikon nama="gembok" size={18} />
+            Ganti sandi
+          </button>
           <button
             type="button"
             className="sp-akun-keluar"

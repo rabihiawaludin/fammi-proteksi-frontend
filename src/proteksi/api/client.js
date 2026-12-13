@@ -107,6 +107,14 @@ export async function apiLogout() {
   }
 }
 
+/** Ganti sandi akun yang sedang login. */
+export async function apiGantiPassword({ password_lama, password, password_confirmation }) {
+  return apiFetch("/api/v1/auth/password", {
+    method: "POST",
+    json: { password_lama, password, password_confirmation },
+  });
+}
+
 export async function apiDashboardSummary(schoolId) {
   const q = schoolId ? `?school_id=${schoolId}` : "";
   return apiFetch(`/api/v1/dashboard/summary${q}`);
@@ -314,4 +322,9 @@ export async function apiSimpanGimState(state) {
 /** Misi aktif dari CMS (judul/keping/xp menimpa misi bawaan di klien). */
 export async function apiGimMissions() {
   return apiFetch("/api/v1/gim/missions");
+}
+
+/** Master sekolah (kota / kecamatan / nama) untuk onboarding daerah gim. */
+export async function apiGimDaerahSekolah() {
+  return apiFetch("/api/v1/gim/daerah-sekolah");
 }
