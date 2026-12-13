@@ -40,11 +40,7 @@ export function HasilHeart({
   const namaPendek = L.anak.nama.split(/\s+/)[0] || "Anak";
   const hasilStatus = statusAspekDariLaporan(L);
   const ringkas = L.dariApi ? L.ringkas : RINGKAS_ORTU;
-  const tanggalTampil = live
-    ? L.tanggal && L.tanggal !== LAPORAN_RAKA.tanggal
-      ? L.tanggal
-      : L.periode || "—"
-    : L.tanggal;
+  const tanggalTampil = live ? L.tanggal || "—" : L.tanggal;
 
   return (
     <div className="hp-pad">

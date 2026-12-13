@@ -310,3 +310,8 @@ export async function apiGimState() {
 export async function apiSimpanGimState(state) {
   return apiFetch("/api/v1/gim/state", { method: "PUT", json: { state } });
 }
+
+/** Misi aktif dari CMS (judul/keping/xp menimpa misi bawaan di klien). */
+export async function apiGimMissions() {
+  return apiFetch("/api/v1/gim/missions");
+}

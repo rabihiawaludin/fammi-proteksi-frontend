@@ -154,17 +154,7 @@ export default function OrangTua() {
   const kelasAnak = anakApi?.kelas || ANAK.kelas;
   const studentIdAnak = anakApi?.id || null;
   // Nama live buat UI gim: anak remaja (pasangan), ortu, anak muda yang di-checklist.
-  const namaLiveGim = live
-    ? {
-        anak:
-          (
-            daftarAnak.find((a) => /^[5-9]/.test(String(a.kelas || ""))) ||
-            daftarAnak.find((a) => Number(a.id) !== Number(studentIdAnak))
-          )?.nama?.split(/\s+/)[0] || "anak",
-        ortu: namaOrtu,
-        anakMuda: namaPendek,
-      }
-    : null;
+  // sebutOrtu dari keadaan gim (diisi setelah `gim` di bawah).
   const laporanHeart = useMemo(() => {
     if (!anakApi?.heart) {
       if (!live) return LAPORAN_RAKA;
@@ -198,6 +188,7 @@ export default function OrangTua() {
       {
         id: anakApi.heart.id,
         periode: anakApi.heart.periode,
+        diisi_at: anakApi.heart.diisi_at,
         status_ringkas: anakApi.heart.status_ringkas,
         label_ringkas: anakApi.heart.label_ringkas,
         arti_ringkas: anakApi.heart.arti_ringkas,
@@ -208,7 +199,7 @@ export default function OrangTua() {
       live
         ? {
             anak: { nama: anakApi.nama, kelas: anakApi.kelas || "", inisial: "", ortu: null },
-            tanggal: anakApi.heart.periode || "—",
+            tanggal: "—",
             aspek: {},
           }
         : LAPORAN_RAKA,
@@ -258,6 +249,18 @@ export default function OrangTua() {
   // Satu keluarga dengan Kirana: dunia gim bersama di konteks prototipe, pemain "ortu" di sini.
   const gim = lihat(keluarga, "ortu");
   const kirimGim = useCallback((a) => kirimKeluarga({ ...a, oleh: "ortu" }), [kirimKeluarga]);
+  const namaLiveGim = live
+    ? {
+        anak:
+          (
+            daftarAnak.find((a) => /^[5-9]/.test(String(a.kelas || ""))) ||
+            daftarAnak.find((a) => Number(a.id) !== Number(studentIdAnak))
+          )?.nama?.split(/\s+/)[0] || "anak",
+        ortu: namaOrtu,
+        anakMuda: namaPendek,
+        sebut: gim?.sebutOrtu || undefined,
+      }
+    : null;
   const [gimBuka, setGimBuka] = useState(false);
   // Dialog skrining terkunci. Cek mingguan (perkembangan Raka) hidup di konteks prototipe supaya
   // ikut terbaca di Laporan anak sisi sekolah.
@@ -564,20 +567,24 @@ export default function OrangTua() {
 
   // Tugas rumah dan sekolah: live saring per student_id/nama; demo tambah butir konteks.
   const tambahanRaka = checklistTambahan.filter((c) => c.anak === namaAnak || c.anak === ANAK.nama);
-  const dariApiChecklist = live && checklistLive?.length
-    ? checklistLive.filter((c) => {
+  // Live: hanya checklist anak dari API (kosong = belum ada butir). Demo: TUGAS_RUMAH Raka.
+  const dariApiChecklist = live
+    ? (checklistLive || []).filter((c) => {
         const sid = c.studentId ?? c.student_id;
         if (sid != null && studentIdAnak != null) return Number(sid) === Number(studentIdAnak);
         return !c.anak || c.anak === namaAnak;
       })
     : null;
-  const tugasRumah = dariApiChecklist
+  const tugasRumah = live
     ? dariApiChecklist.filter((c) => c.oleh === "ortu")
     : [...TUGAS_RUMAH, ...tambahanRaka.filter((c) => c.oleh === "ortu")];
-  const tugasSekolah = dariApiChecklist
+  const tugasSekolah = live
     ? dariApiChecklist.filter((c) => c.oleh !== "ortu")
     : [...TUGAS_SEKOLAH, ...tambahanRaka.filter((c) => c.oleh !== "ortu")];
-  const rutin = rutinOrtu(tugasRumah);
+  // Live: jangan gabung PERTAHANKAN contoh Raka; hanya butir API + ritme.
+  const rutin = live
+    ? tugasRumah.map((b) => ({ ...b, ritme: b.ritme === "harian" || b.ritme === "mingguan" ? b.ritme : "mingguan" }))
+    : rutinOrtu(tugasRumah);
   const pantau = live ? pantauLive || {} : pantauRaka;
   const sudahCek = live ? cekLive : cekRaka;
 
@@ -796,6 +803,8 @@ export default function OrangTua() {
               }}
               guruBk={namaBk}
               namaLive={namaLiveGim}
+              modeDemo={modeDemo}
+              sudahScreening={modeDemo ? true : Boolean(heartOrtu.selesai || anakApi?.heart || anakApi?.screening_ortu?.sudah)}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {
                 setGimBuka(false);

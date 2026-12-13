@@ -31,7 +31,6 @@ import { WARNA_STATUS } from "../bersama/grafikAlat";
 import { useHeartSchoolApi } from "../api/useHeartSchoolApi";
 import {
   apiAktif,
-  apiBuatKasus,
   apiBuatPendamping,
   apiBuatPengamatan,
   apiHeartInstruments,
@@ -504,30 +503,14 @@ export default function RuangKelas() {
 
     if (live && apiAktif()) {
       try {
-        await apiKirimScreeningWalas({
+        const res = await apiKirimScreeningWalas({
           anak: nama,
           student_id: anak?.studentId || null,
           jawaban: isi,
           tanda_bahaya: tanda,
         });
-        let kasusKode = null;
-        if (tanda) {
-          try {
-            const kasusRes = await apiBuatKasus({
-              topik: "Tanda bahaya dari screening",
-              uraian: `Jawaban Ya pada pertanyaan keamanan di formulir screening HEART wali kelas untuk ${nama}.`,
-              lokasi: "Sekolah",
-              siswa_nama: nama,
-              siswa_kelas: anak?.kelas || kodeKelas,
-              student_id: anak?.studentId || null,
-              tingkat_usulan: "Sedang",
-              kanal: "screening_walas",
-            });
-            kasusKode = kasusRes?.kode || null;
-          } catch {
-            toast("Screening tersimpan, tapi laporan kejadian gagal dibuat");
-          }
-        }
+        // Kasus cek awal dibuat di server saat tanda bahaya; jangan buat ulang dari klien.
+        const kasusKode = res?.kasus?.kode || null;
         setTerkirim((lama) => ({ ...lama, [nama]: { kasus: kasusKode } }));
         const sisa = sisaBelum();
         setLaci(sisa.length ? { jenis: "isi", nama: sisa[0] } : null);

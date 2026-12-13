@@ -37,8 +37,32 @@ import {
   xpNaik,
 } from "./gimData.js";
 
-const MISI = Object.fromEntries(MISI_GIM.map((m) => [m.id, m]));
+const MISI = Object.fromEntries(MISI_GIM.map((m) => [m.id, { ...m }]));
 const SEKITAR = Object.fromEntries(SEKOLAH_SEKITAR.map((s) => [s.id, s]));
+
+/** Alias kode CMS → id misi FE. */
+const ALIAS_CMS = { "studi-rumah-diam": "studi-diam" };
+
+/**
+ * Timpa judul/keping/xp/ket misi bawaan dari CMS (`/gim/missions`).
+ * Detail adegan (Studi Kasus, Penolong) tetap di kode sampai CMS lengkap.
+ */
+export function timpaMisiCms(daftar) {
+  if (!Array.isArray(daftar)) return;
+  for (const row of daftar) {
+    const id = ALIAS_CMS[row.id] || row.id;
+    const lama = MISI[id];
+    if (!lama) continue;
+    MISI[id] = {
+      ...lama,
+      judul: row.judul || lama.judul,
+      ket: row.ket || lama.ket,
+      keping: row.keping != null ? Number(row.keping) : lama.keping,
+      xp: row.xp != null ? Number(row.xp) : lama.xp,
+      dariCms: true,
+    };
+  }
+}
 
 export const cariMisi = (id) => MISI[id] || null;
 export const namaTingkat = (n) => TINGKAT[n]?.nama || TINGKAT[0].nama;
@@ -58,9 +82,10 @@ export const urutanTempat = (state) => profilDari(state).tempat;
 export function tempatUntuk(state, id) {
   const t = TEMPAT[id];
   const p = profilDari(state);
+  const kelas = state?.kelasku || p.kelasku;
   return {
     ...t,
-    nama: id === "kelas" ? `Ruang kelas ${p.kelasku}` : t.nama,
+    nama: id === "kelas" ? `Ruang kelas ${kelas}` : t.nama,
   };
 }
 
@@ -88,6 +113,20 @@ function hashTeks(teks) {
  * Dunia fiksi dari daerah yang dipilih: nama kawasan dan nama tiap sekolah. Semua dirangkai dari dua
  * kata NAMA_FIKSI yang berbeda per tempat, sehingga tidak pernah memakai nama sekolah sungguhan.
  */
+/** Jenjang fiksi dari kode kelas sungguhan (TK/1–6 → SD, 7–9 → SMP, 10–12 → SMA). */
+export function jenjangDariKelas(kelas) {
+  const k = String(kelas || "").trim().toUpperCase();
+  if (!k) return null;
+  if (/^(TK|KB|PG|PAUD)/.test(k)) return "SD";
+  const m = k.match(/^(\d+)/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (n >= 10 && n <= 12) return "SMA";
+  if (n >= 7 && n <= 9) return "SMP";
+  if (n >= 1 && n <= 6) return "SD";
+  return null;
+}
+
 export function dunia(state) {
   const p = profilDari(state);
   // Daerah di daftar memakai urutannya (pasti berbeda satu sama lain); daerah lain memakai hash.
@@ -96,12 +135,13 @@ export function dunia(state) {
   const benih = urut.includes(kunci) ? urut.indexOf(kunci) : hashTeks(kunci);
   const { depan, belakang } = NAMA_FIKSI;
   const nama = (k) => `${depan[(benih + k * 3) % depan.length]} ${belakang[(benih * 3 + Math.floor(benih / depan.length) + k * 7) % belakang.length]}`;
-  const lain = p.jenjang === "SD" ? "SMP" : "SD";
-  const jenjang = (s) => (s.jenjang === "lain" ? lain : s.jenjang === "sama" ? p.jenjang : s.jenjang);
+  const jenjangPemain = state.jenjang || jenjangDariKelas(state.kelasku) || p.jenjang;
+  const lain = jenjangPemain === "SD" ? "SMP" : "SD";
+  const jenjang = (s) => (s.jenjang === "lain" ? lain : s.jenjang === "sama" ? jenjangPemain : s.jenjang);
   return {
     kawasan: `Kawasan ${nama(0)}`,
     sekolah: {
-      kita: `${p.jenjang} ${nama(1)}`,
+      kita: `${jenjangPemain} ${nama(1)}`,
       ...Object.fromEntries(SEKOLAH_SEKITAR.map((s, i) => [s.id, `${jenjang(s)} ${nama(i + 2)}`])),
     },
   };
@@ -212,7 +252,22 @@ export function awalGim(profil = "remaja") {
     pribadiSelesai: {},
     bonusPribadi: false,
     dihitung: false,
+    sebutOrtu: null,
+    kelasku: null,
+    jenjang: null,
+    sambutanKeping: null,
+    mingguId: null,
   };
+}
+
+/** Id minggu kalender ISO-ish: tahun-minggu (Senin sebagai awal). */
+export function idMingguKalender(t = new Date()) {
+  const d = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+  const hari = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - hari);
+  const tahunAwal = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const minggu = Math.ceil((((d - tahunAwal) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(minggu).padStart(2, "0")}`;
 }
 
 /** Tingkat perisai 0..4 sebuah tempat di sebuah sekolah. */
@@ -281,16 +336,24 @@ export function ringkasSekolah(state, sekolah = state.aktif) {
   };
 }
 
+/** Penyebut warga: dari server (live) atau konstanta demo. */
+function totalWarga(state) {
+  const t = state.wargaTotal;
+  if (t && t.siswa > 0 && t.ortu > 0) return t;
+  return WARGA;
+}
+
 /** Persentase siswa dan orang tua sekolah pemain yang sudah menjalankan misi (0..1). */
 export function persenWarga(state) {
   const w = state.warga || WARGA_AWAL;
+  const total = totalWarga(state);
   return {
-    siswa: w.siswa / WARGA.siswa,
-    ortu: w.ortu / WARGA.ortu,
+    siswa: w.siswa / total.siswa,
+    ortu: w.ortu / total.ortu,
     nSiswa: w.siswa,
     nOrtu: w.ortu,
-    totalSiswa: WARGA.siswa,
-    totalOrtu: WARGA.ortu,
+    totalSiswa: total.siswa,
+    totalOrtu: total.ortu,
   };
 }
 
@@ -299,7 +362,8 @@ function hitungWarga(state) {
   if (state.dihitung) return state;
   const kunci = state.profil === "ortu" ? "ortu" : "siswa";
   const w = state.warga || WARGA_AWAL;
-  return { ...state, dihitung: true, warga: { ...w, [kunci]: Math.min(WARGA[kunci], w[kunci] + 1) } };
+  const total = totalWarga(state);
+  return { ...state, dihitung: true, warga: { ...w, [kunci]: Math.min(total[kunci], w[kunci] + 1) } };
 }
 
 /** Bagian pribadi pergantian minggu: misi baru, dan hadiah laporan yang sudah dibaca Guru BK. */
@@ -412,19 +476,55 @@ export function gimReducer(state, aksi) {
   switch (aksi.jenis) {
     case "mulai": {
       if (state.fase !== "prolog") return state;
-      const s = { ...state, fase: "karakter", keping: state.keping + SAMBUTAN.keping, xp: state.xp + SAMBUTAN.xp };
-      return tambahKabar(s, `Screening HEART ${s.profil === "ortu" ? "Raka " : ""}sudah diisi: +${SAMBUTAN.keping} keping.`);
+      // Live: hanya beri keping Screening bila sudah diisi. Demo / tanpa flag = tetap beri (perilaku lama).
+      const dariScreening = aksi.sudahScreening !== false;
+      const hadiah = dariScreening ? SAMBUTAN : { keping: 0, xp: 0 };
+      const s = {
+        ...state,
+        fase: "karakter",
+        keping: state.keping + hadiah.keping,
+        xp: state.xp + hadiah.xp,
+        sambutanKeping: hadiah.keping,
+      };
+      return tambahKabar(
+        s,
+        dariScreening
+          ? `Screening HEART sudah diisi: +${hadiah.keping} keping.`
+          : "Mulai Sekolah PROTEKSI.",
+      );
     }
 
     case "pilihKarakter": {
       if (state.fase !== "karakter" || !PENJAGA[aksi.id]) return state;
-      // Daerah dipakai bersama keluarga: bila pasangan sudah memilihnya, langkah daerah dilewati.
-      return tambahKabar({ ...state, karakter: aksi.id, fase: state.daerah ? "sambutan" : "daerah" }, `${PENJAGA[aksi.id].nama} jadi karaktermu.`);
+      // Sebutan Ibu/Bapak bersama keluarga; daerah juga bersama.
+      let fase = "sebut";
+      if (state.sebutOrtu) fase = state.daerah ? "sambutan" : "daerah";
+      return tambahKabar({ ...state, karakter: aksi.id, fase }, `${PENJAGA[aksi.id].nama} jadi karaktermu.`);
+    }
+
+    case "pilihSebut": {
+      if (state.fase !== "sebut" || (aksi.sebut !== "Ibu" && aksi.sebut !== "Bapak")) return state;
+      return { ...state, sebutOrtu: aksi.sebut, fase: state.daerah ? "sambutan" : "daerah" };
     }
 
     case "pilihDaerah": {
       if (state.fase !== "daerah" || !aksi.kota || !aksi.kecamatan) return state;
       return { ...state, daerah: { kota: aksi.kota, kecamatan: aksi.kecamatan }, fase: "sambutan" };
+    }
+
+    case "setKelasku": {
+      if (!aksi.kelas) return state;
+      const jenjang = jenjangDariKelas(aksi.kelas) || state.jenjang || null;
+      return { ...state, kelasku: String(aksi.kelas), jenjang };
+    }
+
+    case "cairkanLapor": {
+      if (!state.laporTertunda) return state;
+      const n = state.laporTertunda;
+      let s = { ...state, laporTertunda: 0, keping: state.keping + HADIAH_LAPOR.keping * n };
+      s = tambahStat(s, HADIAH_LAPOR.stat, HADIAH_LAPOR.n * n);
+      s = tambahKabar(s, `Laporanmu sudah dibaca Guru BK. +${HADIAH_LAPOR.keping * n} keping, +${HADIAH_LAPOR.xp * n} XP.`, "merah");
+      return tambahXp(s, HADIAH_LAPOR.xp * n);
     }
 
     case "tempa": {
@@ -492,7 +592,11 @@ export function gimReducer(state, aksi) {
         }),
       );
       const w = state.warga || WARGA_AWAL;
-      const warga = { siswa: Math.min(WARGA.siswa, w.siswa + MINGGUAN_WARGA.siswa), ortu: Math.min(WARGA.ortu, w.ortu + MINGGUAN_WARGA.ortu) };
+      const total = totalWarga(state);
+      const warga = {
+        siswa: Math.min(total.siswa, w.siswa + MINGGUAN_WARGA.siswa),
+        ortu: Math.min(total.ortu, w.ortu + MINGGUAN_WARGA.ortu),
+      };
       let s = { ...state, minggu: state.minggu + 1, sekolah, warga };
       s = tambahKabar(s, `Minggu ${s.minggu}: warga sekolah ikut menyumbang keping. Misi baru sudah ada.`);
       s = mingguPribadi(s);
@@ -554,7 +658,7 @@ export function langkahBerikutnya(state) {
  * Reducer keluarga memotret keadaan satu pemain (`lihat`), menjalankan gimReducer, lalu menyimpan
  * kembali bagian bersama dan bagian pribadinya. Aksi wajib membawa `oleh` ("remaja" atau "ortu").
  */
-const BERSAMA = ["minggu", "daerah", "sekolah", "warga"];
+const BERSAMA = ["minggu", "daerah", "sekolah", "warga", "wargaTotal", "sebutOrtu", "kelasku", "jenjang", "mingguId"];
 export const PASANGAN = { remaja: "ortu", ortu: "remaja" };
 
 const pribadi = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !BERSAMA.includes(k)));
@@ -575,9 +679,11 @@ function simpan(kel, profil, s) {
 }
 
 /** Gabungkan snapshot server dengan bawaan supaya field hilang tidak merusak UI. */
-export function hydrateKeluarga(state) {
+export function hydrateKeluarga(state, wargaSekolah = null) {
   const dasar = awalKeluarga();
-  if (!state || typeof state !== "object" || !state.pemain) return dasar;
+  if (!state || typeof state !== "object" || !state.pemain) {
+    return wargaSekolah ? terapkanWargaSekolah(dasar, wargaSekolah) : dasar;
+  }
   const pemain = { ...dasar.pemain };
   for (const profil of ["remaja", "ortu"]) {
     const masuk = state.pemain[profil];
@@ -585,18 +691,44 @@ export function hydrateKeluarga(state) {
       pemain[profil] = { ...dasar.pemain[profil], ...masuk };
     }
   }
-  return {
+  let hasil = {
     ...dasar,
     ...Object.fromEntries(BERSAMA.map((k) => [k, state[k] !== undefined ? state[k] : dasar[k]])),
     pemain,
     sekolah: state.sekolah && typeof state.sekolah === "object" ? state.sekolah : dasar.sekolah,
     warga: state.warga && typeof state.warga === "object" ? { ...dasar.warga, ...state.warga } : dasar.warga,
   };
+  if (wargaSekolah) hasil = terapkanWargaSekolah(hasil, wargaSekolah);
+  return hasil;
+}
+
+/** Timpa hitungan warga contoh dengan angka server (sama dashboard Gerakan). */
+function terapkanWargaSekolah(kel, wargaSekolah) {
+  const siswa = wargaSekolah?.siswa;
+  const ortu = wargaSekolah?.ortu;
+  if (!siswa || !ortu) return kel;
+  return {
+    ...kel,
+    warga: { siswa: Number(siswa.n) || 0, ortu: Number(ortu.n) || 0 },
+    wargaTotal: { siswa: Math.max(1, Number(siswa.dari) || 1), ortu: Math.max(1, Number(ortu.dari) || 1) },
+  };
 }
 
 export function keluargaReducer(kel, aksi) {
   // Hidrasi dari server (live): gabung dengan bawaan agar state rusak tidak crash.
-  if (aksi?.jenis === "hydrate" && aksi.state?.pemain) return hydrateKeluarga(aksi.state);
+  if (aksi?.jenis === "hydrate") {
+    if (aksi.state?.pemain) return hydrateKeluarga(aksi.state, aksi.wargaSekolah);
+    if (aksi.wargaSekolah) return terapkanWargaSekolah(kel || awalKeluarga(), aksi.wargaSekolah);
+  }
+  // Minggu kalender: maju otomatis untuk seluruh keluarga (sama efek tombol demo).
+  if (aksi?.jenis === "syncMingguKalender") {
+    const oleh = PROFIL[aksi.oleh] ? aksi.oleh : "remaja";
+    if (!kel?.pemain?.[oleh]) kel = awalKeluarga();
+    const kini = aksi.mingguId || idMingguKalender();
+    if (!kel.mingguId) return { ...kel, mingguId: kini };
+    if (kel.mingguId === kini) return kel;
+    return keluargaReducer({ ...kel, mingguId: kini }, { jenis: "majukanMinggu", oleh });
+  }
   const oleh = PROFIL[aksi.oleh] ? aksi.oleh : "remaja";
   if (!kel?.pemain?.[oleh]) kel = awalKeluarga();
   const sebelum = lihat(kel, oleh);

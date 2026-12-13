@@ -10,6 +10,7 @@ import {
   apiCentangChecklist,
   apiChecklist,
   apiDashboardSummary,
+  apiGimMissions,
   apiGimState,
   apiNotifikasi,
   apiSimpanGimState,
@@ -18,7 +19,7 @@ import { mapChecklistDariApi, mapNotifikasiDariApi } from "./api/mapData";
 import { NOTIFIKASI_AWAL } from "./bersama/notifikasi";
 import { CENTANG_AWAL } from "./bersama/tindakLanjut";
 import { PANTAU_RAKA, titikBaru } from "./bersama/pantau";
-import { awalKeluarga, keluargaReducer } from "./gim/gimAturan";
+import { awalKeluarga, keluargaReducer, timpaMisiCms } from "./gim/gimAturan";
 import { setOrangKasusNetral, setStafKasus } from "./layar/kasusData";
 import ProteksiHeader from "./ProteksiHeader";
 
@@ -121,10 +122,17 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
       return undefined;
     }
     let hidup = true;
-    apiGimState()
-      .then((res) => {
+    Promise.all([apiGimState(), apiGimMissions().catch(() => null)])
+      .then(([res, misi]) => {
         if (!hidup) return;
-        if (res?.state?.pemain) dispatchKeluarga({ jenis: "hydrate", state: res.state });
+        if (misi?.data) timpaMisiCms(misi.data);
+        dispatchKeluarga({
+          jenis: "hydrate",
+          state: res?.state?.pemain ? res.state : undefined,
+          wargaSekolah: res?.warga_sekolah || null,
+        });
+        // Minggu kalender: maju otomatis (cairkan Lapor + misi baru), tanpa tombol demo.
+        dispatchKeluarga({ jenis: "syncMingguKalender", oleh: "remaja" });
       })
       .catch(() => {})
       .finally(() => {

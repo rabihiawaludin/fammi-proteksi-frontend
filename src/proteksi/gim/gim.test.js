@@ -44,6 +44,7 @@ import {
   dunia,
   gimReducer,
   isiPoster,
+  jenjangDariKelas,
   kemajuan,
   kerumunanSesudah,
   langkahBerikutnya,
@@ -65,6 +66,7 @@ const jalankan = (aksi, s = awalGim()) => aksi.reduce(gimReducer, s);
 const MULAI = [
   { jenis: "mulai" },
   { jenis: "pilihKarakter", id: "lincah" },
+  { jenis: "pilihSebut", sebut: "Ibu" },
   { jenis: "pilihDaerah", kota: "Kota Bandung", kecamatan: "Coblong" },
 ];
 const siapMain = (profil = "remaja") => jalankan([...MULAI, { jenis: "tempa" }], awalGim(profil));
@@ -121,14 +123,18 @@ test("level: XP naik makin panjang, level 1 di 0 XP, berhenti di level maksimal"
   assert.equal(GELAR[GELAR.length - 1].dari, LEVEL_MAKS);
 });
 
-test("onboarding: prolog, pilih karakter, pilih daerah, keping pertama di tempat berkabut terdekat", () => {
+test("onboarding: prolog, pilih karakter, sebutan, daerah, keping pertama di tempat berkabut terdekat", () => {
   let s = jalankan([{ jenis: "mulai" }]);
   assert.equal(s.fase, "karakter");
   assert.equal(s.keping, SAMBUTAN.keping);
   assert.equal(s.xp, SAMBUTAN.xp);
+  assert.equal(s.sambutanKeping, SAMBUTAN.keping);
   assert.equal(gimReducer(s, { jenis: "pilihKarakter", id: "naga" }), s, "karakter harus salah satu penjaga");
   s = gimReducer(s, { jenis: "pilihKarakter", id: "lincah" });
+  assert.equal(s.fase, "sebut");
+  s = gimReducer(s, { jenis: "pilihSebut", sebut: "Ibu" });
   assert.equal(s.fase, "daerah");
+  assert.equal(s.sebutOrtu, "Ibu");
   assert.equal(gimReducer(s, { jenis: "pilihDaerah", kota: "Kota Bandung" }), s, "kecamatan wajib dipilih");
   s = gimReducer(s, { jenis: "pilihDaerah", kota: "Kota Bandung", kecamatan: "Coblong" });
   assert.equal(s.fase, "sambutan");
@@ -138,6 +144,29 @@ test("onboarding: prolog, pilih karakter, pilih daerah, keping pertama di tempat
   assert.equal(s.keping, 0);
   assert.ok(s.lencana.kepingPertama);
   assert.equal(gimReducer(s, { jenis: "mulai" }), s, "prolog tidak bisa diulang untuk keping lagi");
+});
+
+test("mulai tanpa screening: tidak dapat keping sambutan", () => {
+  const s = gimReducer(awalGim(), { jenis: "mulai", sudahScreening: false });
+  assert.equal(s.fase, "karakter");
+  assert.equal(s.keping, 0);
+  assert.equal(s.xp, 0);
+  assert.equal(s.sambutanKeping, 0);
+});
+
+test("jenjang sekolah fiksi mengikuti kelas sungguhan", () => {
+  assert.equal(jenjangDariKelas("2B"), "SD");
+  assert.equal(jenjangDariKelas("8B"), "SMP");
+  assert.equal(jenjangDariKelas("11A"), "SMA");
+  assert.equal(jenjangDariKelas("TK A"), "SD");
+  let s = gimReducer(awalGim(), { jenis: "setKelasku", kelas: "2B" });
+  assert.equal(s.jenjang, "SD");
+  s = { ...s, daerah: { kota: "Kota Bandung", kecamatan: "Coblong" } };
+  assert.match(dunia(s).sekolah.kita, /^SD /);
+  s = gimReducer(awalGim(), { jenis: "setKelasku", kelas: "8B" });
+  assert.equal(s.jenjang, "SMP");
+  s = { ...s, daerah: { kota: "Kota Bandung", kecamatan: "Coblong" } };
+  assert.match(dunia(s).sekolah.kita, /^SMP /);
 });
 
 test("peta awal: 2 dari 8 tempat terang untuk kedua profil, kabut berikutnya di kantin", () => {
@@ -394,11 +423,12 @@ test("keluarga: remaja dan orang tua berbagi peta, minggu, dan daerah, tapi leve
   const o = (aksi) => (k = keluargaReducer(k, { ...aksi, oleh: "ortu" }));
   r({ jenis: "mulai" });
   r({ jenis: "pilihKarakter", id: "lincah" });
+  r({ jenis: "pilihSebut", sebut: "Ibu" });
   r({ jenis: "pilihDaerah", kota: "Kota Bandung", kecamatan: "Coblong" });
   r({ jenis: "tempa" });
   o({ jenis: "mulai" });
   o({ jenis: "pilihKarakter", id: "rangkul" });
-  assert.equal(lihat(k, "ortu").fase, "sambutan", "daerah sudah dipilih Kirana, Ibu tidak ditanya lagi");
+  assert.equal(lihat(k, "ortu").fase, "sambutan", "sebutan dan daerah sudah dipilih pasangan, Ibu tidak ditanya lagi");
   o({ jenis: "tempa" });
   assert.equal(k.sekolah.kita.kantin, 131 + 3 + 3, "keping keduanya masuk ke kantin yang sama");
   r({ jenis: "misiSelesai", id: "penolong-kantin" });

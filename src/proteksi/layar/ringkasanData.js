@@ -11,8 +11,15 @@
  *                kasusAwal(): KS-015 pindah ke tangani begitu tanggapan pertamanya dicentang Bu Rina.
  * Semua nama, kelas, dan angka hanya contoh untuk demonstrasi.
  */
+import { ALUR } from "../bersama/alur";
 import { RINGKAS_SEKOLAH } from "../bersama/heart";
 import { CHECKLIST } from "../bersama/tindakLanjut";
+
+/** Label langkah alur kejadian (bukan id mentah triage/tugas). */
+const LABEL_TAHAP = {
+  ...Object.fromEntries(ALUR.kejadian.langkah.map((l) => [l.id, l.label])),
+  selesai: "Selesai",
+};
 
 export const TANGGAL = "Rabu, 11 Nov 2026";
 
@@ -247,7 +254,10 @@ export function daftarKeputusan(tindak, opsi = {}) {
       penanda: c.tingkat || "Kasus",
       pil: c.tingkat === "Darurat" ? "crit" : "bad",
       judul: c.id,
-      status: c.tahap === "triage" ? "menunggu dicek" : `langkah ${c.tahap || "berjalan"}`,
+      status:
+        c.tahap === "triage"
+          ? "menunggu dicek"
+          : LABEL_TAHAP[c.tahap] || (c.tahap ? String(c.tahap) : "berjalan"),
       warna: c.tingkat === "Darurat" ? "o" : "r",
       meta: [c.judul, c.kelas ? `kelas ${c.kelas}` : null, c.anak].filter(Boolean).join(" · "),
       labelBuka: `Buka kasus ${c.id}`,

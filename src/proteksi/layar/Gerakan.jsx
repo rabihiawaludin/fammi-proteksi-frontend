@@ -111,10 +111,14 @@ function PantauMisi({ kelas = null }) {
   const naik = sebelum != null ? p.total - sebelum : null;
   const puncak = p.tren ? Math.max(...p.tren.map((t) => t.n)) : 1;
   const terendah = p.baris[0];
+  const labelKelas = kelas || "";
   return (
     <section className="card tcard" aria-labelledby={`gk-pantau-${kelas || "sekolah"}`}>
       <div className="tophead">
-        <KepalaKartu ikon="perisaiCentang" judul={kelas ? "Misi Sekolah PROTEKSI orang tua 2B" : "Penyelesaian Misi Sekolah PROTEKSI"} />
+        <KepalaKartu
+          ikon="perisaiCentang"
+          judul={kelas ? `Misi Sekolah PROTEKSI orang tua ${labelKelas}` : "Penyelesaian Misi Sekolah PROTEKSI"}
+        />
         {!kelas && <Segmen label="Kelompok yang dipantau" pilihan={KELOMPOK_PANTAU} nilai={kelompok} onPilih={setKelompok} />}
       </div>
       <h3 className="sr" id={`gk-pantau-${kelas || "sekolah"}`}>
@@ -156,7 +160,55 @@ function PantauMisi({ kelas = null }) {
           </li>
         ))}
       </ul>
-      <p className="gkKet">{`Paling jarang selesai: ${terendah.judul} (${terendah.jenis}). Persen dari seluruh ${satuan}${kelas ? " kelas 2B" : ""}.`}</p>
+      <p className="gkKet">{`Paling jarang selesai: ${terendah.judul} (${terendah.jenis}). Persen dari seluruh ${satuan}${kelas ? ` kelas ${labelKelas}` : ""}.`}</p>
+    </section>
+  );
+}
+
+function tanggalHariIni() {
+  return new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** Pantau misi Dunia Proteksi dari agregat gim_states (live). */
+function PantauMisiServer({ baris = [] }) {
+  const terendah = baris[0];
+  return (
+    <section className="card tcard" aria-labelledby="gk-pantau-server">
+      <div className="tophead">
+        <KepalaKartu ikon="perisaiCentang" judul="Penyelesaian Misi Sekolah PROTEKSI" />
+      </div>
+      <h3 className="sr" id="gk-pantau-server">
+        Penyelesaian tiap misi gim oleh keluarga, paling jarang di atas
+      </h3>
+      {baris.length === 0 ? (
+        <p className="gkKet">Belum ada data penyelesaian misi dari gim keluarga.</p>
+      ) : (
+        <ul className="gkDaftar">
+          {baris.map((b) => (
+            <li key={b.id}>
+              <span className="gkNama">
+                <b>{b.judul}</b>
+                <span>{b.jenis}</span>
+              </span>
+              <span className="gkMini" aria-hidden="true">
+                <span style={{ "--p": `${b.persen}%` }} />
+              </span>
+              <span className="gkAngka" aria-label={`${b.selesai} dari ${b.dari}, ${b.persen}%`}>
+                {`${b.persen}%`}
+                <small>{`${b.selesai}/${b.dari}`}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {terendah ? (
+        <p className="gkKet">{`Paling jarang selesai: ${terendah.judul}. Persen dari keluarga yang punya keadaan gim.`}</p>
+      ) : null}
     </section>
   );
 }
@@ -327,7 +379,7 @@ function GerakanKepsek() {
   return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`Gerakan Sekolah PROTEKSI · ${TANGGAL}`}
+        eyebrow={`Gerakan Sekolah PROTEKSI · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
         judul="Sekolah PROTEKSI"
         statusG={g}
         lead={
@@ -393,7 +445,7 @@ function GerakanKepsek() {
         )}
       </section>
 
-      {!dariServer && <PantauMisi />}
+      {dariServer ? <PantauMisiServer baris={gerakanApi.data?.pantau_misi || []} /> : <PantauMisi />}
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-misi">
@@ -512,7 +564,7 @@ function GerakanBk() {
     return (
       <div className={`isi ${css.layar}`}>
         <MuatLayar
-          eyebrow={`${ORANG.bk.peran} · ${TANGGAL}`}
+          eyebrow={`${ORANG.bk.peran} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
           judul="Gerakan PROTEKSI"
           lead={gerakanApi.error || "Memuat data gerakan..."}
           baris={4}
@@ -524,7 +576,7 @@ function GerakanBk() {
   return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`${ORANG.bk.peran} · ${namaBk} · ${TANGGAL}`}
+        eyebrow={`${ORANG.bk.peran} · ${namaBk} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
         judul="Gerakan PROTEKSI"
         statusG={g}
         lead={
@@ -566,7 +618,7 @@ function GerakanBk() {
         {laporan.sumber === "api" ? <p className="gkKet">Data dari server.</p> : null}
       </section>
 
-      {!dariServer && <PantauMisi />}
+      {dariServer ? <PantauMisiServer baris={gerakanApi.data?.pantau_misi || []} /> : <PantauMisi />}
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-aspek">
@@ -599,9 +651,24 @@ function GerakanBk() {
           <section className="card tcard" aria-labelledby="gk-studi">
             <KepalaKartu ikon="rumah" judul="Studi kasus pengasuhan" />
             <h3 className="sr" id="gk-studi">
-              Sebaran jawaban orang tua di studi kasus
+              Penyelesaian studi kasus pengasuhan di gim
             </h3>
-            <p className="gkKet">Sebaran studi kasus belum tersambung server. Muncul setelah misi pengasuhan live.</p>
+            {(gerakanApi.data?.studi_kasus || []).length === 0 ? (
+              <p className="gkKet">Belum ada keluarga yang menyelesaikan studi kasus minggu ini.</p>
+            ) : (
+              <ul className="gkStudi">
+                {(gerakanApi.data.studi_kasus || []).map((s) => (
+                  <li key={s.id}>
+                    <b>{s.judul}</b>
+                    <span className="gkMini lebar" aria-hidden="true">
+                      <span style={{ "--p": `${s.persen}%` }} />
+                    </span>
+                    <span className="gkBarKet">{`${s.selesai} dari ${s.dari} keluarga selesai (${s.persen}%)`}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="gkKet">Hitungan dari gim keluarga. Pilihan jawaban tetap pribadi.</p>
           </section>
         ) : (
           <section className="card tcard" aria-labelledby="gk-studi">
@@ -658,9 +725,7 @@ function GerakanWalas() {
     : kMock;
   const labelKelas = dariServer ? w.label_kelas || (w.kelas || []).join(", ") || "Kelas" : "2B";
   const namaWalas = !modeDemo && user?.name ? user.name : ORANG.walas.nama;
-  const tanggalKepala = !modeDemo
-    ? new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })
-    : TANGGAL;
+  const tanggalKepala = !modeDemo ? tanggalHariIni() : TANGGAL;
 
   if (!modeDemo && gerakanApi.loading) {
     return (
@@ -689,7 +754,7 @@ function GerakanWalas() {
               grup={`grup orang tua kelas ${labelKelas}`}
               pesan={pesanGrupWalas(
                 k,
-                dariServer ? null : pantauMisiDunia(keluarga, "ortu", "2B"),
+                dariServer ? null : pantauMisiDunia(keluarga, "ortu", labelKelas),
                 { labelKelas, namaWalas },
               )}
             />
@@ -706,7 +771,7 @@ function GerakanWalas() {
         </section>
       )}
 
-      {!dariServer && <PantauMisi kelas="2B" />}
+      {!dariServer && <PantauMisi kelas={labelKelas} />}
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-checklist">

@@ -62,6 +62,8 @@ describe("mapLaporanDariApi", () => {
     const L = mapLaporanDariApi(
       {
         id: 3,
+        periode: "2026-1",
+        diisi_at: "2026-03-15T08:00:00+07:00",
         status_ringkas: "perhatian",
         arti_ringkas: "Terindikasi perlu dipantau.",
         siswa: { nama: "Raka Pratama", kelas: "2B" },
@@ -81,6 +83,8 @@ describe("mapLaporanDariApi", () => {
     assert.equal(L.aspek.emosional.status, "waspada");
     assert.ok(L.aspek.emosional.indikator.length >= 5);
     assert.equal(statusAspekDariLaporan(L).emosional, "waspada");
+    assert.equal(L.tanggal, "15 Mar 2026");
+    assert.equal(L.periode, "2026-1");
   });
 });
 

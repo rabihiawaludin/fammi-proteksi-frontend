@@ -42,7 +42,13 @@ import {
   TOPIK,
   tanggalHariIni,
 } from "./remajaData";
+import { labelPeriodeAtauTanggal } from "../bersama/tanggal";
 import css from "./Remaja.module.css";
+
+/** Mood API bisa ISO; simpan lokal sudah "Rab, 25 Nov". */
+function labelTanggalMood(nilai) {
+  return labelPeriodeAtauTanggal(nilai) || String(nilai || "");
+}
 
 const LAMA_TOAST = 3000;
 /** Jawaban penilaian awal untuk antrean sekolah menurut tingkat (sama dengan aplikasi orang tua). */
@@ -110,6 +116,24 @@ export default function Remaja() {
   const namaRemaja = live && user?.name ? user.name.split(/\s+/)[0] : REMAJA.nama;
   const namaLengkap = siswaApi?.nama || (live && user?.name) || REMAJA.namaLengkap;
   const kelasRemaja = siswaApi?.kelas || REMAJA.kelas;
+
+  // Live: kelas sungguhan di peta; cairkan keping Lapor saat status sudah dibaca sekolah.
+  useEffect(() => {
+    if (!live) return undefined;
+    if (kelasRemaja && kelasRemaja !== gim?.kelasku) {
+      kirimGim({ jenis: "setKelasku", kelas: kelasRemaja });
+    }
+    return undefined;
+  }, [live, kelasRemaja, gim?.kelasku, kirimGim]);
+
+  useEffect(() => {
+    if (!live || !gim?.laporTertunda) return undefined;
+    const dibaca = (laporan || []).some((l) => l.status && l.status !== "Menunggu dibaca");
+    const kasusApi = (family.data?.kasus || []).some((k) => k.tahap && k.tahap !== "triage");
+    if (dibaca || kasusApi) kirimGim({ jenis: "cairkanLapor" });
+    return undefined;
+  }, [live, laporan, family.data?.kasus, gim?.laporTertunda, kirimGim]);
+
   const inisialRemaja =
     (namaLengkap || REMAJA.namaLengkap)
       .split(/\s+/)
@@ -118,11 +142,14 @@ export default function Remaja() {
       .map((w) => w.charAt(0).toUpperCase())
       .join("") || REMAJA.inisial;
   const guruBk =
-    (live && stafSekolah?.find((s) => s.ui === "bk")?.nama) || GURU_BK;
-  // Tanggal mengikuti hasil HEART yang ditampilkan, bukan isian screening terbaru.
-  const tanggalScreening =
-    (siswaApi?.heart?.periode || "").slice(0, 10) ||
-    (live ? "—" : CEK_DIRI.tanggal);
+    (live && stafSekolah?.find((s) => s.ui === "bk")?.nama) || (live ? "Guru BK" : GURU_BK);
+  // Tanggal mengikuti hasil HEART yang ditampilkan (bukan kode periode mentah "2026-1").
+  const tanggalScreening = siswaApi?.heart
+    ? labelPeriodeAtauTanggal(siswaApi.heart.periode, siswaApi.heart.diisi_at) || "—"
+    : live
+      ? "—"
+      : CEK_DIRI.tanggal;
+  const sudahScreeningGim = live ? Boolean(siswaApi?.heart) : true;
 
   const hasilHeart = useMemo(() => {
     if (!siswaApi?.heart) {
@@ -192,7 +219,7 @@ export default function Remaja() {
       setCatatan(
         moodApi.map((m) => ({
           mood: m.mood,
-          tanggal: m.tanggal || tanggalHariIni(),
+          tanggal: labelTanggalMood(m.tanggal) || tanggalHariIni(),
           cerita: m.cerita || "",
         })),
       );
@@ -273,16 +300,18 @@ export default function Remaja() {
     const cerita = `${isi.isi.trim() || "Pelapor belum menambahkan cerita."} Dikirim lewat aplikasi remaja.`;
 
     if (apiAktif() && !modeDemo) {
+      const anonim = Boolean(isi.anonim);
       return apiBuatKasus({
         topik: isi.topik.label,
         uraian: cerita,
         lokasi: "Sekolah",
-        siswa_id: siswaApi?.id || null,
-        siswa_nama: isi.anonim ? null : namaLengkap,
-        siswa_kelas: kelasRemaja,
+        // Anonim: jangan kirim identitas siswa; server juga mengabaikannya.
+        siswa_id: anonim ? null : siswaApi?.id || null,
+        siswa_nama: anonim ? null : namaLengkap,
+        siswa_kelas: anonim ? null : kelasRemaja,
         tingkat_usulan: tingkat || "Sedang",
         kanal: "lapor_aman_remaja",
-        anonim: Boolean(isi.anonim),
+        anonim,
       })
         .then((res) => {
           const kode = res.kode_lacak || res.kode;
@@ -306,7 +335,7 @@ export default function Remaja() {
       lapor: {
         jenis: isi.topik.label,
         nama: isi.anonim ? "" : namaLengkap,
-        kelas: kelasRemaja,
+        kelas: isi.anonim ? "" : kelasRemaja,
         lokasi: "Sekolah",
         kapan: isi.tanggal,
         cerita: `${cerita} Kode ${kode}.`,
@@ -315,11 +344,13 @@ export default function Remaja() {
       sumber: isi.anonim ? "Remaja tanpa nama · aplikasi remaja" : `${namaLengkap} (remaja) · aplikasi remaja`,
     });
     beriTahu({
-      peran: tingkat === "Darurat" ? ["bk", "kepsek"] : "bk",
+      peran: tingkat === "Darurat" || tingkat === "Tinggi" ? ["bk", "kepsek"] : "bk",
       ikon: "peringatan",
       nada: "red",
       judul: `Laporan remaja ${kode} · ${tingkat}`,
-      isi: `${isi.topik.label}. Kelas ${kelasRemaja}${isi.anonim ? ", tanpa nama" : ""}. Menunggu dicek.`,
+      isi: isi.anonim
+        ? `${isi.topik.label}. Tanpa nama. Menunggu dicek.`
+        : `${isi.topik.label}. Kelas ${kelasRemaja}. Menunggu dicek.`,
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: idKasus } },
     });
     setLaporan((d) => [{ kode, topik: isi.topik.label, tanggal: isi.tanggal, status: "Menunggu dibaca", nada: "warn" }, ...d]);
@@ -331,7 +362,9 @@ export default function Remaja() {
   const nMisi = SEMUA_MISI.filter((m) => misiSelesaiEfektif[m.id]).length;
   const bisaKeluar = live;
   const menuAkun = bisaKeluar ? <MenuAkun inisial={inisialRemaja} username={user?.username} /> : null;
-  const namaLiveGim = live ? { anak: namaRemaja, ortu: "Ibu" } : null;
+  const namaLiveGim = live
+    ? { anak: namaRemaja, ortu: gim?.sebutOrtu || "Ibu", sebut: gim?.sebutOrtu || "Ibu" }
+    : null;
 
   return (
     <div className={css.layar}>
@@ -408,6 +441,8 @@ export default function Remaja() {
               onPribadi={ubahMisi}
               guruBk={guruBk}
               namaLive={namaLiveGim}
+              modeDemo={modeDemo}
+              sudahScreening={sudahScreeningGim}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {
                 setGimBuka(false);
@@ -559,7 +594,7 @@ function Beranda({
               <div className="rj-teks">
                 <b>{MOOD_MENURUT_ID[umpan.mood].balas}</b>
                 <span>{MOOD_MENURUT_ID[umpan.mood].manfaat}</span>
-                <span className="rj-umpantgl">{`Tercatat ${umpan.tanggal}${umpan.adaCerita ? ", beserta ceritamu" : ""}.`}</span>
+                <span className="rj-umpantgl">{`Tercatat ${labelTanggalMood(umpan.tanggal)}${umpan.adaCerita ? ", beserta ceritamu" : ""}.`}</span>
               </div>
               <button type="button" className="rj-tombol kecil lembut" onClick={() => setUmpan(null)}>
                 Oke
@@ -593,7 +628,7 @@ function Beranda({
               </div>
             </div>
           ) : terakhir ? (
-            <p className="rj-ket">{`Terakhir dicatat: ${MOOD_MENURUT_ID[terakhir.mood].label}, ${terakhir.tanggal}`}</p>
+            <p className="rj-ket">{`Terakhir dicatat: ${MOOD_MENURUT_ID[terakhir.mood].label}, ${labelTanggalMood(terakhir.tanggal)}`}</p>
           ) : null}
         </section>
 
@@ -635,7 +670,7 @@ function Beranda({
                 <li key={`${c.tanggal}-${i}`}>
                   <Wajah isi={m.isi} mulut={m.mulut} ukuran={30} className="rj-wajah" />
                   <span className="rj-teks">
-                    <b>{`${m.label} · ${c.tanggal}`}</b>
+                    <b>{`${m.label} · ${labelTanggalMood(c.tanggal)}`}</b>
                     <span>{c.cerita || "Tanpa cerita"}</span>
                   </span>
                 </li>

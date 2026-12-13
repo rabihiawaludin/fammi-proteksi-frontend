@@ -143,9 +143,8 @@ export default function ProfilAnak() {
   const ANAK = laporan?.anak;
   const studentIdAksi = aksi?.studentId || aksi?.student_id || null;
   const namaAksi = aksi?.nama || null;
-  const namaWalasAsli = live
-    ? ANAK?.wali || stafSekolah?.find((s) => s.ui === "walas")?.nama || null
-    : null;
+  // Wali kelas anak dari hasil HEART (kelas siswa), bukan wali kelas pertama di daftar staf.
+  const namaWalasAsli = live ? ANAK?.wali || null : null;
   const pesanWa = live
     ? pesanWalasKeOrtu({
         namaOrtu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : "Orang tua",
@@ -209,7 +208,7 @@ export default function ProfilAnak() {
             nama: namaAnak,
             inisial: inisialDariNama(namaAnak),
             kelas: kelasAnak,
-            wali: stafSekolah?.find((s) => s.ui === "walas")?.nama || null,
+            wali: detail.siswa?.wali || null,
             ortu: ortuAnak,
             usia: "",
           },

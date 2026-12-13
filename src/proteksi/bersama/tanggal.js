@@ -25,3 +25,20 @@ export function labelTanggal(nilai, tanpaTahun = false) {
   const opsi = tanpaTahun ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" };
   return new Date(`${nilai}T00:00:00`).toLocaleDateString("id-ID", opsi);
 }
+
+/**
+ * Tampilkan tanggal HEART / mood: ISO → "25 Nov 2026", periode "2026-1" → "Semester 1 · 2026",
+ * teks lain (mis. "Rab, 25 Nov 2026") dibiarkan. `diisiAt` menang kalau ada.
+ */
+export function labelPeriodeAtauTanggal(nilai, diisiAt) {
+  if (diisiAt) {
+    const iso = String(diisiAt).slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return labelTanggal(iso);
+  }
+  if (!nilai) return "";
+  const s = String(nilai).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return labelTanggal(s.slice(0, 10));
+  const m = s.match(/^(\d{4})-(\d{1,2})$/);
+  if (m) return `Semester ${Number(m[2])} · ${m[1]}`;
+  return s;
+}
