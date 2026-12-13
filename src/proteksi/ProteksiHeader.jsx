@@ -25,7 +25,7 @@ function inisialDari(nama) {
  */
 export default function ProteksiHeader() {
   const { layar, peran, pindah, hitungKasus, notifikasi, bacaNotifikasi, bacaSemua, keluarga, modeDemo, user } = useProteksi();
-  const { logout } = useAuth();
+  const { logout, bukaGantiSandi, user: authUser } = useAuth();
   const gerakanApi = useGerakanApi({ enabled: !modeDemo });
   const gerakan =
     (!modeDemo && ringkasDariGerakanApi(gerakanApi.data)) ||
@@ -207,7 +207,17 @@ export default function ProteksiHeader() {
             )}
             {!modeDemo && buka === "akun" && (
               <nav id="sp-akun" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 240 }} aria-label="Akun">
-                <span className="ddl">{user?.username}</span>
+                <span className="ddl">{user?.username || authUser?.username}</span>
+                <button
+                  type="button"
+                  className="navitem"
+                  onClick={() => {
+                    setBuka(null);
+                    bukaGantiSandi();
+                  }}
+                >
+                  Ganti sandi
+                </button>
                 <button type="button" className="navitem" onClick={() => logout()}>
                   Keluar
                 </button>

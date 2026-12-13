@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { apiAktif, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { apiAktif, apiGantiPassword, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
 
 const AuthCtx = createContext(null);
 
@@ -23,6 +23,29 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(apiAktif());
   const [error, setError] = useState(null);
+  /** null | "tanya" | "form" */
+  const [gantiSandiMode, setGantiSandiMode] = useState(null);
+  const [gantiSandiDariMenu, setGantiSandiDariMenu] = useState(false);
+  /** "Nanti" hanya untuk sesi halaman ini; login ulang muncul lagi. */
+  const tundaGantiRef = useRef(false);
+
+  const terapkanUser = useCallback((u) => {
+    setUser(u);
+    if (!u) {
+      tundaGantiRef.current = false;
+      setGantiSandiMode(null);
+      setGantiSandiDariMenu(false);
+      return;
+    }
+    if (u.must_change_password && !tundaGantiRef.current) {
+      setGantiSandiDariMenu(false);
+      setGantiSandiMode("tanya");
+    } else if (!u.must_change_password) {
+      tundaGantiRef.current = false;
+      setGantiSandiMode(null);
+      setGantiSandiDariMenu(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!apiAktif()) {
@@ -37,12 +60,12 @@ export function AuthProvider({ children }) {
     }
     apiMe()
       .then((data) => {
-        if (hidup) setUser(data.user);
+        if (hidup) terapkanUser(data.user);
       })
       .catch(() => {
         if (hidup) {
           simpanToken(null);
-          setUser(null);
+          terapkanUser(null);
         }
       })
       .finally(() => {
@@ -51,19 +74,23 @@ export function AuthProvider({ children }) {
     return () => {
       hidup = false;
     };
-  }, []);
+  }, [terapkanUser]);
 
-  const login = useCallback(async (username, password) => {
-    setError(null);
-    if (!apiAktif()) {
-      const msg = "Set VITE_API_BASE di app/.env.local (mis. http://127.0.0.1:8000).";
-      setError(msg);
-      throw new Error(msg);
-    }
-    const data = await apiLogin(username, password);
-    setUser(data.user);
-    return data.user;
-  }, []);
+  const login = useCallback(
+    async (username, password) => {
+      setError(null);
+      if (!apiAktif()) {
+        const msg = "Set VITE_API_BASE di app/.env.local (mis. http://127.0.0.1:8000).";
+        setError(msg);
+        throw new Error(msg);
+      }
+      tundaGantiRef.current = false;
+      const data = await apiLogin(username, password);
+      terapkanUser(data.user);
+      return data.user;
+    },
+    [terapkanUser],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -72,8 +99,51 @@ export function AuthProvider({ children }) {
       /* abaikan */
     }
     simpanToken(null);
-    setUser(null);
+    terapkanUser(null);
+  }, [terapkanUser]);
+
+  const bukaGantiSandi = useCallback(() => {
+    setGantiSandiDariMenu(true);
+    setGantiSandiMode("form");
   }, []);
+
+  const lanjutGantiSandi = useCallback(() => {
+    setGantiSandiDariMenu(false);
+    setGantiSandiMode("form");
+  }, []);
+
+  const tundaGantiSandi = useCallback(() => {
+    tundaGantiRef.current = true;
+    setGantiSandiMode(null);
+    setGantiSandiDariMenu(false);
+  }, []);
+
+  const tutupGantiSandi = useCallback(() => {
+    if (gantiSandiDariMenu) {
+      setGantiSandiMode(null);
+      setGantiSandiDariMenu(false);
+      return;
+    }
+    // Dari alur wajib: batal = tunda sesi.
+    tundaGantiRef.current = true;
+    setGantiSandiMode(null);
+  }, [gantiSandiDariMenu]);
+
+  const gantiPassword = useCallback(
+    async ({ password_lama, password, password_confirmation }) => {
+      const data = await apiGantiPassword({
+        password_lama,
+        password,
+        password_confirmation,
+      });
+      tundaGantiRef.current = false;
+      setGantiSandiMode(null);
+      setGantiSandiDariMenu(false);
+      setUser(data.user);
+      return data.user;
+    },
+    [],
+  );
 
   const nilai = useMemo(
     () => ({
@@ -86,8 +156,26 @@ export function AuthProvider({ children }) {
       apiSiap: apiAktif(),
       peran: user?.ui_peran || null,
       layarRumah: user ? LAYAR_RUMAH[user.ui_peran] || null : null,
+      gantiSandiMode,
+      bukaGantiSandi,
+      lanjutGantiSandi,
+      tundaGantiSandi,
+      tutupGantiSandi,
+      gantiPassword,
     }),
-    [user, loading, error, login, logout],
+    [
+      user,
+      loading,
+      error,
+      login,
+      logout,
+      gantiSandiMode,
+      bukaGantiSandi,
+      lanjutGantiSandi,
+      tundaGantiSandi,
+      tutupGantiSandi,
+      gantiPassword,
+    ],
   );
 
   return <AuthCtx.Provider value={nilai}>{children}</AuthCtx.Provider>;

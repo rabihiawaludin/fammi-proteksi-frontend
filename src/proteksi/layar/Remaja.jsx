@@ -442,6 +442,7 @@ export default function Remaja() {
               guruBk={guruBk}
               namaLive={namaLiveGim}
               modeDemo={modeDemo}
+              sekolahAwalId={user?.school_id || null}
               sudahScreening={sudahScreeningGim}
               onTutup={() => setGimBuka(false)}
               onLapor={() => {

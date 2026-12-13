@@ -12,10 +12,10 @@ import RuangTempat, { KabutRuang } from "./RuangTempat";
 
 
 import { Bayangan, GambarNetral, GedungKecil, Kabut, Penjaga, Perisai, PerisaiSekolah } from "./GambarGim";
+import { apiAktif, apiGimDaerahSekolah } from "../api/client";
 import {
   BAYANGAN,
   BUKTI_MIN,
-  DAERAH,
   EVOLUSI,
   GELAR,
   LENCANA,
@@ -24,6 +24,7 @@ import {
   PROLOG,
   REAKSI,
   SAMBUTAN,
+  SEKOLAH_DAERAH_DEMO,
   SKENARIO,
   STAT,
   STAT_IDS,
@@ -122,7 +123,9 @@ function kataUntuk(p, namaLive = null, state = null) {
     karakterJudul: ortu ? `Pilih karakter ${sebut}` : "Pilih karaktermu",
     karakterSub: ortu ? `Karakter ${sebut} naik level setiap misi selesai.` : "Karaktermu naik level tiap misi beres.",
     daerahJudul: ortu ? `${sebut} tinggal di mana?` : "Kamu tinggal di mana?",
-    daerahSub: ortu ? "Dipakai untuk membuat nama sekolah di gim. Nama aslinya tidak tampil." : "Dipakai buat bikin nama sekolah di gim. Nama aslinya nggak tampil.",
+    daerahSub: ortu
+      ? "Pilih kota, kecamatan, lalu centang sekolah dari data sekolah. Di peta gim nama sekolah tetap fiksi."
+      : "Pilih kota, kecamatan, lalu centang sekolah dari data sekolah. Di peta gim nama sekolah tetap fiksi.",
     sambutan: (sekolah, tempat) =>
       ortu
         ? `Di gim, sekolah ${anak} bernama ${sekolah}. Kabut paling dekat ada di ${tempat}. Tempa keping pertama ${sebut} di sana.`
@@ -237,9 +240,11 @@ export default function GimSekolah({
   namaLive = null,
   modeDemo = true,
   sudahScreening = true,
+  sekolahAwalId = null,
 }) {
   const p = profilDari(state);
   const kata = kataUntuk(p, namaLive, state);
+  const anakProlog = namaLive?.anak || (p.id === "ortu" ? p.anak : null) || "anak";
   const [tab, setTab] = useState(tabAwal === "misi" ? "misi" : "peta");
   const [syarat, setSyarat] = useState(false);
   const [lihat, setLihat] = useState("sekolah");
@@ -252,8 +257,38 @@ export default function GimSekolah({
   const [bagikan, setBagikan] = useState(false);
   const [kabarDibaca, setKabarDibaca] = useState(0);
   const [toast, setToast] = useState(null);
+  // Live: null = masih memuat (jangan flash data demo Bandung). Demo: SEKOLAH_DAERAH_DEMO.
+  const [daftarSekolah, setDaftarSekolah] = useState(modeDemo ? SEKOLAH_DAERAH_DEMO : null);
+  const [muatDaerah, setMuatDaerah] = useState(() => !modeDemo && apiAktif());
+  const [sekolahAwal, setSekolahAwal] = useState(sekolahAwalId);
   const timer = useRef(null);
   const gulir = useRef(null);
+
+  useEffect(() => {
+    if (modeDemo || !apiAktif()) {
+      setDaftarSekolah(SEKOLAH_DAERAH_DEMO);
+      setMuatDaerah(false);
+      return undefined;
+    }
+    let hidup = true;
+    setMuatDaerah(true);
+    apiGimDaerahSekolah()
+      .then((res) => {
+        if (!hidup) return;
+        const data = Array.isArray(res?.data) ? res.data : [];
+        setDaftarSekolah(data);
+        if (res?.school_id != null && sekolahAwalId == null) setSekolahAwal(res.school_id);
+      })
+      .catch(() => {
+        if (hidup) setDaftarSekolah([]);
+      })
+      .finally(() => {
+        if (hidup) setMuatDaerah(false);
+      });
+    return () => {
+      hidup = false;
+    };
+  }, [modeDemo, sekolahAwalId]);
 
   const beriTahu = useCallback((teks) => {
     window.clearTimeout(timer.current);
@@ -361,6 +396,7 @@ export default function GimSekolah({
       {state.fase === "prolog" && (
         <Prolog
           panel={PROLOG[p.id]}
+          anak={anakProlog}
           onMulai={() => kirim({ jenis: "mulai", sudahScreening: Boolean(sudahScreening) })}
         />
       )}
@@ -371,7 +407,15 @@ export default function GimSekolah({
           onPilih={(sebut) => kirim({ jenis: "pilihSebut", sebut })}
         />
       )}
-      {state.fase === "daerah" && <PilihDaerah kata={kata} profil={p.id} onPilih={(kota, kecamatan) => kirim({ jenis: "pilihDaerah", kota, kecamatan })} />}
+      {state.fase === "daerah" && (
+        <PilihDaerah
+          kata={kata}
+          daftarSekolah={daftarSekolah || []}
+          memuat={muatDaerah}
+          sekolahAwalId={sekolahAwal}
+          onPilih={(kota, kecamatan, sekolah) => kirim({ jenis: "pilihDaerah", kota, kecamatan, sekolah })}
+        />
+      )}
       {state.fase === "sambutan" && <Sambutan state={state} kata={kata} sekolah={d.sekolah.kita} onTempa={mulaiTempa} />}
       {main && (
         <>
@@ -566,7 +610,11 @@ export default function GimSekolah({
 
 /* ================================ Onboarding ================================ */
 
-function Prolog({ panel, onMulai }) {
+function teksProlog(teks, anak) {
+  return String(teks || "").replaceAll("{anak}", anak || "anak");
+}
+
+function Prolog({ panel, onMulai, anak = "anak" }) {
   const [i, setI] = useState(0);
   const pn = panel[i];
   const akhir = i === panel.length - 1;
@@ -577,7 +625,7 @@ function Prolog({ panel, onMulai }) {
         {pn.tokoh && <span className="gp-tokohpanel">{pn.tokoh}</span>}
       </div>
       <p className="gp-proloteks" key={`t${pn.id}`}>
-        {pn.teks}
+        {teksProlog(pn.teks, anak)}
       </p>
       <div className="gp-titikbaris" aria-label={`Panel ${i + 1} dari ${panel.length}`}>
         {panel.map((x, n) => (
@@ -662,12 +710,61 @@ function PilihKarakter({ kata, onPilih }) {
   );
 }
 
-/** Langkah onboarding 2 dari 3: pilih daerah asli (kota lalu kecamatan), hanya untuk merangkai nama fiksi. */
-function PilihDaerah({ kata, profil, onPilih }) {
-  const [kota, setKota] = useState(null);
-  const [kecamatan, setKecamatan] = useState(null);
-  const daftar = DAERAH.find((x) => x.kota === kota)?.kecamatan || [];
-  const pratinjau = kota && kecamatan ? dunia({ profil, daerah: { kota, kecamatan } }) : null;
+/** Unik + urut dari daftar sekolah master. */
+function unikUrut(nilai) {
+  return [...new Set(nilai.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "id"));
+}
+
+/** Langkah onboarding: dropdown kota & kecamatan dari master sekolah, lalu pilih satu sekolah. */
+function PilihDaerah({ kata, daftarSekolah = [], memuat = false, sekolahAwalId = null, onPilih }) {
+  const sumber = Array.isArray(daftarSekolah) ? daftarSekolah : [];
+  const daftarKota = unikUrut(sumber.map((s) => s.kota));
+  const [kota, setKota] = useState("");
+  const [kecamatan, setKecamatan] = useState("");
+  const [pilihId, setPilihId] = useState(null);
+
+  const daftarKec = unikUrut(sumber.filter((s) => s.kota === kota).map((s) => s.kecamatan || "Lainnya"));
+  const daftarSek = sumber.filter(
+    (s) => s.kota === kota && (s.kecamatan || "Lainnya") === kecamatan,
+  );
+
+  useEffect(() => {
+    if (memuat || !sekolahAwalId || kota) return;
+    const awal = sumber.find((s) => String(s.id) === String(sekolahAwalId));
+    if (!awal?.kota) return;
+    setKota(awal.kota);
+    setKecamatan(awal.kecamatan || "Lainnya");
+    setPilihId(String(awal.id));
+  }, [memuat, sekolahAwalId, sumber, kota]);
+
+  function gantiKota(nilai) {
+    setKota(nilai);
+    setKecamatan("");
+    setPilihId(null);
+  }
+
+  function gantiKecamatan(nilai) {
+    setKecamatan(nilai);
+    setPilihId(null);
+  }
+
+  const dipilih = daftarSek.find((s) => String(s.id) === String(pilihId));
+  const siap = Boolean(kota && kecamatan && dipilih);
+
+  if (memuat) {
+    return (
+      <div className="gp-prolog kiri">
+        <div className="gp-langkahonboarding" aria-hidden="true">
+          <i className="on" />
+          <i className="on" />
+          <i />
+        </div>
+        <h2 className="gp-judulbesar kiri">{kata.daerahJudul}</h2>
+        <p className="gp-paragraf kiri">Memuat daftar sekolah…</p>
+      </div>
+    );
+  }
+
   return (
     <div className="gp-prolog kiri">
       <div className="gp-langkahonboarding" aria-hidden="true">
@@ -677,48 +774,92 @@ function PilihDaerah({ kata, profil, onPilih }) {
       </div>
       <h2 className="gp-judulbesar kiri">{kata.daerahJudul}</h2>
       <p className="gp-paragraf kiri">{kata.daerahSub}</p>
-      <fieldset className="gp-pilihan">
-        <legend className="gp-bagian">Kota atau kabupaten</legend>
-        <div className="gp-chips">
-          {DAERAH.map((x) => (
-            <button
-              key={x.kota}
-              type="button"
-              className={`gp-chippilih${kota === x.kota ? " on" : ""}`}
-              aria-pressed={kota === x.kota}
-              onClick={() => {
-                setKota(x.kota);
-                setKecamatan(null);
-              }}
+
+      {sumber.length === 0 ? (
+        <p className="gp-ket">Belum ada data sekolah dengan kota. Lengkapi di CMS dulu.</p>
+      ) : (
+        <>
+          <label className="gp-field">
+            <span className="gp-bagian">Kota atau kabupaten</span>
+            <select
+              className="gp-select"
+              value={kota}
+              onChange={(e) => gantiKota(e.target.value)}
+              aria-label="Kota atau kabupaten"
             >
-              {x.kota}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      {kota && (
-        <fieldset className="gp-pilihan">
-          <legend className="gp-bagian">Kecamatan</legend>
-          <div className="gp-chips">
-            {daftar.map((k) => (
-              <button key={k} type="button" className={`gp-chippilih${kecamatan === k ? " on" : ""}`} aria-pressed={kecamatan === k} onClick={() => setKecamatan(k)}>
-                {k}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+              <option value="">Pilih kota</option>
+              {daftarKota.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="gp-field">
+            <span className="gp-bagian">Kecamatan</span>
+            <select
+              className="gp-select"
+              value={kecamatan}
+              onChange={(e) => gantiKecamatan(e.target.value)}
+              disabled={!kota}
+              aria-label="Kecamatan"
+            >
+              <option value="">{kota ? "Pilih kecamatan" : "Pilih kota dulu"}</option>
+              {daftarKec.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {kecamatan && (
+            <fieldset className="gp-pilihan">
+              <legend className="gp-bagian">{`Sekolah di ${kecamatan}`}</legend>
+              {daftarSek.length === 0 ? (
+                <p className="gp-ket">Belum ada sekolah di kecamatan ini. Lengkapi data sekolah di CMS.</p>
+              ) : (
+                <ul className="gp-sekolahlist" role="radiogroup" aria-label="Pilih satu sekolah">
+                  {daftarSek.map((s) => {
+                    const on = String(pilihId) === String(s.id);
+                    return (
+                      <li key={s.id}>
+                        <label className={`gp-sekolah gp-sekolahpilih${on ? " aktif" : ""}`}>
+                          <span className="gp-sekolahgambar" aria-hidden="true">
+                            <GedungKecil id="kita" tingkat={on ? 1 : 0} lebar={56} />
+                            {!on && <Kabut tebal={0.85} />}
+                          </span>
+                          <span className="gp-teks">
+                            <b>{s.nama}</b>
+                            {s.jenjang ? <span>{s.jenjang}</span> : null}
+                          </span>
+                          <input
+                            type="radio"
+                            name="sekolah-gim-daerah"
+                            className="gp-ceklissekolah"
+                            checked={on}
+                            onChange={() => setPilihId(String(s.id))}
+                            aria-label={`Pilih ${s.nama}`}
+                          />
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </fieldset>
+          )}
+        </>
       )}
-      {pratinjau && (
-        <div className="gp-pratinjaudaerah">
-          <Ikon nama="sekolah" size={20} />
-          <span className="gp-teks">
-            <span className="gp-label">Di gim, sekolahnya jadi</span>
-            <b>{pratinjau.sekolah.kita}</b>
-          </span>
-        </div>
-      )}
+
       <div className="gp-isi-spasi" />
-      <button type="button" className="gp-tombol" disabled={!kecamatan} onClick={() => onPilih(kota, kecamatan)}>
+      <button
+        type="button"
+        className="gp-tombol"
+        disabled={!siap}
+        onClick={() => onPilih(kota, kecamatan, [dipilih])}
+      >
         Lanjut
       </button>
     </div>

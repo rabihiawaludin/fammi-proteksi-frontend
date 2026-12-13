@@ -1,0 +1,225 @@
+/* Modal ganti sandi: overlay penuh layar, kartu di tengah. Tanpa border, tanpa gradien. */
+
+.akar {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-body, "Google Sans Flex", system-ui, sans-serif);
+}
+
+.lapis {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(32, 30, 44, 0.45);
+  cursor: pointer;
+  animation: muncul 0.2s ease both;
+}
+
+.dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 400px);
+  max-height: min(90svh, 640px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(23, 21, 31, 0.08);
+  animation: naik 0.28s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  color: #17151f;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes naik {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.kepala {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ikon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #ece6fd;
+  color: #4f1db8;
+}
+
+.judul {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  color: #17151f;
+}
+
+.tutup {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 16px;
+  background: #f4f3f6;
+  color: #55525f;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.isi {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #55525f;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #17151f;
+}
+
+.field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #55525f;
+}
+
+.field input {
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #f4f3f6;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: #17151f;
+}
+
+.field input:focus {
+  outline: 2px solid #4f1db8;
+  outline-offset: 2px;
+}
+
+.field input:disabled {
+  opacity: 0.6;
+}
+
+.err {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #b71c1c;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lihat {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4f1db8;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.utama {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #4f1db8;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.utama:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.utama:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.kedua {
+  min-height: 44px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #4f1db8;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kedua:hover {
+  background: #ece6fd;
+}
+
+.kedua:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tutup:focus-visible,
+.lihat:focus-visible,
+.utama:focus-visible,
+.kedua:focus-visible {
+  outline: 2px solid #4f1db8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lapis,
+  .dialog {
+    animation: none;
+  }
+}
