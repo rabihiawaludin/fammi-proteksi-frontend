@@ -14,9 +14,9 @@ export const LAYAR_RUMAH = {
 
 /** Tab sekolah yang boleh dilihat per peran (bukan mode demo). */
 export const TAB_PERAN = {
-  kepsek: ["ringkasan", "cegah", "kejadian", "gerakan"],
-  bk: ["cegah", "kejadian", "gerakan"],
-  walas: ["cegah", "kejadian", "gerakan"],
+  kepsek: ["ringkasan", "cegah", "kejadian", "gerakan", "panduan"],
+  bk: ["cegah", "kejadian", "gerakan", "panduan"],
+  walas: ["cegah", "kejadian", "gerakan", "panduan"],
 };
 
 export function AuthProvider({ children }) {

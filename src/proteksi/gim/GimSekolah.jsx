@@ -79,16 +79,30 @@ const hadiahTeks = (m) => `+${m.keping} keping · +${m.xp} XP`;
  * Teks yang berbeda nada antara remaja (santai) dan orang tua (sopan, hangat).
  * `namaLive`: { anak, ortu, anakMuda } mengganti persona demo di mode aplikasi.
  */
-function kataUntuk(p, namaLive = null) {
+/** Sebutan orang tua: Ibu/Bapak dari onboarding atau namaLive, bukan kata pertama nama akun. */
+function sebutanOrtu(namaLive, stateSebut) {
+  if (stateSebut === "Ibu" || stateSebut === "Bapak") return stateSebut;
+  if (namaLive?.sebut === "Ibu" || namaLive?.sebut === "Bapak") return namaLive.sebut;
+  const n = String(namaLive?.ortu || "").trim();
+  if (/^(pak|bapak|bp\.?)\b/i.test(n)) return "Bapak";
+  if (/^(bu|ibu|bunda)\b/i.test(n)) return "Ibu";
+  return "Ibu";
+}
+
+function kataUntuk(p, namaLive = null, state = null) {
   const ortu = p.id === "ortu";
-  const anak = namaLive?.anak || "Kirana";
+  const anak = namaLive?.anak || "Nia";
   const anakMuda = namaLive?.anakMuda || "anak";
-  const ibu = namaLive?.ortu || "Ibu Dewi";
-  const sebutIbu = namaLive?.ortu ? (namaLive.ortu.split(/\s+/)[0] || "Ibu") : "Ibu";
+  const sebut = sebutanOrtu(namaLive, state?.sebutOrtu);
+  const sebutmu = `${sebut.toLowerCase()}mu`;
+  const namaOrtu = namaLive?.ortu && !/^(orang\s*tua)\b/i.test(String(namaLive.ortu).trim())
+    ? namaLive.ortu
+    : sebut;
   return {
     ortu,
-    kartuAwal: ortu ? `Sekolah ${anak} berkabut. ${sebutIbu} bisa ikut menerangi.` : "Sekolahmu berkabut. Bantu usir, yuk.",
-    bannerKita: ortu ? `Sekolah ${anak} berkabut. Butuh bantuan ${sebutIbu}.` : "Sekolahmu berkabut. Butuh bantuanmu!",
+    sebut,
+    kartuAwal: ortu ? `Sekolah ${anak} berkabut. ${sebut} bisa ikut menerangi.` : "Sekolahmu berkabut. Bantu usir, yuk.",
+    bannerKita: ortu ? `Sekolah ${anak} berkabut. Butuh bantuan ${sebut}.` : "Sekolahmu berkabut. Butuh bantuanmu!",
     bannerLain: (nama) => (ortu ? `${nama} berkabut. Mari bantu.` : `${nama} berkabut. Bantu, yuk!`),
     bannerSub: (n, total, depan) => `${n} dari ${total} tempat masih berkabut. Paling dekat: ${depan}.`,
     bannerProteksi: ortu
@@ -97,7 +111,7 @@ function kataUntuk(p, namaLive = null) {
     caraMain: ortu
       ? [
           ["Kerjakan misi", "Setiap misi memberi keping dan XP."],
-          ["Tempa di tempat berkabut", `Keping jadi perisai di tempat yang ditandai karakter ${sebutIbu}.`],
+          ["Tempa di tempat berkabut", `Keping jadi perisai di tempat yang ditandai karakter ${sebut}.`],
           ["Naik level, usir kabut", `Semua tempat aman, sekolah ${anak} jadi Sekolah PROTEKSI.`],
         ]
       : [
@@ -105,13 +119,13 @@ function kataUntuk(p, namaLive = null) {
           ["Tempa di tempat berkabut", "Keping jadi perisai di tempat yang ditandai karaktermu."],
           ["Naik level, usir kabut", "Semua tempat aman, sekolahmu jadi Sekolah PROTEKSI."],
         ],
-    karakterJudul: ortu ? `Pilih karakter ${sebutIbu}` : "Pilih karaktermu",
-    karakterSub: ortu ? `Karakter ${sebutIbu} naik level setiap misi selesai.` : "Karaktermu naik level tiap misi beres.",
-    daerahJudul: ortu ? `${sebutIbu} tinggal di mana?` : "Kamu tinggal di mana?",
+    karakterJudul: ortu ? `Pilih karakter ${sebut}` : "Pilih karaktermu",
+    karakterSub: ortu ? `Karakter ${sebut} naik level setiap misi selesai.` : "Karaktermu naik level tiap misi beres.",
+    daerahJudul: ortu ? `${sebut} tinggal di mana?` : "Kamu tinggal di mana?",
     daerahSub: ortu ? "Dipakai untuk membuat nama sekolah di gim. Nama aslinya tidak tampil." : "Dipakai buat bikin nama sekolah di gim. Nama aslinya nggak tampil.",
     sambutan: (sekolah, tempat) =>
       ortu
-        ? `Di gim, sekolah ${anak} bernama ${sekolah}. Kabut paling dekat ada di ${tempat}. Tempa keping pertama ${sebutIbu} di sana.`
+        ? `Di gim, sekolah ${anak} bernama ${sekolah}. Kabut paling dekat ada di ${tempat}. Tempa keping pertama ${sebut} di sana.`
         : `Di gim, sekolahmu bernama ${sekolah}. Kabut paling dekat ada di ${tempat}. Tempa keping pertamamu di sana.`,
     misiAwal: ortu ? "Kerjakan misi" : "Beresin misi",
     tempaSub: ortu ? "Kabut di sana makin tipis." : "Biar kabut di sana makin tipis.",
@@ -120,9 +134,9 @@ function kataUntuk(p, namaLive = null) {
     mingguJudul: "Misi minggu ini selesai",
     mingguSub: ortu ? "Lanjut ke minggu depan untuk misi baru." : "Lanjut ke minggu depan buat misi baru.",
     misiIntro: ortu
-      ? `Checklist ${anakMuda} adalah misi personal ${sebutIbu}. Misi Dunia Proteksi melindungi sekolah ${anak}.`
+      ? `Checklist ${anakMuda} adalah misi personal ${sebut}. Misi Dunia Proteksi melindungi sekolah ${anak}.`
       : "Misi personal dari hasil Screening HEART-mu, dan Misi Dunia Proteksi buat sekolahmu.",
-    pribadi: ortu ? `Hanya ${sebutIbu} yang bisa membaca ini.` : "Cuma kamu yang bisa baca.",
+    pribadi: ortu ? `Hanya ${sebut} yang bisa membaca ini.` : "Cuma kamu yang bisa baca.",
     galat: ortu ? "Tulis sedikit lagi. Satu kalimat pendek sudah cukup." : "Tulis dikit lagi. Satu kalimat pendek cukup.",
     reaksi: ortu ? "Bagaimana rasanya?" : "Gimana rasanya?",
     cerita: ortu ? "Ceritakan dalam satu kalimat" : "Ceritain satu kalimat",
@@ -151,8 +165,8 @@ function kataUntuk(p, namaLive = null) {
     misiDuniaJudul: "Misi Sekolah PROTEKSI",
     misiPribadiJudul: "Misi personal",
     pribadiSama: ortu ? "Daftar yang sama ada di menu Checklist." : "Daftar yang sama ada di menu Misi.",
-    pasanganNama: ortu ? `${anak}, anak ${sebutIbu}` : `${ibu}, ibumu`,
-    pasanganBelum: ortu ? `${anak} belum mulai main.` : "Ibumu belum mulai main.",
+    pasanganNama: ortu ? `${anak}, anak ${sebut}` : `${namaOrtu}, ${sebutmu}`,
+    pasanganBelum: ortu ? `${anak} belum mulai main.` : `${sebutmu[0].toUpperCase()}${sebutmu.slice(1)} belum mulai main.`,
     sekolahTab: ortu ? `Sekolah ${anak}` : "Sekolahku",
     tagSekolah: ortu ? `Sekolah ${anak}` : "Sekolahmu",
     kawasanKunci: ortu
@@ -160,9 +174,9 @@ function kataUntuk(p, namaLive = null) {
       : "Terbuka setelah sekolahmu jadi Sekolah PROTEKSI.",
     pulangSekolah: ortu ? `Kembali ke sekolah ${anak}` : "Kembali ke sekolahmu",
     kutipanKeluarga: ortu
-      ? `Terima kasih sudah ikut menjaga bersama ${anak}, Bu.`
-      : "Kamu dan ibumu sama-sama ikut jaga. Keren.",
-    namaPasanganPeta: ortu ? anak : sebutIbu === "Ibu" ? "Ibu" : sebutIbu,
+      ? `Terima kasih sudah ikut menjaga bersama ${anak}.`
+      : `Kamu dan ${sebutmu} sama-sama ikut jaga. Keren.`,
+    namaPasanganPeta: ortu ? anak : sebut,
   };
 }
 
@@ -171,7 +185,7 @@ function kataUntuk(p, namaLive = null) {
 /** Kartu di Beranda aplikasi: sekolah berkabut, karakter, dan badge misi baru. */
 export function KartuGim({ state, onBuka, namaLive = null }) {
   const r = ringkasSekolah(state, "kita");
-  const k = kataUntuk(profilDari(state), namaLive);
+  const k = kataUntuk(profilDari(state), namaLive, state);
   const kar = ringkasKarakter(state);
   const main = state.fase === "main";
   const baru = main ? misiBaru(state) : 0;
@@ -221,9 +235,11 @@ export default function GimSekolah({
   pribadi = [],
   onPribadi,
   namaLive = null,
+  modeDemo = true,
+  sudahScreening = true,
 }) {
   const p = profilDari(state);
-  const kata = kataUntuk(p, namaLive);
+  const kata = kataUntuk(p, namaLive, state);
   const [tab, setTab] = useState(tabAwal === "misi" ? "misi" : "peta");
   const [syarat, setSyarat] = useState(false);
   const [lihat, setLihat] = useState("sekolah");
@@ -342,8 +358,19 @@ export default function GimSekolah({
         )}
       </header>
 
-      {state.fase === "prolog" && <Prolog panel={PROLOG[p.id]} onMulai={() => kirim({ jenis: "mulai" })} />}
+      {state.fase === "prolog" && (
+        <Prolog
+          panel={PROLOG[p.id]}
+          onMulai={() => kirim({ jenis: "mulai", sudahScreening: Boolean(sudahScreening) })}
+        />
+      )}
       {state.fase === "karakter" && <PilihKarakter kata={kata} onPilih={(id) => kirim({ jenis: "pilihKarakter", id })} />}
+      {state.fase === "sebut" && (
+        <PilihSebut
+          kata={kata}
+          onPilih={(sebut) => kirim({ jenis: "pilihSebut", sebut })}
+        />
+      )}
       {state.fase === "daerah" && <PilihDaerah kata={kata} profil={p.id} onPilih={(kota, kecamatan) => kirim({ jenis: "pilihDaerah", kota, kecamatan })} />}
       {state.fase === "sambutan" && <Sambutan state={state} kata={kata} sekolah={d.sekolah.kita} onTempa={mulaiTempa} />}
       {main && (
@@ -376,6 +403,7 @@ export default function GimSekolah({
                     state={state}
                     kata={kata}
                     pasangan={pasangan}
+                    modeDemo={modeDemo}
                     onSyarat={() => setSyarat(true)}
                     namaSekolah={d.sekolah[state.aktif]}
                     onTempat={setDetail}
@@ -572,6 +600,28 @@ function Prolog({ panel, onMulai }) {
 }
 
 /** Langkah onboarding 1 dari 3: memilih karakter dari enam penjaga. */
+/** Onboarding: sebutan Ibu atau Bapak (disimpan bersama keluarga). */
+function PilihSebut({ kata, onPilih }) {
+  const [pilih, setPilih] = useState(null);
+  return (
+    <div className="gp-prolog kiri">
+      <p className="gp-langkah">Sebelum daerah</p>
+      <h2 className="gp-judulbesar kiri">{kata.ortu ? "Panggilannya apa?" : "Orang tuamu dipanggil apa?"}</h2>
+      <p className="gp-paragraf kiri">Dipakai di peta dan kartu pasangan. Bukan dari nama akun.</p>
+      <div className="gp-reaksi" role="radiogroup" aria-label="Sebutan orang tua">
+        {["Ibu", "Bapak"].map((s) => (
+          <button key={s} type="button" role="radio" aria-checked={pilih === s} className={pilih === s ? "on" : ""} onClick={() => setPilih(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="gp-tombol" disabled={!pilih} onClick={() => onPilih(pilih)}>
+        {pilih ? `Lanjut sebagai ${pilih}` : "Pilih Ibu atau Bapak"}
+      </button>
+    </div>
+  );
+}
+
 function PilihKarakter({ kata, onPilih }) {
   const [pilih, setPilih] = useState(null);
   const pj = pilih ? PENJAGA[pilih] : null;
@@ -675,12 +725,14 @@ function PilihDaerah({ kata, profil, onPilih }) {
   );
 }
 
-/** Langkah onboarding 3 dari 3: keping pertama dari Screening HEART, ditempa di tempat berkabut terdekat. */
+/** Langkah onboarding 3 dari 3: keping pertama dari Screening HEART (bila sudah diisi), ditempa di tempat berkabut terdekat. */
 function Sambutan({ state, kata, sekolah, onTempa }) {
   const depan = tempatBerikutnya(state);
   const def = tempatUntuk(state, depan);
   const k = kemajuan(state, depan);
   const kar = ringkasKarakter(state);
+  const keping =
+    typeof state.sambutanKeping === "number" ? state.sambutanKeping : SAMBUTAN.keping;
   return (
     <div className="gp-prolog">
       <div className="gp-langkahonboarding" aria-hidden="true">
@@ -703,7 +755,9 @@ function Sambutan({ state, kata, sekolah, onTempa }) {
           </span>
         )}
       </div>
-      <h2 className="gp-judulbesar">{`+${SAMBUTAN.keping} keping dari Screening HEART`}</h2>
+      <h2 className="gp-judulbesar">
+        {keping > 0 ? `+${keping} keping dari Screening HEART` : "Siap jaga sekolahmu"}
+      </h2>
       <p className="gp-proloteks kecil">{kata.sambutan(sekolah, namaKecil(def.nama))}</p>
       <p className="gp-ket tengah">{`${def.nama}: kurang ${k.sisa} keping lagi`}</p>
       <div className="gp-isi-spasi" />
@@ -740,7 +794,7 @@ function WargaMini({ w }) {
 }
 
 /** Beranda gim: ajakan sekolah berkabut, satu langkah berikutnya, lalu peta tempat rawan. */
-function TabPeta({ state, kata, namaSekolah, pasangan, onTempat, onMisi, onTempa, onMinggu, onKawasan, onSyarat }) {
+function TabPeta({ state, kata, namaSekolah, pasangan, modeDemo = true, onTempat, onMisi, onTempa, onMinggu, onKawasan, onSyarat }) {
   const r = ringkasSekolah(state);
   const depan = tempatBerikutnya(state);
   const kita = state.aktif === "kita";
@@ -799,13 +853,15 @@ function TabPeta({ state, kata, namaSekolah, pasangan, onTempat, onMisi, onTempa
           </li>
         </ul>
         <p className="gp-ket">Ketuk tempat atau Sekolah PROTEKSI untuk melihat detailnya.</p>
-        <div className="gp-majukan">
-          <button type="button" className="gp-tombol lembut" onClick={onMinggu}>
-            <Ikon nama="jam" size={18} />
-            Lanjut ke minggu depan
-          </button>
-          <p className="gp-ket tengah">Demo: warga sekolah ikut menyumbang, laporan dibaca, misi baru muncul.</p>
-        </div>
+        {modeDemo && (
+          <div className="gp-majukan">
+            <button type="button" className="gp-tombol lembut" onClick={onMinggu}>
+              <Ikon nama="jam" size={18} />
+              Lanjut ke minggu depan
+            </button>
+            <p className="gp-ket tengah">Demo: warga sekolah ikut menyumbang, laporan dibaca, misi baru muncul.</p>
+          </div>
+        )}
       </div>
     </>
   );
@@ -1192,10 +1248,14 @@ function LembarMisi({ misi, kata, onTutup, onSelesai }) {
   const [tonton, setTonton] = useState(false);
   const praktik = misi.jenis === "Praktikkan";
   const video = misi.jenis === "Tonton dan Jawab";
+  // Video sungguhan punya videoId; tanpa itu misi tidak bisa diselesaikan (placeholder).
+  const videoAda = Boolean(misi.videoId);
   const pendek = teks.trim().length > 0 && teks.trim().length < BUKTI_MIN;
   const studi = misi.jenis === "Studi Kasus";
   const tepat = studi && misi.pilihan.find((o) => o.id === pilih)?.tepat;
-  const siap = studi ? tepat : teks.trim().length >= BUKTI_MIN && (!praktik || reaksi) && (!video || tonton);
+  const siap = studi
+    ? tepat
+    : teks.trim().length >= BUKTI_MIN && (!praktik || reaksi) && (!video || (videoAda && tonton));
   return (
     <div className="gp-lapis" onClick={onTutup}>
       <section className="gp-laci" role="dialog" aria-modal="true" aria-label={misi.judul} onClick={(e) => e.stopPropagation()}>
@@ -1210,7 +1270,10 @@ function LembarMisi({ misi, kata, onTutup, onSelesai }) {
           </button>
         </div>
         <p className="gp-paragraf kiri">{misi.ket}</p>
-        {video && (
+        {video && !videoAda && (
+          <p className="gp-galat">Video Fammi belum tersedia. Misi ini belum bisa diselesaikan.</p>
+        )}
+        {video && videoAda && (
           <button type="button" className={`gp-video${tonton ? " ditonton" : ""}`} onClick={() => setTonton(true)} aria-label="Putar video Fammi">
             <GambarNetral label="Video Fammi" putar={!tonton} durasi={misi.durasi} className="lebar" />
             {tonton && <span className="gp-videoselesai">Sudah ditonton</span>}

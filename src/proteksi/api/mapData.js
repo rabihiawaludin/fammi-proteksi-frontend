@@ -3,6 +3,7 @@
  * Sengaja lengkapi default supaya UI lama tidak pecah bila field API masih tipis.
  */
 import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
+import { labelPeriodeAtauTanggal } from "../bersama/tanggal.js";
 import { JAM_AWAL, menitDariIso } from "../layar/kasusData.js";
 
 function singkatNama(nama) {
@@ -327,11 +328,12 @@ export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
       nama,
       inisial: inisialDariNama(nama),
       kelas: r.siswa?.kelas || cadangan.anak.kelas,
-      // Jaga field live (wali/ortu) dari cadangan pemanggil; jangan dipaksa persona demo.
-      wali: cadangan.anak?.wali,
-      ortu: cadangan.anak?.ortu,
+      // Wali dari kelas anak (API); jangan jatuh ke wali kelas pertama di sekolah.
+      wali: r.siswa?.wali || cadangan.anak?.wali || null,
+      ortu: r.siswa?.ortu || cadangan.anak?.ortu || null,
     },
-    tanggal: r.periode || cadangan.tanggal,
+    tanggal: labelPeriodeAtauTanggal(r.periode, r.diisi_at) || r.periode || cadangan.tanggal,
+    periode: r.periode || cadangan.periode || null,
     status: r.status_ringkas || cadangan.status,
     ringkas,
     aspek,

@@ -50,11 +50,15 @@ export function jamMenit(t) {
   return duaDigit(Math.floor(m / 60)) + "." + duaDigit(m % 60);
 }
 
-/** "Rab 11 Nov", atau "Sel 27 Okt" untuk hari sebelum 1 Nov. */
+const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+/** "Rab 11 Nov", "Min 13 Des", dst. Dihitung dari kalender (epoch + menit), bukan Okt/Nov saja. */
 export function labelHari(t) {
   const hari = hariKe(t);
-  const tanggal = 9 + hari;
-  return namaHari(hari) + " " + (tanggal >= 1 ? tanggal + " Nov" : 31 + tanggal + " Okt");
+  const tgl = new Date(EPOCH_MS + hari * MENIT_SEHARI * 60000);
+  const tanggal = tgl.getDate();
+  const bulan = BULAN_PENDEK[tgl.getMonth()] || "Jan";
+  return namaHari(hari) + " " + tanggal + " " + bulan;
 }
 
 /** "Rab 11 Nov 10.30" */
