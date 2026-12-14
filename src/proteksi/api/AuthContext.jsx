@@ -17,7 +17,7 @@ export const LAYAR_RUMAH = {
 export const TAB_PERAN = {
   kepsek: ["ringkasan", "cegah", "kejadian", "gerakan", "panduan"],
   bk: ["cegah", "kejadian", "gerakan", "panduan"],
-  walas: ["cegah", "kejadian", "gerakan", "panduan"],
+  walas: ["cegah", "kejadian", "siswa", "gerakan", "panduan"],
 };
 
 export function AuthProvider({ children }) {

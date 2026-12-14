@@ -1,0 +1,75 @@
+/* ============================================================
+   Layar Siswa wali kelas (2026-12-14). Aturan dasbor sekolah: teks 12/14/16/18, bobot 400/600,
+   radius 8/16/pil, tanpa garis tepi, warna token --sp-*. Ungu hanya untuk yang bisa ditekan.
+   Kelas berawalan sw- di bawah .layar.
+   ============================================================ */
+
+.layar :global .swAngka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.layar :global .swKotak {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--sp-putih);
+  box-shadow: 0 1px 2px rgba(17, 12, 34, 0.06);
+}
+.layar :global .swTitik { width: 8px; height: 8px; border-radius: 50%; background: var(--sp-tinta-pudar); }
+.layar :global .swTitik.bad { background: var(--sp-merah-teks); }
+.layar :global .swTitik.warn { background: var(--sp-kuning); }
+.layar :global .swTitik.gray { background: var(--sp-abu-3); }
+.layar :global .swKotakLabel { font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .swKotakNilai {
+  grid-column: 2;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--sp-tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.layar :global .swAlat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.layar :global .swJudul { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .swCari { position: relative; display: flex; align-items: center; width: min(320px, 100%); }
+.layar :global .swCari svg { position: absolute; left: 12px; color: var(--sp-tinta-3); pointer-events: none; }
+.layar :global .swCari .inp { min-height: 36px; padding: 8px 12px 8px 36px; border-radius: 999px; }
+.layar :global .swSeg { flex-wrap: wrap; }
+
+.layar :global .swTabel td { vertical-align: middle; }
+.layar :global .swNo { width: 40px; color: var(--sp-tinta-3); font-variant-numeric: tabular-nums; }
+.layar :global .swNama { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); }
+.layar :global .swOrtu { display: block; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .swHeart { display: inline-flex; align-items: center; gap: 8px; }
+.layar :global .swAksi { display: inline-flex; gap: 8px; }
+.layar :global .swKosong { margin: 0; padding: 16px 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-3); }
+
+/* ---------- laci pesan ---------- */
+.layar:global(.swLaci) { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
+.layar :global .swIsi { min-height: 280px; font-size: 14px; line-height: 20px; white-space: pre-wrap; }
+.layar :global .swAturan { display: flex; align-items: flex-start; gap: 8px; }
+.layar :global .swAturan svg { flex: none; margin-top: 1px; }
+.layar :global .swKode { display: flex; flex-wrap: wrap; gap: 8px; }
+.layar :global .swChip {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-abu);
+  color: var(--sp-tinta-2);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.layar :global .swChip:hover { background: var(--sp-ungu-lembut); color: var(--sp-ungu); }
+.layar :global .swChip:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
+.layar :global .swKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .swHasil a { color: inherit; font-weight: 600; }
+.layar :global .swTombol { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.layar :global .swSela { flex: 1; }
+.layar :global .swTombol button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+@media (max-width: 720px) {
+  .layar :global .swAngka { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layar:global(.swLaci) { padding: 16px; }
+}
