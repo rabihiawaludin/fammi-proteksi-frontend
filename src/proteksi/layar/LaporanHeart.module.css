@@ -166,9 +166,7 @@
 .lh :global .lharti.st-waspada { background: var(--sp-merah-tipis); color: var(--sp-merah-tua); }
 .lh :global .lhskala { min-width: 0; }
 
-/* Tabel indikator dan faktor pendukung: teks boleh turun baris (dasar .tbl memaksa satu baris).
-   Garis 1px antarbaris tabel boleh tetap. */
-.lh :global .lhind tbody th,
+/* Tabel faktor pendukung: teks boleh turun baris (dasar .tbl memaksa satu baris). */
 .lh :global .lhpend tbody th {
   height: 42px;
   padding: 7px 12px;
@@ -177,11 +175,7 @@
   white-space: normal;
   line-height: 16px;
 }
-.lh :global .lhind td,
 .lh :global .lhpend td { height: 42px; white-space: normal; line-height: 16px; }
-.lh :global .lhind tbody th { width: 30%; font-weight: 600; }
-.lh :global .lhind td:nth-child(2) { width: 1%; white-space: nowrap; }
-.lh :global .lhind td:last-child { color: var(--sp-tinta-5); }
 .lh :global .lhpend thead th { height: 30px; padding-top: 6px; padding-bottom: 6px; }
 .lh :global .lhpend tbody th { width: 56%; font-weight: 400; color: var(--sp-tinta-5); }
 .lh :global .lhpend td { font-weight: 600; }
@@ -226,6 +220,67 @@
 .lh :global .lhsaranisi ul { margin: 0; padding: 0 0 0 16px; color: var(--sp-tinta-5); }
 .lh :global .lhsaranisi li + li { margin-top: 2px; }
 
+/* Kartu abu = hasil indikator, kotak putih di dalamnya = aksi; tanpa garis tepi (aturan modul). */
+.lh :global .lhsubbaris { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lh :global .lhjumlah { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-tinta-3); }
+.lh :global .lhindlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lh :global .lhindkartu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--sp-abu);
+}
+.lh :global .lhindkepala { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+/* Nomor indikator tidak bisa ditekan, jadi netral; ungu hanya untuk yang bisa ditekan. */
+.lh :global .lhindkepala .lhno { width: 24px; height: 24px; background: #fff; color: var(--sp-tinta-5); }
+.lh :global .lhindnama { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sp-tinta); padding-top: 2px; }
+.lh :global .lhindket { margin: 0 0 0 32px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-5); }
+.lh :global .lhaksi {
+  margin-left: 32px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+.lh :global .lhaksikepala {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--sp-tinta-3);
+}
+.lh :global .lhaksikepala .lhaksiberes { color: var(--sp-hijau-teks); }
+.lh :global .lhaksi ul { list-style: none; margin: 0; padding: 0; }
+.lh :global .lhaksi li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--sp-garis-3);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sp-tinta);
+}
+.lh :global .lhaksi li:first-child { border-top: 0; }
+.lh :global .lhcek {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-abu);
+}
+.lh :global .lhaksisudah .lhcek { background: var(--sp-hijau-latar); color: var(--sp-hijau-ikon); }
+.lh :global .lhaksisudah .lhaksiteks { color: var(--sp-tinta-5); }
+.lh :global .lhaksiteks { min-width: 0; padding-top: 2px; }
+.lh :global .lhaksioleh { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sp-hijau-teks); }
+.lh :global .lhaksikosong { margin: 0 0 0 32px; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+
 /* ---------- lebar layar ---------- */
 @media (max-width: 1060px) {
   .lh :global .lhpjgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -241,20 +296,10 @@
   /* Nomor saran hanya hiasan; di layar sempit ruangnya dipakai teks. */
   .lh :global .lhsarankartu { grid-template-columns: minmax(0, 1fr); }
   .lh :global .lhno { display: none; }
-  /* Tabel indikator jadi baris bertumpuk: nama dan status di atas, keterangan di bawahnya. */
-  .lh :global .lhind thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .lh :global .lhind tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 10px;
-    align-items: center;
-    padding: 9px 12px;
-    border-top: 1px solid var(--sp-garis-3);
-  }
-  .lh :global .lhind tbody tr:first-child { border-top: 0; }
-  .lh :global .lhind tbody th,
-  .lh :global .lhind td { display: block; width: auto; height: auto; padding: 0; border: 0; }
-  .lh :global .lhind td:last-child { grid-column: 1 / -1; }
+  .lh :global .lhindkepala { grid-template-columns: minmax(0, 1fr) auto; }
+  .lh :global .lhindket,
+  .lh :global .lhaksi,
+  .lh :global .lhaksikosong { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

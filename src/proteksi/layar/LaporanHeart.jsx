@@ -3,6 +3,8 @@ import { Ikon, KepalaKartu, KepalaLaci, Laci } from "../komponen";
 import { PetaHati, PilStatus, SkalaSkor } from "../bersama/HeartKecil";
 import { HEART, LAPORAN_RAKA, STATUS, cariAspek, metaStatus } from "../bersama/heart";
 import { statusAspekDariLaporan } from "../api/mapData";
+import { barisAksiIndikator } from "../bersama/tahapHeart";
+import { useProteksi } from "../konteks";
 import css from "./LaporanHeart.module.css";
 
 /**
@@ -128,6 +130,14 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
   const hasil = LAPORAN.aspek?.[aspek] || LAPORAN.aspek?.[def.id] || { skor: 0, status: "baik", indikator: [], pendukung: [], saran: [] };
   const indikator = Array.isArray(hasil.indikator) ? hasil.indikator : [];
   const DISUSUN = String(LAPORAN.disusun || "").replace(/\s*Hasil screening bukan diagnosis\.?\s*$/, "");
+  const { checklistLive, checklistLoading, centang } = useProteksi();
+  const aksiAspek = barisAksiIndikator({
+    aspekId: def.id,
+    hasil,
+    checklist: checklistLive,
+    studentId: LAPORAN.studentId ?? null,
+    centang,
+  });
 
   function pilih(idAspek) {
     onPilih(idAspek);
@@ -145,7 +155,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
           </span>
         }
         judul={def.nama}
-        sub={`Skor ${hasil.skor ?? 0} dari 10 · Tes ${LAPORAN.tanggal || "—"}`}
+        sub={`Skor ${hasil.skor ?? 0} dari 10 · Tes ${LAPORAN.tanggal || "-"}`}
         onTutup={onTutup}
       />
 
@@ -180,37 +190,72 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
       </div>
 
       <div className="lhblok">
-        <h3 className="lhsub">Indikator</h3>
-        <div className="tbox">
-          <table className="tbl lhind">
-            <caption className="sr">Lima indikator {def.nama}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Indikator</th>
-                <th scope="col">Status</th>
-                <th scope="col">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(indikator.length ? indikator : def.indikator || []).map((row, i) => {
-                const ind =
-                  typeof row === "string"
-                    ? indikator[i] || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." }
-                    : row || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." };
-                const nama = ind.nama || (typeof row === "string" ? row : null) || def.indikator?.[i] || `Indikator ${i + 1}`;
-                return (
-                  <tr key={`${nama}-${i}`}>
-                    <th scope="row">{nama}</th>
-                    <td>
-                      <PilStatus status={ind.status || "baik"} kecil />
-                    </td>
-                    <td>{ind.deskripsi || "Belum ada rincian dari server."}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="lhsubbaris">
+          <h3 className="lhsub">Indikator dan tindak lanjut</h3>
+          {aksiAspek.total > 0 && (
+            <span className="lhjumlah" aria-live="polite">
+              {checklistLoading ? "Memuat centang orang tua..." : `${aksiAspek.selesai} dari ${aksiAspek.total} aksi dilakukan`}
+            </span>
+          )}
         </div>
+        <ol className="lhindlist" aria-label={`Indikator ${def.nama} dan aksinya`}>
+          {(indikator.length ? indikator : def.indikator || []).map((row, i) => {
+            const ind =
+              typeof row === "string"
+                ? indikator[i] || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." }
+                : row || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." };
+            const nama = ind.nama || (typeof row === "string" ? row : null) || def.indikator?.[i] || `Indikator ${i + 1}`;
+            const baris = aksiAspek.baris[i];
+            const aksi = baris?.aksi || [];
+            const selesai = aksi.filter((a) => a.selesai).length;
+            const aman = (ind.status || "baik") === "baik";
+            return (
+              <li key={`${nama}-${i}`} className="lhindkartu">
+                <div className="lhindkepala">
+                  <span className="lhno" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <b className="lhindnama">{nama}</b>
+                  <PilStatus status={ind.status || "baik"} kecil />
+                </div>
+                <p className="lhindket">{ind.deskripsi || "Belum ada rincian dari server."}</p>
+                {aman ? (
+                  <p className="lhaksikosong">Tidak perlu tindak lanjut.</p>
+                ) : aksi.length ? (
+                  <div className="lhaksi">
+                    <div className="lhaksikepala">
+                      <span>Aksi</span>
+                      {!checklistLoading && (
+                        <span className={selesai === aksi.length ? "lhaksiberes" : undefined}>
+                          {selesai} dari {aksi.length}
+                        </span>
+                      )}
+                    </div>
+                    <ul aria-label={`Aksi untuk indikator ${i + 1}, ${selesai} dari ${aksi.length} dilakukan`}>
+                      {aksi.map((a) => (
+                        <li key={a.kode} className={a.selesai ? "lhaksisudah" : undefined}>
+                          <span className="lhcek" aria-hidden="true">
+                            {a.selesai && <Ikon nama="centang" size={14} />}
+                          </span>
+                          <span className="lhaksiteks">
+                            <span className="sr">{a.selesai ? "Sudah dilakukan: " : "Belum dilakukan: "}</span>
+                            {a.teks}
+                            {a.selesai && a.oleh && <small className="lhaksioleh">Dicentang {a.oleh}</small>}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="lhaksikosong">Belum ada aksi dari Fammi untuk indikator ini.</p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {aksiAspek.total > 0 && (
+          <p className="lhpetunjuk">Orang tua mencentang aksi di menu Checklist aplikasinya.</p>
+        )}
       </div>
 
       <div className="lhblok">
@@ -234,7 +279,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
                   return (
                     <tr key={`${hal}-${i}`}>
                       <th scope="row">{hal}</th>
-                      <td>{kebiasaan || "—"}</td>
+                      <td>{kebiasaan || "-"}</td>
                     </tr>
                   );
                 })}
@@ -246,11 +291,13 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
         )}
       </div>
 
+      {/* Hanya saran yang belum tampil sebagai aksi indikator (laporan contoh menyusunnya per aspek). */}
+      {aksiAspek.sisaSaran.length > 0 && (
       <div className="lhblok">
         <h3 className="lhsub">Saran untuk orang tua dan sekolah</h3>
-        {Array.isArray(hasil.saran) && hasil.saran.length ? (
+        {aksiAspek.sisaSaran.length ? (
           <ol className="lhsaran">
-            {hasil.saran.map((s, i) => (
+            {aksiAspek.sisaSaran.map((s, i) => (
               <li key={s.lakukan || i} className="lhsarankartu">
                 <span className="lhno" aria-hidden="true">
                   {i + 1}
@@ -276,6 +323,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
           <p className="lhpetunjuk">Belum ada saran rinci dari server.</p>
         )}
       </div>
+      )}
 
       <p className="lhkaki">
         <Ikon nama="skrining" size={14} />
