@@ -192,7 +192,7 @@ export default function Pemetaan() {
         <MuatLayar
           eyebrow="Alur pencegahan · Langkah 2"
           judul="Hasil HEART"
-          lead="Memuat hasil HEART dari server..."
+          lead="Memuat hasil HEART..."
           baris={5}
         />
       </div>
@@ -226,7 +226,6 @@ export default function Pemetaan() {
           </h1>
           <p className="lead">
             {`${judulCakupan} · ${r.diskrining} dari ${r.anak} anak sudah ikut screening`}
-            {live ? " · data server" : ""}
           </p>
         </div>
       </section>

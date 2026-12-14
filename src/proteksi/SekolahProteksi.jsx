@@ -409,7 +409,7 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
             setCentang((prev) => ({ ...prev, ...c }));
           })
           .catch(() => {
-            toast("Gagal menyimpan tindak lanjut ke server");
+            toast("Tindak lanjut belum tersimpan. Coba lagi.");
           });
       });
     },

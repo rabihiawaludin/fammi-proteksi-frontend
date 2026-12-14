@@ -202,8 +202,8 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
           {(indikator.length ? indikator : def.indikator || []).map((row, i) => {
             const ind =
               typeof row === "string"
-                ? indikator[i] || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." }
-                : row || { status: hasil.status || "baik", deskripsi: "Belum ada rincian dari server." };
+                ? indikator[i] || { status: hasil.status || "baik", deskripsi: "Belum ada rincian." }
+                : row || { status: hasil.status || "baik", deskripsi: "Belum ada rincian." };
             const nama = ind.nama || (typeof row === "string" ? row : null) || def.indikator?.[i] || `Indikator ${i + 1}`;
             const baris = aksiAspek.baris[i];
             const aksi = baris?.aksi || [];
@@ -218,7 +218,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
                   <b className="lhindnama">{nama}</b>
                   <PilStatus status={ind.status || "baik"} kecil />
                 </div>
-                <p className="lhindket">{ind.deskripsi || "Belum ada rincian dari server."}</p>
+                <p className="lhindket">{ind.deskripsi || "Belum ada rincian."}</p>
                 {aman ? (
                   <p className="lhaksikosong">Tidak perlu tindak lanjut.</p>
                 ) : aksi.length ? (
@@ -287,7 +287,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
             </table>
           </div>
         ) : (
-          <p className="lhpetunjuk">Belum ada faktor pendukung dari server.</p>
+          <p className="lhpetunjuk">Belum ada faktor pendukung.</p>
         )}
       </div>
 
@@ -320,7 +320,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
             ))}
           </ol>
         ) : (
-          <p className="lhpetunjuk">Belum ada saran rinci dari server.</p>
+          <p className="lhpetunjuk">Belum ada saran rinci.</p>
         )}
       </div>
       )}

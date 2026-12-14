@@ -27,7 +27,7 @@ import { useDashboardApi } from "../api/useDashboardApi";
 import { ringkasDariGerakanApi, useGerakanApi } from "../api/useGerakanApi";
 import { useHeartSchoolApi } from "../api/useHeartSchoolApi";
 import { useKasusListApi } from "../api/useKasusListApi";
-import { salamHariIni } from "../bersama/tanggal";
+import { salamHariIni, tanggalPanjang } from "../bersama/tanggal";
 import css from "./Ringkasan.module.css";
 
 const HEART_KOSONG = {
@@ -249,7 +249,7 @@ export default function Ringkasan() {
         <b className="nilaiHijau">{kinerjaAktif}</b> kasus aktif
       </span>
       <span className="pisahTitik" aria-hidden="true" />
-      <span>angka dari server</span>
+      <span>angka hari ini</span>
     </p>
   ) : (
     <p className="kinerja">
@@ -309,7 +309,7 @@ export default function Ringkasan() {
         <MuatLayar
           eyebrow="Ringkasan sekolah"
           judul={`${salam}, ${namaTampil}`}
-          lead="Memuat angka sekolah dari server..."
+          lead="Memuat angka sekolah..."
           baris={5}
         />
       </div>
@@ -333,7 +333,7 @@ export default function Ringkasan() {
     <div className={`isi ${css.layar}`}>
       <section className="titlerow">
         <div>
-          <p className="eyebrow">Ringkasan sekolah · {live ? "data server" : TANGGAL}</p>
+          <p className="eyebrow">Ringkasan sekolah · {live ? tanggalPanjang() : TANGGAL}</p>
           <h1 className="h1">{salam}, {namaTampil}</h1>
           <p className="lead">{kalimatPembuka(tindak)}</p>
         </div>
@@ -483,7 +483,7 @@ export default function Ringkasan() {
             </p>
           </>
         ) : (
-          <p className="grkKet">Memuat angka gerakan dari server...</p>
+          <p className="grkKet">Memuat angka gerakan...</p>
         )}
       </section>
 

@@ -178,11 +178,11 @@ function tanggalHariIni() {
 function PantauMisiServer({ baris = [] }) {
   const terendah = baris[0];
   return (
-    <section className="card tcard" aria-labelledby="gk-pantau-server">
+    <section className="card tcard" aria-labelledby="gk-pantau-misi">
       <div className="tophead">
         <KepalaKartu ikon="perisaiCentang" judul="Penyelesaian Misi Sekolah PROTEKSI" />
       </div>
-      <h3 className="sr" id="gk-pantau-server">
+      <h3 className="sr" id="gk-pantau-misi">
         Penyelesaian tiap misi gim oleh keluarga, paling jarang di atas
       </h3>
       {baris.length === 0 ? (
@@ -439,7 +439,7 @@ function GerakanKepsek() {
           <BarAmbang label="Orang tua ikut gerakan" k={g.ortu} satuan="orang tua" />
         </div>
         {dariServer ? (
-          <p className="gkKet">Peta tempat rawan (gim) belum tersambung server; status dihitung dari partisipasi warga.</p>
+          <p className="gkKet">Status dihitung dari partisipasi warga; peta tempat rawan di gim belum ikut dihitung.</p>
         ) : (
           <DaftarTempat g={g} />
         )}
@@ -581,7 +581,7 @@ function GerakanBk() {
         statusG={g}
         lead={
           dariServer
-            ? "Laporan dari aplikasi keluarga dulu, lalu misi personal dari checklist server."
+            ? "Laporan dari aplikasi keluarga dulu, lalu misi personal dari checklist."
             : "Laporan dari aplikasi keluarga dulu, lalu misi personal dan misi pengasuhan minggu ini."
         }
       />
@@ -615,7 +615,6 @@ function GerakanBk() {
             ))}
           </ul>
         )}
-        {laporan.sumber === "api" ? <p className="gkKet">Data dari server.</p> : null}
       </section>
 
       {dariServer ? <PantauMisiServer baris={gerakanApi.data?.pantau_misi || []} /> : <PantauMisi />}
@@ -642,7 +641,7 @@ function GerakanBk() {
           </ul>
           <p className="gkKet">
             {dariServer
-              ? "Dari checklist rumah dan misi remaja di server. Isi misi tetap pribadi."
+              ? "Dari checklist rumah dan misi remaja. Isi misi tetap pribadi."
               : "Paling jarang diselesaikan di atas. Angka keluarga hanya ringkasan, isi misi tetap pribadi."}
           </p>
         </section>
@@ -730,7 +729,7 @@ function GerakanWalas() {
   if (!modeDemo && gerakanApi.loading) {
     return (
       <div className={`isi ${css.layar}`}>
-        <MuatLayar judul="Gerakan PROTEKSI" lead="Memuat ringkasan kelas dari server..." baris={4} />
+        <MuatLayar judul="Gerakan PROTEKSI" lead="Memuat ringkasan kelas..." baris={4} />
       </div>
     );
   }

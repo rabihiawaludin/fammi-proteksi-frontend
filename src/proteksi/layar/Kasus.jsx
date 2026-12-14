@@ -172,7 +172,6 @@ export default function Kasus() {
   const kelasAwal = kelasLive[0] || "2B";
   const anakLive = heartApi.anak || [];
   const [daftar, setDaftar] = useState(() => (live ? [] : mockAwal()));
-  const [sumberData, setSumberData] = useState(live ? "api" : "mock");
   const [memuat, setMemuat] = useState(live);
   const [stafSekolah, setStafSekolah] = useState([]);
   const [kini, setKini] = useState(() => (live ? menitSekarang() : JAM_AWAL));
@@ -190,14 +189,12 @@ export default function Kasus() {
       .then((res) => {
         if (!hidup) return;
         setDaftar((res?.data || []).map(mapKasusDariApi));
-        setSumberData("api");
         setKini(menitSekarang());
       })
       .catch(() => {
         if (!hidup) return;
-        toast("Gagal memuat kasus dari server.");
+        toast("Daftar kasus gagal dimuat. Muat ulang halaman.");
         setDaftar([]);
-        setSumberData("api");
       })
       .finally(() => {
         if (hidup) setMemuat(false);
@@ -377,7 +374,7 @@ export default function Kasus() {
     ubahKasus(kasus.id, (x) => {
       const rencana = x.rencana.map((p, j) => (j === i ? [p[0], p[1], p[2], !p[3]] : p));
       if (x.dariApi && x.apiId && apiAktif() && !modeDemo) {
-        apiUbahKasus(x.apiId, { rencana }).catch(() => toast("Gagal menyimpan rencana ke server"));
+        apiUbahKasus(x.apiId, { rencana }).catch(() => toast("Rencana belum tersimpan. Coba lagi."));
       }
       return { rencana, rencanaBawaan: false };
     });
@@ -468,7 +465,7 @@ export default function Kasus() {
           const mapped = mapKasusDariApi(res);
           setDaftar((semua) => semua.map((x) => (x.id === c.id ? { ...x, ...mapped, detailDimuat: true } : x)));
         })
-        .catch(() => toast("Perubahan tersimpan di layar, gagal dikirim ke server."));
+        .catch(() => toast("Perubahan belum tersimpan. Cek koneksi lalu coba lagi."));
     }
   }
 
@@ -511,7 +508,6 @@ export default function Kasus() {
         });
         const baru = mapKasusDariApi(res);
         setDaftar((semua) => [baru, ...semua.filter((c) => c.id !== baru.id)]);
-        setSumberData("api");
         setTercatat({ id: baru.id, tingkat: baru.tingkat || baru.tingkatUsulan });
         pilihSaring("triage");
         beriTahu({
@@ -522,10 +518,10 @@ export default function Kasus() {
           isi: `${baru.kategori}, kelas ${baru.kelas}. Menunggu dicek.`,
           tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: baru.id } },
         });
-        toast(`Laporan ${baru.id} tersimpan di server.`);
+        toast(`Laporan ${baru.id} terkirim.`);
         return;
       } catch (err) {
-        toast(err.message || "Gagal kirim ke server, disimpan lokal dulu.");
+        toast(err.message || "Laporan belum terkirim. Cek koneksi lalu coba lagi.");
       }
     }
 
@@ -553,7 +549,7 @@ export default function Kasus() {
   if (memuat) {
     return (
       <div className={`isi ${css.layar}`}>
-        <MuatLayar judul="Kasus" lead="Memuat daftar kasus dari server..." baris={5} />
+        <MuatLayar judul="Kasus" lead="Memuat daftar kasus..." baris={5} />
       </div>
     );
   }
@@ -567,7 +563,6 @@ export default function Kasus() {
           <h1 className="h1">Kasus</h1>
           <p className="lead">
             Kasus mendesak di atas; klik satu kasus untuk detailnya.
-            {sumberData === "api" ? " Data dari server." : ""}
           </p>
         </div>
         <div className="tbtns">

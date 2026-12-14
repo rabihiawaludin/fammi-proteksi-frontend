@@ -232,7 +232,7 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
         {butir.length === 0 ? (
           <p className="tlkosong">
             <Ikon nama="info" size={16} />
-            Belum ada tindak lanjut untuk anak ini di server.
+            Belum ada tindak lanjut untuk anak ini.
           </p>
         ) : tampil.length ? (
           <ul className="tldaftar">
