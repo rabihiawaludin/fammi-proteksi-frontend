@@ -102,6 +102,7 @@ export default function Pemetaan() {
         }),
       );
       return {
+        kelas,
         anak: totalKelas,
         diskrining,
         belum: Math.max(0, totalKelas - diskrining),
@@ -194,6 +195,21 @@ export default function Pemetaan() {
           lead="Memuat hasil HEART dari server..."
           baris={5}
         />
+      </div>
+    );
+  }
+
+  if (live && heartApi.error && !heartApi.ringkas) {
+    return (
+      <div className={`isi ${css.layar}`}>
+        <AlurBar alur="cegah" aktif="hasil" />
+        <section className="titlerow">
+          <div>
+            <p className="eyebrow">Alur pencegahan · Langkah 2</p>
+            <h1 className="h1">Hasil HEART</h1>
+            <p className="lead">{heartApi.error}</p>
+          </div>
+        </section>
       </div>
     );
   }

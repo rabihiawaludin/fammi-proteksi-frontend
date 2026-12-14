@@ -145,19 +145,40 @@ export function temuan(r) {
 
 /** Hal yang sedang dilakukan untuk satu anak, satu kalimat. Null untuk anak Baik. */
 export function tindakAnak(a) {
-  const d = a.data;
+  // Live API: payload hasil HEART tidak punya tindak demo; jangan dibaca seperti data contoh.
+  if (a?.dariApi) {
+    if (a.status === "waspada") return "Perlu tindak lanjut dari Guru BK.";
+    if (a.status === "perhatian") return "Perlu dipantau wali kelas.";
+    return null;
+  }
+  const d = a?.data;
   if (!d) return null;
-  if (a.status === "perhatian") return `Diamati wali kelas, minggu ke-${d.minggu} dari 4.`;
+  if (a.status === "perhatian") return `Diamati wali kelas, minggu ke-${d.minggu ?? "—"} dari 4.`;
   const t = d.tindak;
+  if (!t || typeof t !== "object") return null;
   if (t.jenis === "belum") return "Belum punya tindak lanjut. Guru BK menyusunnya.";
   if (t.jenis === "laporan") return `Tindak lanjut berjalan, juga ditangani sebagai kasus ${t.kasus}.`;
   if (t.jenis === "berjalan") return `Tindak lanjut berjalan, dievaluasi ${t.evaluasi}.`;
-  return `Ditangani sebagai kasus ${t.kasus} (${t.tingkat}) oleh ${t.oleh}.`;
+  if (t.kasus) return `Ditangani sebagai kasus ${t.kasus} (${t.tingkat || "—"}) oleh ${t.oleh || "staf"}.`;
+  return null;
 }
 
 /** Aspek yang menonjol untuk satu anak: [{ aspek, status }], Waspada lebih dulu. */
 export function aspekAnak(a) {
-  return a.kode ? aspekMenonjol(a.kode) : [];
+  // Live: pakai objek heart { aspekId: status }, bukan kode lima huruf demo.
+  if (a?.heart && typeof a.heart === "object" && !Array.isArray(a.heart)) {
+    return [
+      ...HEART.filter((aspek) => a.heart[aspek.id] === "waspada").map((aspek) => ({
+        aspek,
+        status: "waspada",
+      })),
+      ...HEART.filter((aspek) => a.heart[aspek.id] === "perhatian").map((aspek) => ({
+        aspek,
+        status: "perhatian",
+      })),
+    ];
+  }
+  return a?.kode && typeof a.kode === "string" ? aspekMenonjol(a.kode) : [];
 }
 
 /** Tanda bahaya (jawaban keamanan) milik anak ini, bila ada. */

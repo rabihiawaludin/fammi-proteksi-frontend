@@ -98,6 +98,9 @@ describe("mapHeartAnakDariApi", () => {
     });
     assert.equal(a.heart.relasi, "waspada");
     assert.equal(a.status, "waspada");
+    assert.equal(a.dariApi, true);
+    assert.equal(a.apiId, 1);
+    assert.equal(a.kode, null);
   });
 });
 
