@@ -7,6 +7,7 @@ import { HEART, MANFAAT, STATUS, URUTAN_STATUS } from "../bersama/heart";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { PANTAU_RAKA } from "../bersama/pantau";
 import { PilStatus } from "../bersama/HeartKecil";
+import { kodeTahap, saranUntukPernyataan, statusIndikator, teksPernyataanIndikator } from "../bersama/tahapHeart";
 import { BarisTugas, Kemajuan, Lipat } from "./OrangTuaBagian";
 import { gabungNama, hitungSelesai } from "./OrangTuaAlat";
 import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
@@ -39,8 +40,7 @@ function opsiPenilaian(rubrikList) {
  */
 function teksPernyataan(ind) {
   if (!ind) return "";
-  if (typeof ind === "string") return ind;
-  return String(ind.pernyataan || ind.nama || "").trim();
+  return teksPernyataanIndikator(ind);
 }
 
 function teksPembuka(ind, saranRow) {
@@ -58,25 +58,6 @@ function tanyaPantau(aspekId, aspekNama, namaPendek) {
   return `Bagaimana kondisi indikator di atas setelah Anda melakukan pendampingan ${namaPendek} di rumah?`;
 }
 
-function statusIndikator(ind, statusAspek) {
-  if (ind && typeof ind === "object" && ind.status) return ind.status;
-  return statusAspek || "perhatian";
-}
-
-/** Cocokkan saran lewat heart_item_id dulu; teks hanya cadangan. Tanpa cocokan → null. */
-function saranUntukPernyataan(saran, pernyataan, fallbackIdx, heartItemId = null) {
-  const daftar = Array.isArray(saran) ? saran : [];
-  if (heartItemId != null) {
-    const byId = daftar.find((s) => Number(s.heart_item_id) === Number(heartItemId));
-    if (byId) return byId;
-  }
-  if (pernyataan) {
-    const cocok = daftar.find((s) => String(s.pernyataan || "").trim() === String(pernyataan).trim());
-    if (cocok) return cocok;
-  }
-  return null;
-}
-
 /**
  * Tahap = tindak lanjut master (caranya). Selalu bisa dicentang; kode stabil ke API.
  */
@@ -92,7 +73,8 @@ function bangunTahapCentang({ aspekId, indIdx, saranRow, tugasAspek, pakaiCheckl
   }
 
   return teksList.slice(0, 5).map((teks, j) => {
-    const id = `ortu-tahap-${aspekId}-${indIdx}-${j}`;
+    // Kode sama dengan yang dibaca laci HEART sekolah (bersama/tahapHeart.js).
+    const id = kodeTahap(aspekId, indIdx, j);
     const dariApi = (tugasAspek || []).find((c) => c.id === id);
     if (dariApi) return { id: dariApi.id, teks: dariApi.judul || teks, butir: dariApi };
     return {
@@ -154,7 +136,7 @@ export default function OrangTuaChecklist({
         const st = statusIndikator(ind, row.status);
         if (st === "baik") return;
         const pernyataan = teksPernyataan(ind);
-        const saranRow = saranUntukPernyataan(saran, pernyataan, i, ind?.heart_item_id ?? ind?.id);
+        const saranRow = saranUntukPernyataan(saran, pernyataan, ind?.heart_item_id ?? ind?.id);
         const tahap = bangunTahapCentang({
           aspekId: a.id,
           indIdx: i,

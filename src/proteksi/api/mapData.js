@@ -154,6 +154,9 @@ export function mapChecklistDariApi(items) {
     kasus: i.kasus,
     sumber: i.sumber,
     selesai: Boolean(i.selesai),
+    // Siapa dan kapan mencentang, untuk melacak tahap rumah dari sisi sekolah.
+    selesaiAt: i.selesai_at || null,
+    selesaiOleh: i.selesai_oleh || null,
   }));
   const centang = Object.fromEntries(butir.map((b) => [b.id, b.selesai]));
   return { butir, centang };
