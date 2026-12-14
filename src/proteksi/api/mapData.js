@@ -417,6 +417,33 @@ export function saranAspekDariInstrumen(mentah, aspekId, status) {
 }
 
 /**
+ * Indikator lembar rincian remaja. Data contoh berupa [status, teks]; dari API berupa objek
+ * {pernyataan, status, deskripsi}. Keduanya jadi {nama, status, teks}.
+ */
+export function indikatorRemaja(daftar, namaCadangan = [], statusAspek = "baik") {
+  return (Array.isArray(daftar) ? daftar : [])
+    .map((row, i) => {
+      const cadangan = namaCadangan[i] || `Indikator ${i + 1}`;
+      if (Array.isArray(row)) return { nama: cadangan, status: row[0] || statusAspek, teks: row[1] || "" };
+      if (row && typeof row === "object") {
+        const nama = String(row.pernyataan || row.nama || cadangan).trim();
+        return { nama, status: row.status || statusAspek, teks: String(row.deskripsi || "").trim() };
+      }
+      if (typeof row === "string" && row.trim()) return { nama: row.trim(), status: statusAspek, teks: "" };
+      return null;
+    })
+    .filter(Boolean);
+}
+
+/** Butir "Coba ini" bisa berupa teks atau objek saran; yang dipakai hanya teksnya. */
+export function teksCobaRemaja(daftar) {
+  return (Array.isArray(daftar) ? daftar : [])
+    .map((c) => (typeof c === "string" ? c : c?.lakukan || c?.teks || c?.judul || ""))
+    .map((c) => String(c).trim())
+    .filter(Boolean);
+}
+
+/**
  * Overlay skor/status API ke bentuk HASIL_KIRANA.
  * Live (`proseCadangan: false`): jangan jatuh ke indikator/saran persona Kirana.
  * @param {object|null} heart cuplikan family/home atau detail API
