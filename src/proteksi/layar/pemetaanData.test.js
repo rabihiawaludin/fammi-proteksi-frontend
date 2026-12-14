@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ANAK_2B, HEART, RINGKAS_2B, RINGKAS_SEKOLAH } from "../bersama/heart.js";
 import { KELAS } from "./skriningData.js";
-import { PER_KELAS, SEMUA, anakUntuk, ringkasan, temuan } from "./pemetaanData.js";
+import { PER_KELAS, SEMUA, anakUntuk, aspekAnak, ringkasan, temuan, tindakAnak } from "./pemetaanData.js";
 
 test("ringkasan sekolah sama dengan RINGKAS_SEKOLAH, termasuk per aspek", () => {
   const r = ringkasan(SEMUA);
@@ -39,4 +39,18 @@ test("temuan: kalimat tanpa istilah teknis dan tanpa em-dash", () => {
       assert.doesNotMatch(t.teks, /triage|SLA|terpetakan|buddy|observasi|—/i, `${k}: ${t.teks}`);
     }
   }
+});
+
+test("live API: tindakAnak dan aspekAnak tidak meledak tanpa payload demo", () => {
+  const a = {
+    dariApi: true,
+    status: "waspada",
+    heart: { hiperaktivitas: "baik", emosional: "waspada", agresi: "baik", relasi: "perhatian", tolong: "baik" },
+    data: { id: 9, skor: { h: 1 } },
+  };
+  assert.match(tindakAnak(a), /Guru BK/);
+  const menonjol = aspekAnak(a);
+  assert.equal(menonjol[0].aspek.id, "emosional");
+  assert.equal(menonjol[0].status, "waspada");
+  assert.equal(menonjol[1].aspek.id, "relasi");
 });

@@ -235,7 +235,9 @@ export function mapHeartAnakDariApi(r) {
     status: r.status_ringkas || "baik",
     heart,
     studentId: r.siswa?.id || null,
-    kode: r.id,
+    // Jangan taruh id numerik di `kode`: pemetaan demo mengartikan kode sebagai lima huruf H/E/A/R/T.
+    apiId: r.id,
+    kode: null,
     data: r,
     dariApi: true,
   };

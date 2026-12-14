@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { apiAktif, apiGantiPassword, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
+import { resetHeartSchoolCache } from "./useHeartSchoolApi";
 
 const AuthCtx = createContext(null);
 
@@ -85,6 +86,7 @@ export function AuthProvider({ children }) {
         throw new Error(msg);
       }
       tundaGantiRef.current = false;
+      resetHeartSchoolCache();
       const data = await apiLogin(username, password);
       terapkanUser(data.user);
       return data.user;
@@ -99,6 +101,7 @@ export function AuthProvider({ children }) {
       /* abaikan */
     }
     simpanToken(null);
+    resetHeartSchoolCache();
     terapkanUser(null);
   }, [terapkanUser]);
 

@@ -3,6 +3,40 @@ import { apiAktif, apiHeartResults, apiHeartSummary } from "./client";
 import { mapHeartAnakDariApi, mapHeartRingkasDariApi } from "./mapData";
 
 /**
+ * Satu fetch bersama untuk Ringkasan / Skrining / Hasil HEART.
+ * Tanpa ini tiap layar memanggil summary+results sendiri (dan Strict Mode menggandakan),
+ * request mengantre di PHP dan UI tampak blank "Memuat…" lama.
+ */
+let cache = null;
+let inflight = null;
+
+function muatHeartSekolah() {
+  if (cache) return Promise.resolve(cache);
+  if (inflight) return inflight;
+
+  inflight = Promise.all([
+    apiHeartSummary(),
+    // Sekolah bisa >100 anak; ambil sampai 500 biar daftar lengkap di dasbor.
+    apiHeartResults({ per_page: 500 }),
+  ])
+    .then(([sum, list]) => {
+      cache = { sum, list };
+      return cache;
+    })
+    .finally(() => {
+      inflight = null;
+    });
+
+  return inflight;
+}
+
+/** Dipanggil saat logout supaya login berikutnya tidak pakai cache lama. */
+export function resetHeartSchoolCache() {
+  cache = null;
+  inflight = null;
+}
+
+/**
  * Ringkasan + daftar anak HEART sekolah.
  * Saat enabled: tidak pernah mengisi data contoh; loading sampai API selesai.
  */
@@ -32,8 +66,8 @@ export function useHeartSchoolApi({ enabled = true } = {}) {
     let hidup = true;
     setState((s) => ({ ...s, loading: true, error: null }));
 
-    Promise.all([apiHeartSummary(), apiHeartResults({ per_page: 100 })])
-      .then(([sum, list]) => {
+    muatHeartSekolah()
+      .then(({ sum, list }) => {
         if (!hidup) return;
         setState({
           loading: false,

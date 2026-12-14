@@ -226,12 +226,18 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
                 </tr>
               </thead>
               <tbody>
-                {hasil.pendukung.map(([hal, kebiasaan]) => (
-                  <tr key={hal}>
-                    <th scope="row">{hal}</th>
-                    <td>{kebiasaan}</td>
-                  </tr>
-                ))}
+                {hasil.pendukung.map((row, i) => {
+                  const hal = Array.isArray(row) ? row[0] : row?.hal || row?.aspek || "Pendukung";
+                  const kebiasaan = Array.isArray(row)
+                    ? row[1]
+                    : row?.kebiasaan || row?.teks || row?.pembuka || "";
+                  return (
+                    <tr key={`${hal}-${i}`}>
+                      <th scope="row">{hal}</th>
+                      <td>{kebiasaan || "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

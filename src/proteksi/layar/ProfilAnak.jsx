@@ -219,7 +219,7 @@ export default function ProfilAnak() {
             HEART.map((a) => [a.id, { skor: 0, status: "baik", indikator: [], pendukung: [], saran: [] }]),
           ),
         };
-        const mapped = mapLaporanDariApi(detail, cadangan);
+        const mapped = mapLaporanDariApi(detail, cadangan, { proseCadangan: false });
         mapped.studentId = detail.siswa?.id || studentIdAksi || null;
         setLaporan(mapped);
         setAspek(aspekAwalDari(mapped));
@@ -249,7 +249,7 @@ export default function ProfilAnak() {
       })
       .catch(() => {});
 
-    Promise.all([apiSiswa(), apiHeartResults({ per_page: 100 })])
+    Promise.all([apiSiswa(), apiHeartResults({ per_page: 500 })])
       .then(([siswaRes, heartRes]) => {
         if (!hidup) return;
         const statusByNama = new Map((heartRes?.data || []).map((r) => [r.siswa?.nama, r.status_ringkas]));
