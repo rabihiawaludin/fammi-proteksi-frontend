@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LAPORAN_RAKA } from "../bersama/heart.js";
 import {
+  indikatorRemaja,
   labelRubrikSingkat,
   mapHeartAnakDariApi,
   mapHasilRemajaDariApi,
@@ -11,6 +12,7 @@ import {
   mapLaporanKeluargaDariApi,
   saranAspekDariInstrumen,
   statusAspekDariLaporan,
+  teksCobaRemaja,
 } from "./mapData.js";
 
 describe("mapKasusDariApi", () => {
@@ -180,5 +182,27 @@ describe("mapHasilRemajaDariApi", () => {
     assert.equal(h.aspek.emosional.skor, 8);
     assert.equal(h.aspek.emosional.status, "waspada");
     assert.deepEqual(h.aspek.emosional.coba, ["satu"]);
+  });
+});
+
+describe("indikatorRemaja", () => {
+  it("data contoh [status, teks] memakai nama indikator dari HEART", () => {
+    const r = indikatorRemaja([["baik", "Bisa tenang."]], ["Tenang"], "perhatian");
+    assert.deepEqual(r, [{ nama: "Tenang", status: "baik", teks: "Bisa tenang." }]);
+  });
+
+  it("data API berupa objek tidak membuat lembar rincian crash", () => {
+    const r = indikatorRemaja(
+      [{ pernyataan: "Saya mudah cemas.", status: "waspada", deskripsi: "Cukup sering cemas.", heart_item_id: 56 }, null],
+      ["Kecemasan"],
+      "perhatian",
+    );
+    assert.deepEqual(r, [{ nama: "Saya mudah cemas.", status: "waspada", teks: "Cukup sering cemas." }]);
+  });
+});
+
+describe("teksCobaRemaja", () => {
+  it("menerima teks maupun objek saran", () => {
+    assert.deepEqual(teksCobaRemaja(["Tarik napas.", { lakukan: "Cerita ke teman." }, {}]), ["Tarik napas.", "Cerita ke teman."]);
   });
 });

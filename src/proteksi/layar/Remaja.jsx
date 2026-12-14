@@ -17,7 +17,13 @@ import Kalender from "../bersama/Kalender";
 import { IC } from "./orangTuaData";
 import { isoHariIni } from "./OrangTuaAlat";
 import { apiAktif, apiBuatKasus, apiSimpanMood, apiSimpanPantau } from "../api/client";
-import { mapHasilRemajaDariApi, saranAspekDariInstrumen, statusAspekDariLaporan } from "../api/mapData";
+import {
+  indikatorRemaja,
+  mapHasilRemajaDariApi,
+  saranAspekDariInstrumen,
+  statusAspekDariLaporan,
+  teksCobaRemaja,
+} from "../api/mapData";
 import { useFamilyHome } from "../api/useFamilyHome";
 import { useHeartInstruments } from "../api/useHeartInstruments";
 import MenuAkun from "../bersama/MenuAkun";
@@ -820,6 +826,8 @@ function LembarAspek({
     ref.current?.focus({ preventScroll: true });
   }, [idAspek]);
   const misi = (daftarMisi || MISI).filter((m) => m.aspek === idAspek);
+  const indikator = indikatorRemaja(x.indikator, aspek.indikator, x.status);
+  const coba = teksCobaRemaja(x.coba);
 
   return (
     <>
@@ -854,23 +862,18 @@ function LembarAspek({
         <SkalaSkor aspek={aspek} skor={x.skor} />
 
         <h3 className="rj-bagian">Yang dilihat dari bagian ini</h3>
-        {(x.indikator || []).length > 0 ? (
+        {indikator.length > 0 ? (
           <ul className="rj-indikator">
-            {aspek.indikator.map((nama, i) => {
-              const row = x.indikator[i];
-              if (!row) return null;
-              const [st, teks] = row;
-              return (
-                <li key={nama}>
-                  <span className={`rj-titikst ${st}`} aria-hidden="true" />
-                  <span className="rj-teks">
-                    <b>{nama}</b>
-                    <span>{teks}</span>
-                  </span>
-                  <span className="sr">{metaStatus(st).label}</span>
-                </li>
-              );
-            })}
+            {indikator.map(({ nama, status: st, teks }, i) => (
+              <li key={`${i}-${nama}`}>
+                <span className={`rj-titikst ${st}`} aria-hidden="true" />
+                <span className="rj-teks">
+                  <b>{nama}</b>
+                  {teks ? <span>{teks}</span> : null}
+                </span>
+                <span className="sr">{metaStatus(st).label}</span>
+              </li>
+            ))}
           </ul>
         ) : (
           <p className="rj-ket">Rincian indikator belum tersedia. Skor dan status di atas sudah dari hasil screening.</p>
@@ -895,12 +898,12 @@ function LembarAspek({
             <ol>
               {(saranInstrumen?.tindak_lanjut?.length
                 ? saranInstrumen.tindak_lanjut.map((c) => c.replace(/^Tahap\s*\d+\s*:\s*/i, ""))
-                : x.coba || []
-              ).map((c) => (
-                <li key={c}>{c}</li>
+                : coba
+              ).map((c, i) => (
+                <li key={`${i}-${c}`}>{c}</li>
               ))}
             </ol>
-            {!saranInstrumen?.tindak_lanjut?.length && !(x.coba || []).length ? (
+            {!saranInstrumen?.tindak_lanjut?.length && !coba.length ? (
               <p className="rj-ket">Saran dari instrumen muncul di sini setelah tersedia.</p>
             ) : null}
             {misi.length > 0 && (

@@ -185,20 +185,29 @@ export default function Kasus() {
     let hidup = true;
     setMemuat(true);
     setKini(menitSekarang());
-    apiKasusList({ per_page: 100 })
-      .then((res) => {
-        if (!hidup) return;
-        setDaftar((res?.data || []).map(mapKasusDariApi));
-        setKini(menitSekarang());
-      })
-      .catch(() => {
-        if (!hidup) return;
-        toast("Daftar kasus gagal dimuat. Muat ulang halaman.");
-        setDaftar([]);
-      })
-      .finally(() => {
-        if (hidup) setMemuat(false);
-      });
+    // Muat ulang diam-diam tiap 30 detik dan saat tab kembali dibuka, supaya laporan baru dari
+    // orang tua atau remaja masuk tanpa memuat ulang halaman. Gagal di latar tidak memunculkan toast.
+    const muatDaftar = (diam) =>
+      apiKasusList({ per_page: 100 })
+        .then((res) => {
+          if (!hidup) return;
+          setDaftar((res?.data || []).map(mapKasusDariApi));
+          setKini(menitSekarang());
+        })
+        .catch(() => {
+          if (!hidup || diam) return;
+          toast("Daftar kasus gagal dimuat. Muat ulang halaman.");
+          setDaftar([]);
+        })
+        .finally(() => {
+          if (hidup && !diam) setMemuat(false);
+        });
+    muatDaftar(false);
+    const timer = window.setInterval(() => muatDaftar(true), 30000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") muatDaftar(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
     apiDashboardSummary()
       .then((res) => {
         if (!hidup) return;
@@ -211,8 +220,10 @@ export default function Kasus() {
       });
     return () => {
       hidup = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVis);
     };
-    // Sengaja sekali saat buka layar.
+    // Sengaja sekali saat buka layar; pembaruan berikutnya lewat timer di atas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modeDemo]);
   const [saring, setSaring] = useState("aktif");
