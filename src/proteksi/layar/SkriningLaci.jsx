@@ -149,7 +149,7 @@ export function LaciKemajuan({
       <KepalaLaci
         awal={<UbinLaci ikon="baris" />}
         judul="Kemajuan screening"
-        sub="Angka dari server bila login, atau contoh demo"
+        sub="Jumlah anak yang sudah ikut screening per kelas"
         onTutup={onTutup}
       />
       <div className="ringkas2">

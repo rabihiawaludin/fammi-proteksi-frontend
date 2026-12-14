@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test src/proteksi/api/mapData.test.js src/proteksi/bersama/bersama.test.js src/proteksi/bersama/tahapHeart.test.js src/proteksi/gim/gim.test.js src/proteksi/layar/Kasus.test.js src/proteksi/layar/gerakanData.test.js src/proteksi/layar/orangTuaData.test.js src/proteksi/layar/pemetaanData.test.js src/proteksi/layar/skriningData.test.js"
+    "test": "node --test src/proteksi/api/mapData.test.js src/proteksi/bersama/bersama.test.js src/proteksi/bersama/tahapHeart.test.js src/proteksi/gim/gim.test.js src/proteksi/layar/Kasus.test.js src/proteksi/layar/gerakanData.test.js src/proteksi/layar/orangTuaData.test.js src/proteksi/layar/pemetaanData.test.js src/proteksi/layar/skriningData.test.js src/proteksi/teksTampilan.test.js"
   },
   "dependencies": {
     "@fontsource-variable/google-sans-flex": "^5.3.0",

@@ -520,7 +520,7 @@ export default function RuangKelas() {
             : `Screening ${nama} tersimpan. ${labelBk} diberi tahu.`,
         );
       } catch (err) {
-        toast(err?.message || "Gagal menyimpan screening ke server");
+        toast(err?.message || "Screening belum tersimpan. Coba lagi.");
       }
       return;
     }
@@ -625,7 +625,7 @@ export default function RuangKelas() {
           ...lama.filter((x) => x.anak !== data.anak),
         ]);
       })
-      .catch(() => toast("Gagal menyimpan pendamping ke server"));
+      .catch(() => toast("Pendamping belum tersimpan. Coba lagi."));
   }
 
   // ---- peta kelas ----
@@ -709,7 +709,7 @@ export default function RuangKelas() {
         setCatatanServer((l) => [mapped, ...l.filter((c) => c.apiId !== mapped.apiId)]);
       })
       .catch(() => {
-        toast("Gagal menyimpan pengamatan ke server");
+        toast("Pengamatan belum tersimpan. Coba lagi.");
       });
   }
 
@@ -950,7 +950,7 @@ export default function RuangKelas() {
 
       <section className="titlerow">
         <div>
-          <p className="eyebrow">{`Kelas ${kodeKelas} · ${ringkasKelas.total} anak${live ? " · data server" : ""}`}</p>
+          <p className="eyebrow">{`Kelas ${kodeKelas} · ${ringkasKelas.total} anak`}</p>
           <h1 className="h1">{salam}, {namaTampil}</h1>
           <p className="lead">Mulai dari yang perlu segera, lalu centang checklist Anda.</p>
         </div>

@@ -212,9 +212,9 @@ export default function ProfilAnak() {
             ortu: ortuAnak,
             usia: "",
           },
-          sumber: "Hasil screening dari server",
+          sumber: "Hasil Screening HEART",
           disusun: "Hasil screening bukan diagnosis.",
-          ringkas: `${namaAnak.split(/\s+/)[0] || namaAnak} punya hasil screening dari server.`,
+          ringkas: `${namaAnak.split(/\s+/)[0] || namaAnak} sudah ikut Screening HEART.`,
           aspek: Object.fromEntries(
             HEART.map((a) => [a.id, { skor: 0, status: "baik", indikator: [], pendukung: [], saran: [] }]),
           ),
@@ -318,7 +318,7 @@ export default function ProfilAnak() {
       buddy: nama,
       buddy_student_id: calon?.studentId || null,
       alasan: "Diganti dari laporan anak",
-    }).catch(() => toast("Gagal menyimpan pendamping ke server"));
+    }).catch(() => toast("Pendamping belum tersimpan. Coba lagi."));
   }
 
   function bukaObs() {
@@ -345,7 +345,7 @@ export default function ProfilAnak() {
       aspek: aspekObs ? [aspekObs] : [],
       membaik: Boolean(penanda.Membaik),
       bk: false,
-    }).catch(() => toast("Gagal menyimpan pengamatan ke server"));
+    }).catch(() => toast("Pengamatan belum tersimpan. Coba lagi."));
   }
 
   const riwayat = useMemo(() => {
@@ -357,7 +357,7 @@ export default function ProfilAnak() {
     return (
       <div className={`isi ${css.layar}`}>
         <AlurBar alur="cegah" aktif="tindak" />
-        <MuatLayar judul="Laporan anak" lead="Memuat hasil HEART dari server..." baris={4} />
+        <MuatLayar judul="Laporan anak" lead="Memuat hasil HEART..." baris={4} />
       </div>
     );
   }
@@ -373,7 +373,7 @@ export default function ProfilAnak() {
               Belum ada hasil screening
             </h1>
             <p className="lead">
-              Tidak ada anak di kelas Anda yang punya hasil screening di server. Cek kelas binaan akun
+              Tidak ada anak di kelas Anda yang punya hasil screening. Cek kelas binaan akun
               wali kelas, atau buka Ruang wali kelas.
             </p>
             <button type="button" className="btnp" onClick={() => pindah("kelas")}>
@@ -413,7 +413,6 @@ export default function ProfilAnak() {
             {[ANAK.usia, ANAK.kelas ? `Kelas ${ANAK.kelas}` : null, ANAK.wali ? `Wali kelas ${ANAK.wali}` : null, ANAK.ortu ? `Orang tua ${ANAK.ortu}` : null]
               .filter(Boolean)
               .join(" · ")}
-            {laporan.dariApi ? " · Data screening dari server" : ""}
           </p>
         </div>
         <div className="idnaksi">

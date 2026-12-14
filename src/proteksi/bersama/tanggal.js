@@ -13,6 +13,11 @@ export function salamHariIni(d = new Date()) {
 }
 
 /** Tanggal setempat jadi ISO "2026-11-25". */
+/** "Senin, 14 Des 2026" untuk baris tanggal di kepala layar. */
+export function tanggalPanjang(d = new Date()) {
+  return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+}
+
 export function iso(d = new Date()) {
   const t = new Date(d);
   t.setMinutes(t.getMinutes() - t.getTimezoneOffset());

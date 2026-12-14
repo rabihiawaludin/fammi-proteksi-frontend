@@ -247,7 +247,7 @@ export default function Remaja() {
     setCatatan((d) => [entri, ...d]);
     if (live && apiAktif()) {
       apiSimpanMood({ mood, cerita: cerita || null, tanggal: entri.tanggal }).catch(() => {
-        tampilkanToast("Mood tersimpan di ponsel, belum ke server.");
+        tampilkanToast("Mood belum tersimpan. Cek koneksi lalu coba lagi.");
       });
     }
   }
@@ -712,7 +712,7 @@ function Hasilku({
   return (
     <div className="rj-isi">
       <div className="rj-hasilatas">
-        <p className="rj-label">{`${labelTgl}${hasil.dariApi ? " · server" : ""}`}</p>
+        <p className="rj-label">{labelTgl}</p>
         <h2 className="rj-judulbesar kiri">{`Kuat di ${jumlah.baik} bagian, ${aspekDijaga.length} terindikasi perlu dijaga`}</h2>
       </div>
 
@@ -873,7 +873,7 @@ function LembarAspek({
             })}
           </ul>
         ) : (
-          <p className="rj-ket">Indikator rinci belum dari server. Skor dan status di atas sudah dari hasil screening.</p>
+          <p className="rj-ket">Rincian indikator belum tersedia. Skor dan status di atas sudah dari hasil screening.</p>
         )}
 
         {x.status === "baik" ? (

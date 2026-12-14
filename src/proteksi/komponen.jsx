@@ -161,7 +161,7 @@ export function KepalaLaci({ awal, judul, sub, onTutup, children }) {
  * Kerangka loading layar sekolah: judul + batang skeleton, tanpa data contoh.
  * Dipakai saat API masih jalan supaya tidak flash mock.
  */
-export function MuatLayar({ eyebrow = "Memuat", judul = "Sedang mengambil data", lead = "Menunggu server...", baris = 4 }) {
+export function MuatLayar({ eyebrow = "Memuat", judul = "Sedang mengambil data", lead = "Tunggu sebentar...", baris = 4 }) {
   const n = Math.max(2, Math.min(8, Number(baris) || 4));
   return (
     <div className="muatLayar" role="status" aria-live="polite" aria-busy="true">

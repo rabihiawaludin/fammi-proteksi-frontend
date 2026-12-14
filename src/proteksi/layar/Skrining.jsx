@@ -50,7 +50,7 @@ function anakDariApiKeBaris(a) {
     studentId: a.studentId || null,
     tindak: { jenis: "belum" },
     minggu: 1,
-    catatan: "Hasil dari server. Pantau dan susun tindak lanjut bila perlu.",
+    catatan: "Pantau dan susun tindak lanjut bila perlu.",
   };
 }
 
@@ -430,7 +430,7 @@ export default function Skrining() {
         <MuatLayar
           eyebrow="Alur pencegahan · Langkah 1"
           judul="Screening HEART"
-          lead="Memuat hasil screening dari server..."
+          lead="Memuat hasil screening..."
           baris={5}
         />
       </div>
@@ -447,7 +447,6 @@ export default function Skrining() {
           <h1 className="h1">Screening HEART</h1>
           <p className="lead">
             Orang tua dan wali kelas mengisi pernyataan yang sama untuk tiap anak.
-            {pakaiApi ? " Data dari server." : ""}
           </p>
         </div>
       </section>
@@ -468,10 +467,13 @@ export default function Skrining() {
         <section className="card tcard" aria-label="Kemajuan screening">
           <div className="tophead">
             <KepalaKartu ikon="baris" judul="Kemajuan screening" />
-            <span className="pill sm warn">
-              <Ikon nama="jam" size={14} />
-              {pakaiApi ? "Dari server" : "Batas Jumat, 13 Nov"}
-            </span>
+            {/* Batas screening belum ada di data sekolah, jadi chip ini hanya untuk demo. */}
+            {!pakaiApi && (
+              <span className="pill sm warn">
+                <Ikon nama="jam" size={14} />
+                Batas Jumat, 13 Nov
+              </span>
+            )}
           </div>
           <div className="cincin2">
             <div className="cincinItem">
