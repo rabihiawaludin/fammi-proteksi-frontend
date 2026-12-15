@@ -155,6 +155,7 @@ export default function Kasus() {
     buatLaporan,
     modeDemo,
     user,
+    peran,
   } = useProteksi();
   // Laporan yang dibuat selama demo dari layar mana pun (lihat konteks) masuk tahap Cek awal.
   const mockAwal = () => [
@@ -239,6 +240,7 @@ export default function Kasus() {
   const [hasil, setHasil] = useState(HASIL_AKHIR[0].id);
   const [lapor, setLapor] = useState(() => laporKosong(kelasAwal));
   const [tercatat, setTercatat] = useState(null);
+  const [kirimLaporSedang, setKirimLaporSedang] = useState(false);
 
   const bukaLapor = useCallback(() => {
     setLapor(laporKosong(kelasAwal));
@@ -494,19 +496,22 @@ export default function Kasus() {
   }
 
   async function kirimLapor() {
-    if (!lapor.jenis) {
-      toast("Pilih jenis kejadian dulu");
+    if (!lapor.jenis || kirimLaporSedang) {
+      if (!lapor.jenis) toast("Pilih jenis kejadian dulu");
       return;
     }
 
     if (apiAktif() && !modeDemo) {
+      setKirimLaporSedang(true);
       try {
         const namaIsi = String(lapor.nama || "").trim();
         const cocok = namaIsi
           ? anakLive.find((a) => a.nama === namaIsi || a.nama?.toLowerCase() === namaIsi.toLowerCase())
           : null;
-        const siswaIdMentah = cocok?.data?.siswa?.id;
+        // studentId di peta HEART; cadangan path mentah API.
+        const siswaIdMentah = cocok?.studentId ?? cocok?.data?.siswa?.id;
         const siswaId = Number(siswaIdMentah) > 0 ? Number(siswaIdMentah) : null;
+        const tingkatUsulan = tingkatDari(lapor.jawaban);
         const res = await apiBuatKasus({
           topik: lapor.jenis,
           uraian: lapor.cerita || `${lapor.jenis} di ${lapor.lokasi}`,
@@ -514,7 +519,8 @@ export default function Kasus() {
           siswa_id: siswaId,
           siswa_nama: namaIsi || null,
           siswa_kelas: lapor.kelas || null,
-          tingkat_usulan: tingkatDari(lapor.jawaban),
+          tingkat_usulan: tingkatUsulan,
+          cek_awal: { jawaban: lapor.jawaban.slice() },
           kanal: "lapor_aman_sekolah",
         });
         const baru = mapKasusDariApi(res);
@@ -533,7 +539,10 @@ export default function Kasus() {
         return;
       } catch (err) {
         toast(err.message || "Laporan belum terkirim. Cek koneksi lalu coba lagi.");
+      } finally {
+        setKirimLaporSedang(false);
       }
+      return;
     }
 
     // Cadangan / mode demo: nomor dari konteks lokal.
@@ -661,6 +670,7 @@ export default function Kasus() {
             hasil={hasil}
             staf={stafSekolah}
             live={live}
+            peran={peran}
             onJawab={pilihJawabanKasus}
             onTingkat={(t) => setTingkatPilih((s) => ({ ...s, [kasus.id]: t }))}
             onPeran={aturPeran}
@@ -683,6 +693,7 @@ export default function Kasus() {
             tercatat={tercatat}
             kelasOpsi={kelasLive}
             saranNama={anakLive.map((a) => a.nama).filter(Boolean)}
+            kirimSedang={kirimLaporSedang}
             onUbah={ubahLapor}
             onJawab={jawabLapor}
             onKirim={kirimLapor}
@@ -1076,6 +1087,7 @@ function DetailKasus({
   onLanjut,
   onSkrining,
   onTutup,
+  peran = null,
 }) {
   const kepalaRef = useRef(null);
   const triage = c.tahap === "triage";
@@ -1083,7 +1095,9 @@ function DetailKasus({
   const nSelesai = c.rencana.filter((p) => p[3]).length;
   const infoRencana = `${nSelesai} dari ${c.rencana.length} selesai`;
   const adaRencana = ["tangani", "pantau", "selesai"].includes(c.tahap) && c.rencana.length > 0;
-  const bisaTeruskan = (c.tahap === "tangani" || c.tahap === "pantau") && !c.eskalasi;
+  // Kepala Sekolah / wakil tidak meneruskan ke diri sendiri.
+  const sudahKepsek = peran === "kepsek";
+  const bisaTeruskan = (c.tahap === "tangani" || c.tahap === "pantau") && !c.eskalasi && !sudahKepsek;
   const utama = orangKasus(c.tugas?.utama);
 
   // Tombol Teruskan dan Selesaikan kasus hilang sesudah ditekan. Fokus pindah ke laci lebih dulu
@@ -1306,6 +1320,7 @@ function FormLapor({
   tercatat,
   kelasOpsi = KELAS,
   saranNama = [],
+  kirimSedang = false,
   onUbah,
   onJawab,
   onKirim,
@@ -1477,11 +1492,18 @@ function FormLapor({
 
           <div className="dfootbar">
             <span className="fnote">Setelah dikirim, Koordinator BK menetapkan tingkat lalu membagi tugas.</span>
-            <button type="button" className="ghost" onClick={onTutup}>
+            <button type="button" className="ghost" onClick={onTutup} disabled={kirimSedang}>
               Batal
             </button>
-            <button type="button" className="btnp" onClick={onKirim}>
-              Kirim laporan
+            <button type="button" className="btnp" onClick={onKirim} disabled={kirimSedang} aria-busy={kirimSedang || undefined}>
+              {kirimSedang ? (
+                <>
+                  <span className="muatTitik" aria-hidden="true" />
+                  Mengirim…
+                </>
+              ) : (
+                "Kirim laporan"
+              )}
             </button>
           </div>
         </>

@@ -4,7 +4,7 @@
  */
 import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
 import { labelPeriodeAtauTanggal } from "../bersama/tanggal.js";
-import { JAM_AWAL, menitDariIso } from "../layar/kasusData.js";
+import { JAM_AWAL, jawabanDariTingkat, menitDariIso } from "../layar/kasusData.js";
 
 function singkatNama(nama) {
   if (!nama) return "Belum diketahui";
@@ -72,14 +72,17 @@ const KODE_KE_ID = {
   T: "tolong",
 };
 
-/** Jawaban cek awal dari API (array angka) atau cadangan nol. */
-function jawabanDariCekAwal(cek) {
+/** Jawaban cek awal dari API (array angka), atau turunan tingkat_usulan, atau nol. */
+function jawabanDariCekAwal(cek, tingkatUsulan = null) {
   if (Array.isArray(cek?.jawaban) && cek.jawaban.length >= 6) {
     return cek.jawaban.slice(0, 6).map((n) => Number(n) || 0);
   }
   if (Array.isArray(cek) && cek.length >= 6 && typeof cek[0] === "number") {
     return cek.slice(0, 6);
   }
+  // Lapor Aman sering hanya kirim tingkat_usulan; jangan tampilkan semua "Tidak".
+  const dariTingkat = jawabanDariTingkat(tingkatUsulan);
+  if (dariTingkat) return dariTingkat;
   return [0, 0, 0, 0, 0, 0];
 }
 
@@ -115,7 +118,7 @@ export function mapKasusDariApi(k) {
     masuk: menitDariIso(k.created_at) ?? JAM_AWAL,
     masukLabel: cap,
     batasResponAt: k.batas_respon_at || null,
-    jawaban: jawabanDariCekAwal(k.cek_awal),
+    jawaban: jawabanDariCekAwal(k.cek_awal, usulan),
     catatanCek: k.catatan_cek || "",
     hasilAkhir: k.hasil_akhir || null,
     tugas: k.pj

@@ -68,11 +68,11 @@ function Tanya({ judulId, pertamaRef, onYa, onNanti }) {
           <Ikon nama="gembok" size={20} />
         </span>
         <h2 id={judulId} className={css.judul}>
-          Ganti sandi sekarang?
+          Ganti passcode sekarang?
         </h2>
       </div>
       <p className={css.isi}>
-        Akun ini masih memakai sandi awal dari sekolah. Lebih aman diganti.
+        Akun ini masih memakai passcode awal dari sekolah. Lebih aman diganti (6 digit angka).
       </p>
       <button ref={pertamaRef} type="button" className={css.utama} onClick={onYa}>
         Ya, ganti
@@ -92,15 +92,19 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
 
+  function hanyaDigit(nilai) {
+    return String(nilai || "").replace(/\D/g, "").slice(0, 6);
+  }
+
   async function kirim(e) {
     e.preventDefault();
     setErr(null);
-    if (baru.length < 8) {
-      setErr("Sandi baru minimal 8 karakter.");
+    if (!/^\d{6}$/.test(baru)) {
+      setErr("Passcode baru harus 6 digit angka.");
       return;
     }
     if (baru !== ulang) {
-      setErr("Ulangan sandi belum sama.");
+      setErr("Ulangan passcode belum sama.");
       return;
     }
     setLoading(true);
@@ -115,7 +119,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         e2?.data?.errors?.password?.[0] ||
         e2?.data?.message ||
         e2?.message ||
-        "Gagal mengganti sandi.";
+        "Gagal mengganti passcode.";
       setErr(pesan);
     } finally {
       setLoading(false);
@@ -126,7 +130,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
     <form className={css.form} onSubmit={kirim} noValidate>
       <div className={css.kepala}>
         <h2 id={judulId} className={css.judul}>
-          Ganti sandi
+          Ganti passcode
         </h2>
         <button type="button" className={css.tutup} aria-label="Tutup" onClick={onBatal}>
           <Ikon nama="tutup" size={18} />
@@ -140,11 +144,12 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
       ) : null}
 
       <label className={css.field}>
-        <span>Sandi lama</span>
+        <span>Passcode lama</span>
         <input
           ref={pertamaRef}
           type={lihat ? "text" : "password"}
           autoComplete="current-password"
+          inputMode="numeric"
           value={lama}
           onChange={(e) => setLama(e.target.value)}
           required
@@ -152,26 +157,30 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         />
       </label>
       <label className={css.field}>
-        <span>Sandi baru</span>
+        <span>Passcode baru (6 digit)</span>
         <input
           type={lihat ? "text" : "password"}
           autoComplete="new-password"
+          inputMode="numeric"
+          pattern="[0-9]{6}"
+          maxLength={6}
           value={baru}
-          onChange={(e) => setBaru(e.target.value)}
+          onChange={(e) => setBaru(hanyaDigit(e.target.value))}
           required
-          minLength={8}
           disabled={loading}
         />
       </label>
       <label className={css.field}>
-        <span>Ulangi sandi baru</span>
+        <span>Ulangi passcode baru</span>
         <input
           type={lihat ? "text" : "password"}
           autoComplete="new-password"
+          inputMode="numeric"
+          pattern="[0-9]{6}"
+          maxLength={6}
           value={ulang}
-          onChange={(e) => setUlang(e.target.value)}
+          onChange={(e) => setUlang(hanyaDigit(e.target.value))}
           required
-          minLength={8}
           disabled={loading}
         />
       </label>
@@ -183,11 +192,11 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         aria-pressed={lihat}
         disabled={loading}
       >
-        {lihat ? "Sembunyikan sandi" : "Lihat sandi"}
+        {lihat ? "Sembunyikan passcode" : "Lihat passcode"}
       </button>
 
       <button type="submit" className={css.utama} disabled={loading}>
-        {loading ? "Menyimpan..." : "Simpan sandi"}
+        {loading ? "Menyimpan..." : "Simpan passcode"}
       </button>
       <button type="button" className={css.kedua} onClick={onBatal} disabled={loading}>
         Batal

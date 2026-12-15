@@ -216,7 +216,7 @@ export default function ProteksiHeader() {
                     bukaGantiSandi();
                   }}
                 >
-                  Ganti sandi
+                  Ganti passcode
                 </button>
                 <button type="button" className="navitem" onClick={() => logout()}>
                   Keluar

@@ -13,24 +13,26 @@ export function useFamilyHome({ enabled = true } = {}) {
     sumber: "mock",
   });
 
-  const muatUlang = useCallback(() => {
+  /** `diam: true` = refresh tanpa skeleton (setelah submit Lapor, dll). */
+  const muatUlang = useCallback((opsi = {}) => {
+    const diam = Boolean(opsi?.diam);
     if (!enabled || !apiAktif()) {
       setState((s) => ({ ...s, loading: false, sumber: "mock" }));
       return Promise.resolve(null);
     }
-    setState((s) => ({ ...s, loading: true, error: null }));
+    if (!diam) setState((s) => ({ ...s, loading: true, error: null }));
     return apiFamilyHome()
       .then((data) => {
         setState({ loading: false, error: null, data, sumber: "api" });
         return data;
       })
       .catch((err) => {
-        setState({
+        setState((s) => ({
           loading: false,
           error: err.message || "Gagal memuat data keluarga",
-          data: null,
-          sumber: "mock",
-        });
+          data: diam ? s.data : null,
+          sumber: diam && s.data ? "api" : "mock",
+        }));
         return null;
       });
   }, [enabled]);

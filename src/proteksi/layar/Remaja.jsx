@@ -49,6 +49,7 @@ import {
   tanggalHariIni,
 } from "./remajaData";
 import { labelPeriodeAtauTanggal } from "../bersama/tanggal";
+import { JAWABAN_TINGKAT } from "./kasusData";
 import css from "./Remaja.module.css";
 
 /** Mood API bisa ISO; simpan lokal sudah "Rab, 25 Nov". */
@@ -57,12 +58,6 @@ function labelTanggalMood(nilai) {
 }
 
 const LAMA_TOAST = 3000;
-/** Jawaban penilaian awal untuk antrean sekolah menurut tingkat (sama dengan aplikasi orang tua). */
-const JAWABAN_TINGKAT = {
-  Darurat: [2, 0, 0, 0, 0, 0],
-  Tinggi: [0, 0, 2, 0, 0, 0],
-  Sedang: [0, 0, 0, 2, 0, 0],
-};
 const KODE_BARU = ["RJ-7HM3", "RJ-4TQ9", "RJ-9WX2"];
 
 /**
@@ -204,17 +199,21 @@ export default function Remaja() {
   useEffect(() => {
     if (family.sumber !== "api") return;
     const rows = family.data?.kasus || [];
-    setLaporan(
-      rows.map((k) => ({
-        kode: k.kode_lacak || k.kode,
-        topik: k.topik,
-        tanggal: (k.created_at || "").slice(0, 10) || tanggalHariIni(),
-        status: k.tahap === "selesai" ? "Selesai" : k.tahap === "triage" ? "Menunggu dibaca" : "Sedang ditangani",
-        nada: k.tahap === "selesai" ? "ok" : "warn",
-        dariApi: true,
-        apiId: k.id,
-      })),
-    );
+    const dariServer = rows.map((k) => ({
+      kode: k.kode_lacak || k.kode,
+      topik: k.topik,
+      tanggal: (k.created_at || "").slice(0, 10) || tanggalHariIni(),
+      status: k.tahap === "selesai" ? "Selesai" : k.tahap === "triage" ? "Menunggu dibaca" : "Sedang ditangani",
+      nada: k.tahap === "selesai" ? "ok" : "warn",
+      dariApi: true,
+      apiId: k.id,
+    }));
+    // Jaga item baru yang baru dikirim bila refresh keluarga belum membawa kasusnya.
+    setLaporan((prev) => {
+      const kunci = new Set(dariServer.map((x) => String(x.apiId || x.kode)));
+      const ekstra = prev.filter((p) => !kunci.has(String(p.apiId || p.kode)));
+      return [...ekstra, ...dariServer];
+    });
 
     const sid = family.data?.anak?.[0]?.id || siswaApi?.id;
     const pantauRow = (family.data?.pantau || []).find((p) => Number(p.student_id) === Number(sid));
@@ -316,6 +315,7 @@ export default function Remaja() {
         siswa_nama: anonim ? null : namaLengkap,
         siswa_kelas: anonim ? null : kelasRemaja,
         tingkat_usulan: tingkat || "Sedang",
+        cek_awal: { jawaban: JAWABAN_TINGKAT[tingkat] || JAWABAN_TINGKAT.Sedang },
         kanal: "lapor_aman_remaja",
         anonim,
       })
@@ -325,7 +325,7 @@ export default function Remaja() {
             { kode, topik: isi.topik.label, tanggal: isi.tanggal, status: "Menunggu dibaca", nada: "warn", dariApi: true, apiId: res.id },
             ...d,
           ]);
-          if (typeof family.muatUlang === "function") family.muatUlang();
+          if (typeof family.muatUlang === "function") family.muatUlang({ diam: true });
           kirimGim({ jenis: "laporTerkirim" });
           tampilkanToast(`Terkirim. Kode ${kode}`);
           return kode;
@@ -432,7 +432,14 @@ export default function Remaja() {
                 live={live}
               />
             )}
-            {halaman === "lapor" && <Lapor laporan={laporan} onKirim={kirimLaporan} guruBk={guruBk} />}
+            {halaman === "lapor" && (
+              <Lapor
+                laporan={laporan}
+                onKirim={kirimLaporan}
+                guruBk={guruBk}
+                memuatLaporan={live && family.loading && laporan.length === 0}
+              />
+            )}
           </div>
 
           <NavMelayang tab={TAB_REMAJA} aktif={halaman} onPilih={buka} label="Menu aplikasi remaja" nada="remaja" tengah={tombolGim(gim, () => setGimBuka("peta"))} />
@@ -1081,13 +1088,14 @@ function Misi({
  * Lapor Aman versi remaja: pilih topik, kapan (pilihan cepat atau tanggal), cerita singkat (boleh
  * dilewati), dan anonim. Sesudah dikirim muncul kode dan janji kapan dibalas. Tanpa nomor layanan.
  */
-function Lapor({ laporan, onKirim, guruBk = GURU_BK }) {
+function Lapor({ laporan, onKirim, guruBk = GURU_BK, memuatLaporan = false }) {
   const [topik, setTopik] = useState(null);
   const [kapan, setKapan] = useState(KAPAN[0]);
   const [tanggal, setTanggal] = useState("");
   const [isi, setIsi] = useState("");
   const [anonim, setAnonim] = useState(false);
   const [terkirim, setTerkirim] = useState(null);
+  const [kirimSedang, setKirimSedang] = useState(false);
   const hariIni = isoHariIni();
 
   function ulang() {
@@ -1097,18 +1105,23 @@ function Lapor({ laporan, onKirim, guruBk = GURU_BK }) {
     setIsi("");
     setAnonim(false);
     setTerkirim(null);
+    setKirimSedang(false);
   }
 
   async function kirim() {
+    if (kirimSedang) return;
     let label = kapan;
     if (kapan === "Pilih tanggal") {
       label = tanggal ? new Date(`${tanggal}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "Hari ini";
     }
+    setKirimSedang(true);
     try {
       const kode = await onKirim({ topik, tanggal: label, isi, anonim });
       if (kode) setTerkirim({ kode, tingkat: topik.tingkat });
     } catch {
       /* toast dari induk */
+    } finally {
+      setKirimSedang(false);
     }
   }
 
@@ -1183,9 +1196,18 @@ function Lapor({ laporan, onKirim, guruBk = GURU_BK }) {
           </span>
         </button>
 
-        <button type="button" className="rj-tombol merah" onClick={kirim}>
-          {`Kirim ke ${guruBk}`}
-          <Ikon nama="kirim" size={18} />
+        <button type="button" className="rj-tombol merah" onClick={kirim} disabled={kirimSedang} aria-busy={kirimSedang || undefined}>
+          {kirimSedang ? (
+            <>
+              <span className="rj-spin" aria-hidden="true" />
+              Mengirim…
+            </>
+          ) : (
+            <>
+              {`Kirim ke ${guruBk}`}
+              <Ikon nama="kirim" size={18} />
+            </>
+          )}
         </button>
       </div>
     );
@@ -1216,17 +1238,37 @@ function Lapor({ laporan, onKirim, guruBk = GURU_BK }) {
       </div>
 
       <h2 className="rj-bagian">Laporanku</h2>
-      <ul className="rj-daftarlapor">
-        {laporan.map((c) => (
-          <li key={c.kode} className="rj-kartu rj-putih">
-            <span className="rj-teks">
-              <b>{c.topik}</b>
-              <span>{`${c.kode} · ${c.tanggal}`}</span>
-            </span>
-            <span className={`pill sm ${c.nada}`}>{c.status}</span>
-          </li>
-        ))}
-      </ul>
+      {memuatLaporan && laporan.length === 0 ? (
+        <ul className="rj-daftarlapor" aria-busy="true" aria-label="Memuat laporan">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="rj-kartu rj-putih rj-skel" aria-hidden="true">
+              <span className="rj-skelbatang" />
+              <span className="rj-skelbatang pendek" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="rj-daftarlapor">
+          {laporan.length === 0 ? (
+            <li className="rj-kartu rj-putih">
+              <span className="rj-teks">
+                <b>Belum ada laporan</b>
+                <span>Laporan yang kamu kirim muncul di sini.</span>
+              </span>
+            </li>
+          ) : (
+            laporan.map((c) => (
+              <li key={c.kode} className="rj-kartu rj-putih">
+                <span className="rj-teks">
+                  <b>{c.topik}</b>
+                  <span>{`${c.kode} · ${c.tanggal}`}</span>
+                </span>
+                <span className={`pill sm ${c.nada}`}>{c.status}</span>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
     </div>
   );
 }

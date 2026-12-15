@@ -457,8 +457,26 @@ const SEBAB = [
 /** Indeks jawaban: 0 Tidak, 1 Tidak yakin, 2 Ya. */
 export const JAWABAN = ["Tidak", "Tidak yakin", "Ya"];
 
+/**
+ * Enam jawaban penilaian awal yang menghasilkan tingkat lewat tingkatDari.
+ * Dipakai Lapor Aman (remaja/ortu) dan cadangan bila API hanya kirim tingkat_usulan.
+ */
+export const JAWABAN_TINGKAT = {
+  Darurat: [2, 0, 0, 0, 0, 0],
+  Tinggi: [0, 0, 2, 0, 0, 0],
+  Sedang: [0, 0, 0, 2, 0, 0],
+  Rendah: [0, 0, 0, 0, 0, 0],
+};
+
+/** Jawaban penilaian awal dari label tingkat (atau null bila tidak dikenal). */
+export function jawabanDariTingkat(tingkat) {
+  if (!tingkat || !JAWABAN_TINGKAT[tingkat]) return null;
+  return JAWABAN_TINGKAT[tingkat].slice();
+}
+
 /** Usulan tingkat dari enam jawaban penilaian awal. */
 export function tingkatDari(q) {
+  if (!Array.isArray(q) || q.length < 6) return "Rendah";
   if (q[0] === 2 || q[1] === 2 || q[4] === 2) return "Darurat";
   if (q[2] === 2 || q[5] === 2 || q[0] === 1 || q[1] === 1 || q[4] === 1) return "Tinggi";
   if (q[3] === 2 || q.some((x) => x === 1)) return "Sedang";

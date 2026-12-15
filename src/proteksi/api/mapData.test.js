@@ -57,6 +57,22 @@ describe("mapKasusDariApi", () => {
     assert.equal(k.detailDimuat, false);
     assert.match(k.uraian, /Memuat/);
   });
+
+  it("tanpa cek_awal memakai jawaban dari tingkat_usulan", () => {
+    const k = mapKasusDariApi({
+      id: 2,
+      kode: "KS-002",
+      tahap: "triage",
+      tingkat_usulan: "Tinggi",
+      topik: "Diejek",
+      siswa: { nama: "B", kelas: "2B" },
+      pelapor: { anonim: false, nama: "Ibu" },
+      uraian: "Cerita.",
+      created_at: "2026-12-08T08:30:00+07:00",
+    });
+    assert.deepEqual(k.jawaban, [0, 0, 2, 0, 0, 0]);
+    assert.equal(k.tingkatUsulan, "Tinggi");
+  });
 });
 
 describe("mapLaporanDariApi", () => {

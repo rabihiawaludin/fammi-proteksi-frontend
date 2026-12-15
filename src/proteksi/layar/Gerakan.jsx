@@ -213,6 +213,40 @@ function PantauMisiServer({ baris = [] }) {
   );
 }
 
+/** Hasil misi refleksi gim (renungkan) untuk Kepala Sekolah dan Guru BK. */
+function RefleksiServer({ baris = [] }) {
+  return (
+    <section className="card tcard" aria-labelledby="gk-refleksi">
+      <KepalaKartu ikon="buku" judul="Refleksi Sekolah PROTEKSI" />
+      <h3 className="sr" id="gk-refleksi">
+        Penyelesaian misi refleksi di gim keluarga
+      </h3>
+      {baris.length === 0 ? (
+        <p className="gkKet">Belum ada keluarga yang menyelesaikan misi refleksi minggu ini.</p>
+      ) : (
+        <ul className="gkDaftar">
+          {baris.map((b) => (
+            <li key={b.id}>
+              <span className="gkNama">
+                <b>{b.judul}</b>
+                <span>Refleksi</span>
+              </span>
+              <span className="gkMini" aria-hidden="true">
+                <span style={{ "--p": `${b.persen}%` }} />
+              </span>
+              <span className="gkAngka" aria-label={`${b.selesai} dari ${b.dari}, ${b.persen}%`}>
+                {`${b.persen}%`}
+                <small>{`${b.selesai}/${b.dari}`}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="gkKet">Isi jawaban refleksi tetap pribadi. Sekolah hanya melihat berapa keluarga yang sudah mengisi.</p>
+    </section>
+  );
+}
+
 /**
  * Kepala halaman yang sama untuk ketiga sudut pandang, dengan lencana Sekolah PROTEKSI di kanan.
  * `statusG` wajib dari sumber yang sama dengan kartu syarat (API live atau ringkasGerakan demo).
@@ -446,6 +480,7 @@ function GerakanKepsek() {
       </section>
 
       {dariServer ? <PantauMisiServer baris={gerakanApi.data?.pantau_misi || []} /> : <PantauMisi />}
+      {dariServer ? <RefleksiServer baris={gerakanApi.data?.refleksi || []} /> : null}
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-misi">
@@ -618,6 +653,7 @@ function GerakanBk() {
       </section>
 
       {dariServer ? <PantauMisiServer baris={gerakanApi.data?.pantau_misi || []} /> : <PantauMisi />}
+      {dariServer ? <RefleksiServer baris={gerakanApi.data?.refleksi || []} /> : null}
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-aspek">

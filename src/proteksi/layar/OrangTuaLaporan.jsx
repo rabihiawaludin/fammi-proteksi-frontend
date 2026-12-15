@@ -43,6 +43,7 @@ export function LaporAman({
     anak: anakAwal && daftarAnak.includes(anakAwal) ? anakAwal : daftarAnak[0] || ISIAN_AWAL.anak,
   }));
   const [terkirim, setTerkirim] = useState(null);
+  const [kirimSedang, setKirimSedang] = useState(false);
   const akarRef = useRef(null);
   useFokusBerganti(akarRef, terkirim ? "terkirim" : langkah, "[data-fokus-langkah]");
 
@@ -67,6 +68,7 @@ export function LaporAman({
   }
 
   async function lanjut() {
+    if (kirimSedang) return;
     if (langkah === 1 && !isian.jenis) {
       tampilkanToast("Pilih dulu apa yang terjadi");
       return;
@@ -76,6 +78,7 @@ export function LaporAman({
       keAtas();
       return;
     }
+    setKirimSedang(true);
     try {
       const laporan = await onKirim({
         judul: `${isian.jenis} · ${isian.anak}`,
@@ -95,6 +98,8 @@ export function LaporAman({
       }
     } catch {
       /* toast sudah dari induk */
+    } finally {
+      setKirimSedang(false);
     }
   }
 
@@ -299,11 +304,22 @@ export function LaporAman({
 
           <button
             type="button"
-            className={kelas("hp-btnp", !bisaLanjut && "hp-off")}
-            aria-disabled={!bisaLanjut || undefined}
+            className={kelas("hp-btnp", (!bisaLanjut || kirimSedang) && "hp-off")}
+            aria-disabled={!bisaLanjut || kirimSedang || undefined}
+            aria-busy={kirimSedang || undefined}
+            disabled={kirimSedang}
             onClick={lanjut}
           >
-            {langkah === JUMLAH_LANGKAH ? "Kirim laporan" : "Lanjut"}
+            {kirimSedang ? (
+              <>
+                <span className="hp-spin" aria-hidden="true" />
+                Mengirim…
+              </>
+            ) : langkah === JUMLAH_LANGKAH ? (
+              "Kirim laporan"
+            ) : (
+              "Lanjut"
+            )}
           </button>
         </div>
       )}
@@ -322,6 +338,7 @@ export function Laporanku({
   onLapor,
   tampilkanToast,
   live = false,
+  memuat = false,
   namaAnak = "Raka",
   bisaPesan = false,
   kodePesan = null,
@@ -334,6 +351,7 @@ export function Laporanku({
   const judulPesan = live
     ? `Pesan dari sekolah${kodePesan ? ` · ${kodePesan}` : ""}`
     : `Pesan dari sekolah · ${KS015.kode}`;
+  const tampilSkeleton = live && memuat && aktif.length === 0;
 
   function kirimBalasan() {
     const teks = balasan.trim();
@@ -352,12 +370,25 @@ export function Laporanku({
         Buat laporan baru
       </button>
 
-      {aktif.map((l) => (
-        <KartuLaporan key={l.kode || l.id} laporan={l} />
-      ))}
-      {!live && <KartuLaporan laporan={KS015} />}
-      {live && aktif.length === 0 && (
-        <p className="hp-cd">Belum ada laporan aktif. Buat laporan baru bila anak tidak aman.</p>
+      {tampilSkeleton ? (
+        <div className="hp-skeldaftar" aria-busy="true" aria-label="Memuat laporan">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="hp-card hp-skel" aria-hidden="true">
+              <span className="hp-skelbatang" />
+              <span className="hp-skelbatang pendek" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          {aktif.map((l) => (
+            <KartuLaporan key={l.kode || l.id} laporan={l} />
+          ))}
+          {!live && <KartuLaporan laporan={KS015} />}
+          {live && aktif.length === 0 && (
+            <p className="hp-cd">Belum ada laporan aktif. Buat laporan baru bila anak tidak aman.</p>
+          )}
+        </>
       )}
 
       {tampilPesan && (
