@@ -318,7 +318,7 @@ export function pesanGrupKepsek(g, kelasRendah = KELAS_ORTU_RENDAH, namaKepsek =
     "*Kelas yang perlu didorong:*",
     ...(daftar.length ? daftar : ["- Belum ada data kelas"]),
     "",
-    "Mohon kirim ajakan di grup orang tua kelas masing-masing. Pesannya sudah tersedia di menu Gerakan.",
+    "Mohon kirim ajakan di grup orang tua kelas masing-masing. Pesannya sudah tersedia di menu Edukasi.",
     "",
     "Terima kasih.",
     `${namaKepsek}, Kepala Sekolah`,

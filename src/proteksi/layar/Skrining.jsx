@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, MuatLayar } from "../komponen";
 import AlurBar from "../bersama/AlurBar";
+import { nomorLangkah } from "../bersama/alur";
 import { HEART, RINGKAS_SEKOLAH } from "../bersama/heart";
 import { checklistAnak } from "../bersama/tindakLanjut";
 import {
@@ -73,7 +74,8 @@ const persen = (n, dari) => `${Math.round((n / dari) * 100)}%`;
  * atas laci daftar; menutupnya kembali ke daftar. Semua data contoh.
  */
 export default function Skrining() {
-  const { pindah, toast, beriTahu, centang, rencanaBaru, simpanRencana, tambahChecklist, modeDemo, user } = useProteksi();
+  const { pindah, toast, beriTahu, centang, rencanaBaru, simpanRencana, tambahChecklist, modeDemo, user, peran } = useProteksi();
+  const eyebrow = `Alur pencegahan · Langkah ${nomorLangkah("cegah", "skrining", peran)}`;
   const [laci, setLaci] = useState(null);
   const [laciAnak, setLaciAnak] = useState(null);
   const [daftar, setDaftar] = useState("waspada");
@@ -428,7 +430,7 @@ export default function Skrining() {
       <div className={`isi ${css.layar}`}>
         <AlurBar alur="cegah" aktif="skrining" />
         <MuatLayar
-          eyebrow="Alur pencegahan · Langkah 1"
+          eyebrow={eyebrow}
           judul="Screening HEART"
           lead="Memuat hasil screening..."
           baris={5}
@@ -443,7 +445,7 @@ export default function Skrining() {
 
       <section className="titlerow">
         <div>
-          <p className="eyebrow">Alur pencegahan · Langkah 1</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1 className="h1">Screening HEART</h1>
           <p className="lead">
             Orang tua dan wali kelas mengisi pernyataan yang sama untuk tiap anak.
