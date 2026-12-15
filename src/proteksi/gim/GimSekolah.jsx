@@ -1412,13 +1412,24 @@ function LembarMisi({ misi, kata, onTutup, onSelesai }) {
         </div>
         <p className="gp-paragraf kiri">{misi.ket}</p>
         {video && !videoAda && (
-          <p className="gp-galat">Video Fammi belum tersedia. Misi ini belum bisa diselesaikan.</p>
+          <p className="gp-galat">Video Fammi belum tersedia. Isi ID video di CMS Misi gim dulu.</p>
         )}
         {video && videoAda && (
-          <button type="button" className={`gp-video${tonton ? " ditonton" : ""}`} onClick={() => setTonton(true)} aria-label="Putar video Fammi">
-            <GambarNetral label="Video Fammi" putar={!tonton} durasi={misi.durasi} className="lebar" />
-            {tonton && <span className="gp-videoselesai">Sudah ditonton</span>}
-          </button>
+          <div className={`gp-video${tonton ? " ditonton" : ""}`}>
+            <div className="gp-videoframe">
+              <iframe
+                title={`Video Fammi · ${misi.judul}`}
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(misi.videoId)}?rel=0`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+            {misi.durasi ? <span className="gp-videodurasi">{misi.durasi}</span> : null}
+            <button type="button" className="gp-tombol lembut" onClick={() => setTonton(true)} disabled={tonton}>
+              {tonton ? "Sudah ditonton" : "Tandai sudah ditonton"}
+            </button>
+          </div>
         )}
         {praktik && (
           <>

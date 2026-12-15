@@ -44,7 +44,7 @@ const SEKITAR = Object.fromEntries(SEKOLAH_SEKITAR.map((s) => [s.id, s]));
 const ALIAS_CMS = { "studi-rumah-diam": "studi-diam" };
 
 /**
- * Timpa judul/keping/xp/ket misi bawaan dari CMS (`/gim/missions`).
+ * Timpa metadata misi bawaan dari CMS (`/gim/missions`): judul, ket, jenis, hadiah, video.
  * Detail adegan (Studi Kasus, Penolong) tetap di kode sampai CMS lengkap.
  */
 export function timpaMisiCms(daftar) {
@@ -57,8 +57,13 @@ export function timpaMisiCms(daftar) {
       ...lama,
       judul: row.judul || lama.judul,
       ket: row.ket || lama.ket,
+      jenis: row.jenis || lama.jenis,
+      profil: row.profil || lama.profil,
       keping: row.keping != null ? Number(row.keping) : lama.keping,
       xp: row.xp != null ? Number(row.xp) : lama.xp,
+      videoId: row.videoId || row.video_id || lama.videoId || null,
+      tanya: row.tanya || lama.tanya,
+      durasi: row.durasi || lama.durasi,
       dariCms: true,
     };
   }
