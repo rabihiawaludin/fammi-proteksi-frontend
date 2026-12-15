@@ -40,9 +40,17 @@ const URUTAN_PERAN = {
   walas: { cegah: ["hasil", "checklist", "skrining", "tindak"] },
 };
 
+/** Kepala Sekolah menerima laporan, tidak membuatnya. */
+export const bolehLapor = (peran) => peran !== "kepsek";
+
+/** Langkah satu alur dengan urutan baku. Tanpa hak lapor, langkah Lapor hanya membuka daftar kasus. */
+export function langkahBaku(alur, peran) {
+  return ALUR[alur].langkah.map((l) => (l.id === "lapor" && !bolehLapor(peran) ? { ...l, aksi: undefined } : l));
+}
+
 /** Langkah satu alur, urut sesuai peran. */
 export function langkahUntuk(alur, peran) {
-  const langkah = ALUR[alur].langkah;
+  const langkah = langkahBaku(alur, peran);
   const urutan = URUTAN_PERAN[peran]?.[alur];
   return urutan ? urutan.map((id) => langkah.find((l) => l.id === id)) : langkah;
 }

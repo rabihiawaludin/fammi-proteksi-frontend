@@ -28,13 +28,14 @@ export function Hitung({ nilai, akhiran = "" }) {
  * `sub` = keterangan di bawahnya. Busur tumbuh berurutan saat tampil.
  */
 export function Donat({ data, tengah, sub, ukuran = 148, tebal = 18, label }) {
-  const total = data.reduce((n, d) => n + d.nilai, 0) || 1;
+  const jumlah = data.reduce((n, d) => n + d.nilai, 0);
+  const total = jumlah || 1;
   const r = 50 - tebal / 2;
   const keliling = 2 * Math.PI * r;
   const celah = data.filter((d) => d.nilai > 0).length > 1 ? 1.2 : 0;
   // Titik mulai tiap busur = jumlah busur sebelumnya, dihitung sebelum render.
   const mulai = data.map((_, i) => data.slice(0, i).reduce((n, x) => n + (x.nilai / total) * keliling, 0));
-  const angka = useHitung(tengah ?? total);
+  const angka = useHitung(tengah ?? jumlah);
   return (
     <div className={s.donat} style={{ width: ukuran, height: ukuran }}>
       <svg

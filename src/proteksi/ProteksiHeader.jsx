@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
 import { cariLayar, LAYAR, layarMerek, ORANG, PANDUAN_DI_AKUN, PERAN, TAB, tabUntuk } from "./layarProteksi";
+import { bolehLapor } from "./bersama/alur";
 import { useAuth } from "./api/AuthContext";
 import dasar from "./proteksi.module.css";
 import { PerisaiSekolah } from "./gim/GambarGim";
@@ -236,7 +237,7 @@ export default function ProteksiHeader() {
             )}
           </div>
 
-          {layar !== "orangtua" && layar !== "remaja" && (
+          {layar !== "orangtua" && layar !== "remaja" && bolehLapor(peran) && (
             <button type="button" className="hbtn lapor" onClick={() => pilih("kasus", { jenis: "lapor" })}>
               <Ikon nama="lapor" size={17} />
               Lapor kejadian

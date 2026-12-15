@@ -17,7 +17,7 @@ import {
 import { BELUM_BUDDY_2B, BUDDY_2B, DUKUNGAN_RAKA } from "./dukungan.js";
 import { CENTANG_AWAL, CHECKLIST, LABEL_ALUR, PEMILIK } from "./tindakLanjut.js";
 import { NOTIFIKASI_AWAL } from "./notifikasi.js";
-import { ALUR, langkahUntuk, nomorLangkah, TAHAP_KASUS } from "./alur.js";
+import { ALUR, bolehLapor, langkahBaku, langkahUntuk, nomorLangkah, TAHAP_KASUS } from "./alur.js";
 import { LAYAR_IDS, ORANG, TAB, cariLayar, layarMerek, tabUntuk } from "../layarProteksi.js";
 import { salamHariIni } from "./tanggal.js";
 
@@ -144,4 +144,21 @@ test("salamHariIni mengikuti jam setempat", () => {
   assert.equal(buat(12), "Selamat siang");
   assert.equal(buat(16), "Selamat sore");
   assert.equal(buat(21), "Selamat malam");
+});
+
+const langkahLapor = (langkah) => langkah.find((l) => l.id === "lapor");
+
+test("alur: langkah Lapor Kepala Sekolah tidak membuka formulir, urutannya tetap", () => {
+  assert.equal(bolehLapor("kepsek"), false);
+  for (const langkah of [langkahBaku("kejadian", "kepsek"), langkahUntuk("kejadian", "kepsek")]) {
+    assert.equal(langkahLapor(langkah).aksi, undefined);
+    assert.deepEqual(langkah.map((l) => l.id), ALUR.kejadian.langkah.map((l) => l.id));
+  }
+});
+
+test("alur: Guru BK dan wali kelas tetap bisa melapor", () => {
+  for (const peran of ["bk", "walas"]) {
+    assert.equal(bolehLapor(peran), true);
+    assert.deepEqual(langkahLapor(langkahUntuk("kejadian", peran)).aksi, { jenis: "lapor" });
+  }
 });
