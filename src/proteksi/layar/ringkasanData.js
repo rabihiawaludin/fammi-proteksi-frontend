@@ -11,9 +11,9 @@
  *                kasusAwal(): KS-015 pindah ke tangani begitu tanggapan pertamanya dicentang Bu Rina.
  * Semua nama, kelas, dan angka hanya contoh untuk demonstrasi.
  */
-import { ALUR } from "../bersama/alur";
-import { RINGKAS_SEKOLAH } from "../bersama/heart";
-import { CHECKLIST } from "../bersama/tindakLanjut";
+import { ALUR } from "../bersama/alur.js";
+import { RINGKAS_SEKOLAH } from "../bersama/heart.js";
+import { CHECKLIST } from "../bersama/tindakLanjut.js";
 
 /** Label langkah alur kejadian (bukan id mentah triage/tugas). */
 const LABEL_TAHAP = {
@@ -36,7 +36,7 @@ export const BELUM_TERPETAKAN = [
   { kelas: "2B", wali: "Bu Rina", anak: 2 },
   { kelas: "4A", wali: "Bu Fitri", anak: 6 },
 ];
-const JUMLAH_BELUM = BELUM_TERPETAKAN.reduce((n, k) => n + k.anak, 0);
+export const JUMLAH_BELUM = BELUM_TERPETAKAN.reduce((n, k) => n + k.anak, 0);
 const KELAS_BELUM = BELUM_TERPETAKAN.map((k) => k.kelas).join(", ");
 
 /** Anak Waspada yang sudah punya tindak lanjut saat demo dibuka (layar Skrining: 13, sisanya 5). */
@@ -196,10 +196,12 @@ export const LANGKAH_KUNCI = {
 // ── Perlu keputusan Anda ────────────────────────────────────────────────────────────────────────
 
 /** Kalimat pembuka di bawah sapaan, mengikuti isi kartu Perlu keputusan Anda. */
-export function kalimatPembuka(tindak) {
-  return tindak.menunggu
-    ? `Dua kasus dan ${tindak.menunggu} anak terindikasi Perlu Perhatian Lebih tanpa tindak lanjut menunggu keputusan Anda.`
-    : "Dua kasus dan satu tenggat screening menunggu keputusan Anda.";
+export function kalimatPembuka({ kasus = 0, menunggu = 0, belumScreening = 0 }) {
+  const bagian = [];
+  if (kasus) bagian.push(`${kasus} kasus`);
+  if (menunggu) bagian.push(`${menunggu} anak terindikasi Perlu Perhatian Lebih tanpa tindak lanjut`);
+  else if (belumScreening) bagian.push(`${belumScreening} anak yang belum ikut screening`);
+  return bagian.length ? `${bagian.join(" dan ")} menunggu keputusan Anda.` : "Tidak ada yang menunggu keputusan Anda saat ini.";
 }
 
 /**

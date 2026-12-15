@@ -12,6 +12,37 @@ export function kodeTahap(aspekId, indIdx, j) {
   return `ortu-tahap-${aspekId}-${indIdx}-${j}`;
 }
 
+/** Awalan kode tahap yang dicentang siswa sendiri; server menolak kode lain dari akun siswa. */
+export const AWALAN_TAHAP_REMAJA = "remaja-tahap-";
+
+/**
+ * Kartu checklist siswa dari hasil HEART-nya (aspek ber-`indikator` dan `saran` versi Remaja).
+ * Yang paling perlu perhatian di atas. Kodenya memakai id pernyataan, bukan urutan, supaya centang
+ * tidak berpindah ke pernyataan lain saat hasil screening berganti.
+ */
+export function kartuTahapRemaja(aspekHasil, daftarAspek) {
+  const bobot = { waspada: 0, perhatian: 1 };
+  const kartu = daftarAspek.flatMap((a) => {
+    const hasil = aspekHasil?.[a.id];
+    if (!hasil || hasil.status === "baik" || !Array.isArray(hasil.saran)) return [];
+    return (hasil.indikator || []).flatMap((ind) => {
+      const status = statusIndikator(ind, hasil.status);
+      const idButir = ind?.heart_item_id;
+      if (status === "baik" || idButir == null) return [];
+      const teks = teksPernyataanIndikator(ind);
+      const saran = saranUntukPernyataan(hasil.saran, teks, idButir);
+      const tahap = (saran?.caranya || []).map((t, j) => ({
+        id: `${AWALAN_TAHAP_REMAJA}${a.id}-${idButir}-${j}`,
+        teks: String(t).replace(/^Tahap\s*\d+\s*[:.-]?\s*/i, "").trim(),
+        aspek: a.id,
+      }));
+      if (!tahap.length) return [];
+      return [{ key: `${a.id}-${idButir}`, aspekId: a.id, aspekNama: a.nama, status, teks, pembuka: saran.pembuka || "", tahap }];
+    });
+  });
+  return kartu.sort((x, y) => (bobot[x.status] ?? 2) - (bobot[y.status] ?? 2));
+}
+
 export function teksPernyataanIndikator(ind) {
   if (typeof ind === "string") return ind;
   return String(ind?.pernyataan || ind?.nama || "").trim();

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LAPORAN_RAKA } from "./heart.js";
-import { barisAksiIndikator, kodeTahap, labelPencentang } from "./tahapHeart.js";
+import { barisAksiIndikator, kartuTahapRemaja, kodeTahap, labelPencentang } from "./tahapHeart.js";
 
 // Bentuk aspek dari API: indikator ber-heart_item_id, saran per indikator yang belum Aman.
 const ASPEK_API = {
@@ -68,5 +68,30 @@ describe("tahap HEART per indikator", () => {
 
   it("label pencentang kosong bila belum selesai", () => {
     assert.equal(labelPencentang({ selesai: false, selesaiOleh: { peran: "OrangTua" } }), "");
+  });
+});
+
+describe("checklist siswa dari hasil HEART", () => {
+  const DAFTAR = [
+    { id: "hiperaktivitas", nama: "Hiperaktivitas" },
+    { id: "emosional", nama: "Emosional" },
+  ];
+
+  it("hanya pernyataan yang belum Aman, yang paling perlu perhatian di atas", () => {
+    const kartu = kartuTahapRemaja({ hiperaktivitas: { ...ASPEK_API, status: "baik" }, emosional: ASPEK_API }, DAFTAR);
+    assert.deepEqual(kartu.map((k) => k.teks), ["Saya mudah gugup.", "Saya merasakan sakit kepala."]);
+    assert.deepEqual(kartu[0].tahap.map((t) => t.teks), ["A", "B", "C"]);
+  });
+
+  it("kode memakai id pernyataan dan tidak sama dengan kode orang tua", () => {
+    const kartu = kartuTahapRemaja({ emosional: ASPEK_API }, DAFTAR);
+    assert.equal(kartu[0].tahap[2].id, "remaja-tahap-emosional-13-2");
+    const tanpaPertama = { ...ASPEK_API, indikator: ASPEK_API.indikator.slice(1) };
+    assert.equal(kartuTahapRemaja({ emosional: tanpaPertama }, DAFTAR)[0].tahap[2].id, "remaja-tahap-emosional-13-2");
+  });
+
+  it("tanpa hasil atau tanpa saran tidak ada kartu", () => {
+    assert.deepEqual(kartuTahapRemaja(undefined, DAFTAR), []);
+    assert.deepEqual(kartuTahapRemaja({ emosional: { status: "waspada", indikator: ["Teks"] } }, DAFTAR), []);
   });
 });

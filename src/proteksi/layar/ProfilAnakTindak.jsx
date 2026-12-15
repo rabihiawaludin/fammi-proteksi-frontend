@@ -150,7 +150,8 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
       return String(c.anak).startsWith(depan);
     };
     if (live) {
-      const daftar = Array.isArray(checklistLive) ? checklistLive : [];
+      // Checklist siswa sendiri bukan tugas sekolah; yang selesai terbaca di riwayat anak.
+      const daftar = (Array.isArray(checklistLive) ? checklistLive : []).filter((c) => c.oleh !== "remaja");
       const tepat = daftar.filter((c) => c.anak === nama);
       if (tepat.length) return tepat;
       const kandidat = daftar.filter(cocokNama);

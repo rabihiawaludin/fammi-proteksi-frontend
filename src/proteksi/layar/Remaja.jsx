@@ -10,6 +10,7 @@ import { PetaHati, PilStatus, SkalaSkor } from "../bersama/HeartKecil";
 import { Cincin } from "../bersama/Grafik";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { perkembangan, titikBaru } from "../bersama/pantau";
+import { AWALAN_TAHAP_REMAJA, kartuTahapRemaja } from "../bersama/tahapHeart";
 import DialogVideo from "../bersama/DialogVideo";
 import NavMelayang from "../bersama/NavMelayang";
 import Wajah from "../bersama/Wajah";
@@ -27,6 +28,7 @@ import {
 import { useFamilyHome } from "../api/useFamilyHome";
 import { useHeartInstruments } from "../api/useHeartInstruments";
 import MenuAkun from "../bersama/MenuAkun";
+import RemajaChecklist from "./RemajaChecklist";
 import {
   ASPEK_BAIK,
   ASPEK_DIJAGA,
@@ -189,6 +191,7 @@ export default function Remaja() {
     return checklistLive
       .filter((c) => {
         if (c.oleh && c.oleh !== "remaja") return false;
+        if (String(c.id).startsWith(AWALAN_TAHAP_REMAJA)) return false;
         const idSiswa = c.studentId ?? c.student_id;
         if (sid != null && idSiswa != null) return Number(idSiswa) === Number(sid);
         return true;
@@ -263,6 +266,28 @@ export default function Remaja() {
     ? Object.fromEntries((misiDariApi || []).map((m) => [m.id, Boolean(centang[m.id] ?? misiSelesai[m.id])]))
     : misiSelesai;
 
+  // Checklist tindak lanjut HEART milik siswa sendiri, hanya dari hasil server.
+  const kartuChecklist = useMemo(
+    () => (live && siswaApi?.heart ? kartuTahapRemaja(hasilHeart.aspek, HEART) : []),
+    [live, siswaApi?.heart, hasilHeart],
+  );
+  const langkahChecklist = kartuChecklist.flatMap((k) => k.tahap);
+
+  // Keping dan XP hanya untuk centang pertama tiap minggu; bonusnya saat semua butir beres.
+  function beriHadiah(id, aspek, sebutan) {
+    const beres = (x) => (String(x.id).startsWith(AWALAN_TAHAP_REMAJA) ? centang[x.id] : misiSelesaiEfektif[x.id]);
+    const sisa = [...SEMUA_MISI, ...langkahChecklist].filter((x) => x.id !== id && !beres(x)).length;
+    kirimGim({ jenis: "pribadiSelesai", id, aspek, sisa });
+    if (sisa === 0 && !gim.bonusPribadi) tampilkanToast(`Semua ${sebutan.toLowerCase()} beres. Bonus +5 keping di Sekolah PROTEKSI.`);
+    else tampilkanToast(gim.pribadiSelesai?.[id] ? `${sebutan} beres.` : `${sebutan} beres. +2 keping buat Sekolah PROTEKSI.`);
+  }
+
+  function ubahChecklist(tahap) {
+    const selesai = !centang[tahap.id];
+    ubahCentang(tahap.id, selesai, { judul: tahap.teks, aspek: tahap.aspek, studentId: siswaApi?.id });
+    if (selesai) beriHadiah(tahap.id, tahap.aspek, "Langkah");
+  }
+
   // Misi personal (tindak lanjut hasil screening) tersambung ke gim: centang pertama tiap minggu
   // memberi keping dan XP di Sekolah PROTEKSI. Live: juga PATCH checklist server.
   function ubahMisi(id) {
@@ -270,11 +295,7 @@ export default function Remaja() {
     setMisiRemaja((m) => ({ ...m, [id]: selesai }));
     if (live) ubahCentang(id, selesai);
     if (!selesai) return;
-    const misi = SEMUA_MISI.find((x) => x.id === id);
-    const sisa = SEMUA_MISI.filter((x) => x.id !== id && !misiSelesaiEfektif[x.id]).length;
-    kirimGim({ jenis: "pribadiSelesai", id, aspek: misi?.aspek, sisa });
-    if (sisa === 0 && !gim.bonusPribadi) tampilkanToast("Semua misi personal beres. Bonus +5 keping di Sekolah PROTEKSI.");
-    else tampilkanToast(gim.pribadiSelesai?.[id] ? "Misi beres." : "Misi beres. +2 keping buat Sekolah PROTEKSI.");
+    beriHadiah(id, SEMUA_MISI.find((x) => x.id === id)?.aspek, "Misi");
   }
 
   function jawabPantau(idAspek, jawaban) {
@@ -365,7 +386,9 @@ export default function Remaja() {
     return kode;
   }
 
-  const nMisi = SEMUA_MISI.filter((m) => misiSelesaiEfektif[m.id]).length;
+  const nMisi =
+    SEMUA_MISI.filter((m) => misiSelesaiEfektif[m.id]).length + langkahChecklist.filter((t) => centang[t.id]).length;
+  const totalMisi = SEMUA_MISI.length + langkahChecklist.length;
   const bisaKeluar = live;
   const menuAkun = bisaKeluar ? <MenuAkun inisial={inisialRemaja} username={user?.username} /> : null;
   const namaLiveGim = live
@@ -385,7 +408,7 @@ export default function Remaja() {
                 catatan={catatan}
                 onSimpanMood={simpanMood}
                 nMisi={nMisi}
-                totalMisi={SEMUA_MISI.length}
+                totalMisi={totalMisi}
                 pantau={pantau}
                 onBuka={buka}
                 onCekDiri={() => setDialogCek(true)}
@@ -423,6 +446,18 @@ export default function Remaja() {
                 misiSelesai={misiSelesaiEfektif}
                 onMisi={ubahMisi}
                 nMisi={nMisi}
+                totalMisi={totalMisi}
+                checklist={
+                  live ? (
+                    <RemajaChecklist
+                      kartu={kartuChecklist}
+                      centang={centang}
+                      onCentang={ubahChecklist}
+                      adaHasil={Boolean(siswaApi?.heart)}
+                      memuat={family.loading}
+                    />
+                  ) : null
+                }
                 gim={gim}
                 onDunia={() => setGimBuka("misi")}
                 aspekBaik={aspekBaik}
@@ -471,12 +506,11 @@ export default function Remaja() {
               onTutup={() => setAspekBuka(null)}
               onMisi={() => buka("misi")}
               hasil={hasilHeart}
-              daftarMisi={SEMUA_MISI}
-              saranInstrumen={saranAspekDariInstrumen(
-                instrumen.mentah,
-                aspekBuka,
-                hasilHeart.aspek?.[aspekBuka]?.status,
-              )}
+              daftarMisi={[...SEMUA_MISI, ...langkahChecklist]}
+              saranInstrumen={
+                hasilHeart.aspek?.[aspekBuka]?.langkah ||
+                saranAspekDariInstrumen(instrumen.mentah, aspekBuka, hasilHeart.aspek?.[aspekBuka]?.status)
+              }
             />
           )}
 
@@ -939,6 +973,8 @@ function Misi({
   misiSelesai,
   onMisi,
   nMisi,
+  totalMisi,
+  checklist = null,
   gim,
   onDunia,
   aspekBaik = ASPEK_BAIK,
@@ -955,7 +991,7 @@ function Misi({
   return (
     <div className="rj-isi">
       <div className="rj-hasilatas">
-        <p className="rj-label">{`${nMisi} dari ${semua.length || 1} misi personal beres`}</p>
+        {totalMisi > 0 && <p className="rj-label">{`${nMisi} dari ${totalMisi} misi beres`}</p>}
         <h2 className="rj-judulbesar kiri">Misi dan perkembanganmu</h2>
       </div>
 
@@ -971,6 +1007,7 @@ function Misi({
         </span>
         <Ikon nama="kanan" size={20} />
       </button>
+      {checklist}
       <p className="rj-ket rj-misiket">
         <span className="rj-tagmisi personal">Misi personal</span>
         Tindak lanjut hasil Screening HEART-mu. Tiap misi beres +2 keping, semua beres bonus +5 keping di Sekolah PROTEKSI.

@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, KepalaLaci, Laci, MuatLayar } from "../komponen";
 import { cariLayar } from "../layarProteksi";
-import { ALUR } from "../bersama/alur";
+import { ALUR, langkahBaku } from "../bersama/alur";
 import { HEART, RINGKAS_SEKOLAH } from "../bersama/heart";
 import {
   KINERJA_KASUS,
@@ -14,6 +14,7 @@ import {
   hitungTindakLanjut,
   isiCegah,
   isiKejadian,
+  JUMLAH_BELUM,
   kalimatPembuka,
   pengingat,
 } from "./ringkasanData";
@@ -116,7 +117,8 @@ function UbinAlur({ alur }) {
 function PanelAlur({ alur, isi, kaki, onRinci, ket }) {
   const def = ALUR[alur];
   const idJudul = useId();
-  const kunci = def.langkah.filter((l) => LANGKAH_KUNCI[alur].includes(l.id));
+  const { peran } = useProteksi();
+  const kunci = langkahBaku(alur, peran).filter((l) => LANGKAH_KUNCI[alur].includes(l.id));
 
   return (
     <section className={`card alurPanel ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`} aria-labelledby={idJudul}>
@@ -145,11 +147,12 @@ function PanelAlur({ alur, isi, kaki, onRinci, ket }) {
 /** Laci rincian satu alur: semua langkah bernomor, masing-masing bisa diklik ke layar tujuannya. */
 function LaciAlur({ alur, isi, kaki, onTutup }) {
   const def = ALUR[alur];
+  const { peran } = useProteksi();
   return (
     <Laci label={`Semua langkah ${def.nama.toLowerCase()}`} labelTutup="Tutup rincian alur" onTutup={onTutup} lebar={460}>
       <KepalaLaci awal={<UbinAlur alur={alur} />} judul={def.nama} sub={def.ringkas} onTutup={onTutup} />
       <ol className={`lgDaftar lgBernomor ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`}>
-        {def.langkah.map((l, i) => (
+        {langkahBaku(alur, peran).map((l, i) => (
           <BarisLangkah key={l.id} l={l} x={isi[l.id]} no={i + 1} />
         ))}
       </ol>
@@ -214,13 +217,13 @@ export default function Ringkasan() {
         })
     : null;
   const kelasBelum = (heartApi.perKelas || []).filter((k) => (k.belum || 0) > 0).sort((a, b) => b.belum - a.belum);
-  const keputusan = daftarKeputusan(tindak, live
-    ? {
-        kasusMendesak: kasusMendesak || [],
-        belumScreening: Math.max(0, (r.total || 0) - (r.terpetakan || 0)),
-        kelasBelum,
-      }
-    : undefined);
+  const belumScreening = live ? Math.max(0, (r.total || 0) - (r.terpetakan || 0)) : JUMLAH_BELUM;
+  const keputusan = daftarKeputusan(tindak, live ? { kasusMendesak: kasusMendesak || [], belumScreening, kelasBelum } : undefined);
+  const pembuka = kalimatPembuka({
+    kasus: live ? kasusMendesak.length : keputusan.filter((k) => k.id !== "skrining").length,
+    menunggu: tindak.menunggu,
+    belumScreening,
+  });
   const isiPengingat = pengingat(tindak);
   const kinerjaAktif = live ? (dasbor.kasus?.aktif ?? 0) : (dasbor.kasus?.aktif ?? KINERJA_KASUS.aktif);
   const ket = ketAlur(kinerjaAktif);
@@ -335,7 +338,7 @@ export default function Ringkasan() {
         <div>
           <p className="eyebrow">Ringkasan sekolah · {live ? tanggalPanjang() : TANGGAL}</p>
           <h1 className="h1">{salam}, {namaTampil}</h1>
-          <p className="lead">{kalimatPembuka(tindak)}</p>
+          <p className="lead">{pembuka}</p>
         </div>
         {!live && (
           <div className="tbtns">

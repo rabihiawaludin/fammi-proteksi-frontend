@@ -18,7 +18,7 @@ import { BilahKembali } from "./OrangTuaBagian";
 import NavMelayang from "../bersama/NavMelayang";
 import DialogVideo from "../bersama/DialogVideo";
 import { apiAktif, apiBuatKasus, apiKirimKasusPesan, apiKirimScreening, apiSimpanPantau } from "../api/client";
-import { mapLaporanDariApi, mapLaporanKeluargaDariApi, saranAspekDariInstrumen } from "../api/mapData";
+import { mapLaporanDariApi, mapLaporanKeluargaDariApi } from "../api/mapData";
 import { useFamilyHome } from "../api/useFamilyHome";
 import { useHeartInstruments } from "../api/useHeartInstruments";
 import MenuAkun from "../bersama/MenuAkun";
@@ -104,7 +104,7 @@ export default function OrangTua() {
     (!modeDemo && stafSekolah?.find((s) => s.ui === "walas")?.nama) || WALI_DEMO;
   const namaBk =
     (!modeDemo && stafSekolah?.find((s) => s.ui === "bk")?.nama) || "Guru BK";
-  // Instrumen ortu usia SD (Raka ~7 th). Versi/usia bisa diganti nanti dari tanggal lahir.
+  // Formulir screening ortu. Versi Orangtua Remaja hanya teks bacaan ("Saya ..." diisi anaknya), bukan formulir.
   const instrumen = useHeartInstruments({
     versi: "ortu_4_10",
     usia: "7-10",
@@ -675,11 +675,7 @@ export default function OrangTua() {
                   tugasRumah={tugasRumah}
                   tugasSekolah={tugasSekolah}
                   laporan={laporanHeart}
-                  saranInstrumen={saranAspekDariInstrumen(
-                    instrumen.mentah,
-                    aspek,
-                    laporanHeart.aspek?.[aspek]?.status,
-                  )}
+                  saranInstrumen={laporanHeart.aspek?.[aspek]?.langkah || null}
                 />
               </>
             )}

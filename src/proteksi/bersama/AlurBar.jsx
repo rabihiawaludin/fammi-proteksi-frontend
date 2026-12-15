@@ -1,6 +1,6 @@
 import { useProteksi } from "../konteks";
 import { Ikon } from "../komponen";
-import { ALUR } from "./alur";
+import { ALUR, langkahUntuk } from "./alur";
 import s from "./alur.module.css";
 
 /**
@@ -10,10 +10,11 @@ import s from "./alur.module.css";
  * bawaan, dipakai layar yang menangani langkahnya sendiri (Kasus menyaring antreannya).
  */
 export default function AlurBar({ alur, aktif, hitung, onLangkah }) {
-  const { pindah } = useProteksi();
+  const { pindah, peran } = useProteksi();
   const def = ALUR[alur];
   if (!def) return null;
-  const nAktif = def.langkah.findIndex((l) => l.id === aktif);
+  const langkah = langkahUntuk(alur, peran);
+  const nAktif = langkah.findIndex((l) => l.id === aktif);
 
   return (
     <nav className={`${s.alur} ${alur === "kejadian" ? s.kejadian : s.cegah}`} aria-label={def.nama}>
@@ -22,7 +23,7 @@ export default function AlurBar({ alur, aktif, hitung, onLangkah }) {
         {def.nama}
       </span>
       <ol className={s.daftar}>
-        {def.langkah.map((l, i) => {
+        {langkah.map((l, i) => {
           const sekarang = l.id === aktif;
           const lewat = nAktif > -1 && i < nAktif;
           const angka = hitung?.[l.id];
@@ -41,7 +42,7 @@ export default function AlurBar({ alur, aktif, hitung, onLangkah }) {
                 <span className={s.label}>{l.label}</span>
                 {angka != null && <span className={s.hitung}>{angka}</span>}
               </button>
-              {i < def.langkah.length - 1 && <Ikon nama="kanan" size={16} className={s.panah} />}
+              {i < langkah.length - 1 && <Ikon nama="kanan" size={16} className={s.panah} />}
             </li>
           );
         })}

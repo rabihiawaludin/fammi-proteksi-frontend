@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu } from "../komponen";
 import { cariLayar } from "../layarProteksi";
-import { ALUR } from "../bersama/alur";
+import { ALUR, langkahBaku } from "../bersama/alur";
 import css from "./PetaAlur.module.css";
 
 /*
@@ -214,6 +214,7 @@ function Jalur({ alur }) {
   const def = ALUR[alur];
   const idJudul = useId();
   const kejadian = alur === "kejadian";
+  const { peran } = useProteksi();
 
   return (
     <section
@@ -233,7 +234,7 @@ function Jalur({ alur }) {
         </div>
       </div>
       <ol className="jalurLangkah">
-        {def.langkah.map((l, i) => (
+        {langkahBaku(alur, peran).map((l, i) => (
           <Langkah key={l.id} l={l} no={i + 1} />
         ))}
       </ol>

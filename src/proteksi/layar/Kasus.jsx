@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaLaci, Laci, MuatLayar, Segmen } from "../komponen";
 import AlurBar from "../bersama/AlurBar";
-import { ALUR, TAHAP_KASUS } from "../bersama/alur";
+import { ALUR, bolehLapor, TAHAP_KASUS } from "../bersama/alur";
 import { PEMILIK } from "../bersama/tindakLanjut";
 import { useHeartSchoolApi } from "../api/useHeartSchoolApi";
 import {
@@ -284,12 +284,12 @@ export default function Kasus() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- permintaan sekali pakai, sengaja sesudah efek induk (lihat atas)
     if (aksi.jenis === "lapor") {
       // Jangan buka laci saat skeleton: tandai dulu, buka setelah memuat selesai.
-      if (memuat) laporMenungguRef.current = true;
-      else bukaLapor();
+      if (memuat) laporMenungguRef.current = bolehLapor(peran);
+      else if (bolehLapor(peran)) bukaLapor();
     } else if (aksi.jenis === "kasus" && daftar.some((c) => c.id === aksi.id)) bukaKasus(aksi.id);
     else if (aksi.jenis === "tahap" && TAHAP_KASUS.includes(aksi.id)) pilihSaring(aksi.id);
     aksiSelesai();
-  }, [aksi, aksiSelesai, bukaLapor, bukaKasus, pilihSaring, daftar, memuat]);
+  }, [aksi, aksiSelesai, bukaLapor, bukaKasus, pilihSaring, daftar, memuat, peran]);
 
   useEffect(() => {
     if (memuat || !laporMenungguRef.current) return;
@@ -327,7 +327,11 @@ export default function Kasus() {
   // Bilah alur: langkah yang menyala = saringan tahap yang aktif; angka = jumlah kasus per tahap.
   const aktifAlur = ALUR.kejadian.langkah.some((l) => l.id === saring) ? saring : null;
   const hitungAlur = Object.fromEntries(["triage", "tugas", "tangani", "pantau"].map((t) => [t, hitung(t)]));
-  const pilihLangkah = (l) => (l.id === "lapor" ? bukaLapor() : pilihSaring(l.id));
+  const pilihLangkah = (l) => {
+    if (l.id !== "lapor") pilihSaring(l.id);
+    else if (bolehLapor(peran)) bukaLapor();
+    else pilihSaring("aktif");
+  };
 
   // Lencana tab Kejadian mengikuti jumlah kasus aktif di layar ini.
   const jumlahAktif = hitung("aktif");
@@ -590,10 +594,12 @@ export default function Kasus() {
             <Ikon nama="jam" size={18} />
             Lihat aturan batas waktu
           </button>
-          <button type="button" className="btnp" onClick={bukaLapor}>
-            <Ikon nama="tambah" size={18} />
-            Lapor kejadian
-          </button>
+          {bolehLapor(peran) && (
+            <button type="button" className="btnp" onClick={bukaLapor}>
+              <Ikon nama="tambah" size={18} />
+              Lapor kejadian
+            </button>
+          )}
         </div>
       </section>
 
