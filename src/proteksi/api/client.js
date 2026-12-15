@@ -328,3 +328,24 @@ export async function apiGimMissions() {
 export async function apiGimDaerahSekolah() {
   return apiFetch("/api/v1/gim/daerah-sekolah");
 }
+
+export async function apiPesanWaSiswa() {
+  return apiFetch("/api/v1/pesan-wa/siswa");
+}
+
+export async function apiPesanWaTemplate() {
+  return apiFetch("/api/v1/pesan-wa/template");
+}
+
+export async function apiSimpanTemplateWa(tujuan, isi) {
+  return apiFetch(`/api/v1/pesan-wa/template/${tujuan}`, { method: "PUT", json: { isi } });
+}
+
+export async function apiHapusTemplateWa(tujuan) {
+  return apiFetch(`/api/v1/pesan-wa/template/${tujuan}`, { method: "DELETE" });
+}
+
+/** Isi pesan untuk satu siswa. Server bisa membuat sandi baru untuk [PASSWORD]. */
+export async function apiKirimWa({ student_id, tujuan, isi }) {
+  return apiFetch("/api/v1/pesan-wa/kirim", { method: "POST", json: { student_id, tujuan, isi } });
+}
