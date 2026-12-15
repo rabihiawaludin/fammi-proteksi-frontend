@@ -179,6 +179,15 @@ describe("mapLaporanKeluargaDariApi", () => {
   });
 });
 
+describe("langkah di laporan orang tua", () => {
+  it("memakai langkah dari server, bukan instrumen usia lain", () => {
+    const langkah = { pembuka: "Dari jawaban Ananda sendiri.", tindak_lanjut: ["Tahap 1: Ajak ngobrol."] };
+    const l = mapLaporanDariApi({ id: 4, aspek: [{ kode: "H", skor: 6, status: "perhatian", langkah }, { kode: "E", skor: 1, status: "baik" }] });
+    assert.deepEqual(l.aspek.hiperaktivitas.langkah, langkah);
+    assert.equal(l.aspek.emosional.langkah, null);
+  });
+});
+
 describe("mapHasilRemajaDariApi", () => {
   it("menyimpan saran remaja saat skor overlay", () => {
     const cadangan = {
@@ -198,6 +207,17 @@ describe("mapHasilRemajaDariApi", () => {
     assert.equal(h.aspek.emosional.skor, 8);
     assert.equal(h.aspek.emosional.status, "waspada");
     assert.deepEqual(h.aspek.emosional.coba, ["satu"]);
+    assert.equal(h.aspek.emosional.langkah, null);
+  });
+
+  it("membawa langkah dari jawaban siswa sendiri", () => {
+    const langkah = { pembuka: "Dari jawabanmu, kamu tenang.", tindak_lanjut: ["Tahap 1: Lanjutkan."] };
+    const h = mapHasilRemajaDariApi(
+      { id: 3, aspek: [{ kode: "H", skor: 2, status: "baik", langkah }] },
+      { aspek: { hiperaktivitas: { skor: 0, status: "baik" } } },
+      { proseCadangan: false },
+    );
+    assert.deepEqual(h.aspek.hiperaktivitas.langkah, langkah);
   });
 });
 

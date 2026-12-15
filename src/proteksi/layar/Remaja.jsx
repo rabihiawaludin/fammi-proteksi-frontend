@@ -472,11 +472,10 @@ export default function Remaja() {
               onMisi={() => buka("misi")}
               hasil={hasilHeart}
               daftarMisi={SEMUA_MISI}
-              saranInstrumen={saranAspekDariInstrumen(
-                instrumen.mentah,
-                aspekBuka,
-                hasilHeart.aspek?.[aspekBuka]?.status,
-              )}
+              saranInstrumen={
+                hasilHeart.aspek?.[aspekBuka]?.langkah ||
+                saranAspekDariInstrumen(instrumen.mentah, aspekBuka, hasilHeart.aspek?.[aspekBuka]?.status)
+              }
             />
           )}
 

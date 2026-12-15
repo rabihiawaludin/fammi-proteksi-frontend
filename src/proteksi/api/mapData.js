@@ -309,6 +309,7 @@ export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
       indikator: Array.isArray(row.indikator) && row.indikator.length ? row.indikator : cadInd,
       pendukung: Array.isArray(row.pendukung) && row.pendukung.length ? row.pendukung : cadPen,
       saran: Array.isArray(row.saran) && row.saran.length ? row.saran : cadSar,
+      langkah: row.langkah?.tindak_lanjut?.length ? row.langkah : null,
     };
   }
 
@@ -491,6 +492,8 @@ export function mapHasilRemajaDariApi(heart, cadangan, opsi = {}) {
             ? aspek[id].coba
             : [],
       pertahanin: row.pertahanin || (proseCadangan ? aspek[id].pertahanin : "") || "",
+      // Langkah dari jawaban siswa sendiri (versi Remaja), dipilih server.
+      langkah: row.langkah?.tindak_lanjut?.length ? row.langkah : null,
     };
   }
   if (!daftar.length && heart.skor) {
