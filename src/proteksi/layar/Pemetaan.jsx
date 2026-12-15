@@ -3,6 +3,7 @@ import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, KepalaLaci, Laci, MuatLayar } from "../komponen";
 import { ORANG } from "../layarProteksi";
 import AlurBar from "../bersama/AlurBar";
+import { nomorLangkah } from "../bersama/alur";
 import { HEART, metaStatus } from "../bersama/heart";
 import { HurufHeart, PetaHati, PilStatus } from "../bersama/HeartKecil";
 import { BatangTumpuk, Donat, KolomKelas, Legenda } from "../bersama/Grafik";
@@ -53,6 +54,7 @@ function cocokStatus(a, saring) {
  */
 export default function Pemetaan() {
   const { peran, pindah, modeDemo } = useProteksi();
+  const eyebrow = `Alur pencegahan · Langkah ${nomorLangkah("cegah", "hasil", peran)}`;
   const walas = peran === "walas";
   const [pilihKelas, setPilihKelas] = useState(SEMUA);
   const [cari, setCari] = useState("");
@@ -190,7 +192,7 @@ export default function Pemetaan() {
       <div className={`isi ${css.layar}`}>
         <AlurBar alur="cegah" aktif="hasil" />
         <MuatLayar
-          eyebrow="Alur pencegahan · Langkah 2"
+          eyebrow={eyebrow}
           judul="Hasil HEART"
           lead="Memuat hasil HEART..."
           baris={5}
@@ -205,7 +207,7 @@ export default function Pemetaan() {
         <AlurBar alur="cegah" aktif="hasil" />
         <section className="titlerow">
           <div>
-            <p className="eyebrow">Alur pencegahan · Langkah 2</p>
+            <p className="eyebrow">{eyebrow}</p>
             <h1 className="h1">Hasil HEART</h1>
             <p className="lead">{heartApi.error}</p>
           </div>
@@ -220,7 +222,7 @@ export default function Pemetaan() {
 
       <section className="titlerow">
         <div>
-          <p className="eyebrow">Alur pencegahan · Langkah 2</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1 className="h1" data-judul-layar>
             Hasil HEART
           </h1>

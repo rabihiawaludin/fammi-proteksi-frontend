@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
 import { useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
-import { cariLayar, LAYAR, ORANG, PERAN, TAB } from "./layarProteksi";
-import { TAB_PERAN } from "./api/AuthContext";
+import { cariLayar, LAYAR, layarMerek, ORANG, PANDUAN_DI_AKUN, PERAN, TAB, tabUntuk } from "./layarProteksi";
 import { useAuth } from "./api/AuthContext";
 import dasar from "./proteksi.module.css";
 import { PerisaiSekolah } from "./gim/GambarGim";
@@ -44,7 +43,8 @@ export default function ProteksiHeader() {
   const tabAktif = cariLayar(layar)?.tab;
   // Live: hanya angka dari layar Kasus (setHitungKasus). Jangan jatuh ke hitungan contoh.
   const jumlahKasus = hitungKasus ?? (modeDemo ? HITUNG_KASUS_AWAL : null);
-  const tabs = modeDemo ? TAB : TAB.filter((t) => (TAB_PERAN[peran] || []).includes(t.id));
+  const tabs = modeDemo ? TAB : tabUntuk(peran);
+  const tujuanMerek = layarMerek(peran);
 
   const milikSaya = notifikasi.filter((n) => n.peran === peran);
   const belumDibaca = milikSaya.filter((n) => !n.dibaca).length;
@@ -80,12 +80,13 @@ export default function ProteksiHeader() {
       >
         <div className="hkiri">
           {/* Lencana Sekolah PROTEKSI hidup (sama dengan ujung peta gim keluarga) sebagai logo merek,
-              jadi statusnya terlihat di semua layar sekolah; ketuk untuk membuka Gerakan. */}
+              jadi statusnya terlihat di semua layar sekolah; ketuk untuk membuka Gerakan
+              (wali kelas: Hasil HEART). */}
           <button
             type="button"
             className={`hmerek s-${gerakan.skin}`}
-            onClick={() => pilih("gerakan")}
-            aria-label={`Sekolah PROTEKSI, ${gerakan.status.label}. Buka Gerakan`}
+            onClick={() => pilih(tujuanMerek)}
+            aria-label={`Sekolah PROTEKSI, ${gerakan.status.label}. Buka ${tujuanMerek === "pemetaan" ? "Hasil HEART" : "Gerakan"}`}
             title={`Sekolah PROTEKSI: ${gerakan.status.label}`}
           >
             <PerisaiSekolah skin={gerakan.skin} ukuran={30} />
@@ -208,6 +209,16 @@ export default function ProteksiHeader() {
             {!modeDemo && buka === "akun" && (
               <nav id="sp-akun" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 240 }} aria-label="Akun">
                 <span className="ddl">{user?.username || authUser?.username}</span>
+                {PANDUAN_DI_AKUN.includes(peran) && (
+                  <button
+                    type="button"
+                    className={`navitem${layar === "alur" ? " active" : ""}`}
+                    aria-current={layar === "alur" ? "page" : undefined}
+                    onClick={() => pilih("alur")}
+                  >
+                    Panduan
+                  </button>
+                )}
                 <button
                   type="button"
                   className="navitem"

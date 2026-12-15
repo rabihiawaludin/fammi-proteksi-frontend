@@ -35,6 +35,23 @@ export const ALUR = {
   },
 };
 
+/** Urutan langkah yang berbeda untuk satu peran di bilah alur. */
+const URUTAN_PERAN = {
+  walas: { cegah: ["hasil", "checklist", "skrining", "tindak"] },
+};
+
+/** Langkah satu alur, urut sesuai peran. */
+export function langkahUntuk(alur, peran) {
+  const langkah = ALUR[alur].langkah;
+  const urutan = URUTAN_PERAN[peran]?.[alur];
+  return urutan ? urutan.map((id) => langkah.find((l) => l.id === id)) : langkah;
+}
+
+/** Nomor langkah di bilah alur peran ini, mulai dari 1. */
+export function nomorLangkah(alur, id, peran) {
+  return langkahUntuk(alur, peran).findIndex((l) => l.id === id) + 1;
+}
+
 export const ALUR_IDS = Object.keys(ALUR);
 
 /** Id tahap antrean kasus yang wajib dikenali layar Kasus (empat langkah alur kejadian + selesai). */
