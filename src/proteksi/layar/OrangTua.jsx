@@ -22,22 +22,8 @@ import { mapLaporanDariApi, mapLaporanKeluargaDariApi, saranAspekDariInstrumen }
 import { useFamilyHome } from "../api/useFamilyHome";
 import { useHeartInstruments } from "../api/useHeartInstruments";
 import MenuAkun from "../bersama/MenuAkun";
-
-/** Video Fammi untuk orang tua: inti skrining HEART. */
-const VIDEO_ORTU = "hDmkFaquRso";
 import { awalKecil, kelas, useFokusBerganti } from "./OrangTuaAlat";
-
-/**
- * Jawaban penilaian awal untuk antrean sekolah menurut tingkat laporan orang tua, sehingga usulan
- * tingkat di layar Kasus (tingkatDari di kasusData.js) sama: Darurat = ada bahaya saat ini, Tinggi =
- * kekerasan fisik, Sedang = berulang.
- */
-const JAWABAN_TINGKAT = {
-  Darurat: [2, 0, 0, 0, 0, 0],
-  Tinggi: [0, 0, 2, 0, 0, 0],
-  Sedang: [0, 0, 0, 2, 0, 0],
-  Rendah: [0, 0, 0, 0, 0, 0],
-};
+import { JAWABAN_TINGKAT } from "./kasusData";
 import {
   ANAK,
   ASPEK_UTAMA,
@@ -56,6 +42,8 @@ import {
   rutinOrtu,
 } from "./orangTuaData";
 
+/** Video Fammi untuk orang tua: inti skrining HEART. */
+const VIDEO_ORTU = "hDmkFaquRso";
 /** Ponsel ini selalu milik Ibu Dewi, apa pun sudut pandang yang dipilih di header. */
 const PERAN_PONSEL = "ortu";
 const LAMA_TOAST = 3200;
@@ -413,6 +401,7 @@ export default function OrangTua() {
     // Mode aplikasi: kirim ke API; tetap tampil di Laporanku.
     if (apiAktif() && !modeDemo) {
       try {
+        const tingkatUsulan = tingkat || "Sedang";
         const res = await apiBuatKasus({
           topik: jenis || judul,
           uraian: uraianCerita,
@@ -421,18 +410,19 @@ export default function OrangTua() {
           siswa_id: anakApi?.id || null,
           siswa_nama: namaSiswa || null,
           siswa_kelas: kelasAnak,
-          tingkat_usulan: tingkat || "Sedang",
+          tingkat_usulan: tingkatUsulan,
+          cek_awal: { jawaban: JAWABAN_TINGKAT[tingkatUsulan] || JAWABAN_TINGKAT.Sedang },
           kanal: sumber === "mode cerita anak" ? "cerita_anak" : "lapor_aman",
           anonim: Boolean(tanpaNama),
         });
         const laporan = mapLaporanKeluargaDariApi({
           ...res,
           topik: judul,
-          tingkat_usulan: tingkat || res.tingkat_usulan,
+          tingkat_usulan: tingkatUsulan || res.tingkat_usulan,
         });
         setLaporanBaru((d) => [laporan, ...d]);
         if (sumber !== "mode cerita anak") kirimGim({ jenis: "laporTerkirim" });
-        if (typeof family.muatUlang === "function") family.muatUlang();
+        if (typeof family.muatUlang === "function") family.muatUlang({ diam: true });
         tampilkanToast(`Terkirim. Kode ${laporan.kode}`);
         return laporan;
       } catch (err) {
@@ -734,6 +724,7 @@ export default function OrangTua() {
                 onLapor={() => mulaiAlur("lapor")}
                 tampilkanToast={tampilkanToast}
                 live={live}
+                memuat={live && family.loading && laporanBaru.length === 0}
                 namaAnak={namaAnak}
                 bisaPesan={Boolean(pesanKasusId)}
                 kodePesan={

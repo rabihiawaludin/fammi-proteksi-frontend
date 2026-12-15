@@ -469,7 +469,10 @@
   text-decoration: none;
 }
 .scope :global .btnp:hover { background: var(--sp-ungu-tekan); color: var(--sp-putih); }
+.scope :global .btnp:disabled,
 .scope :global .btnp.off { background: #E9E6EF; color: var(--sp-tinta-2); cursor: not-allowed; }
+.scope :global .btnp:disabled { display: inline-flex; align-items: center; gap: 8px; }
+.scope :global .ghost:disabled { opacity: 0.55; cursor: not-allowed; }
 .scope :global .abtn {
   display: inline-flex;
   align-items: center;

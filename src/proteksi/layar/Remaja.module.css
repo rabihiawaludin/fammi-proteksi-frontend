@@ -465,6 +465,32 @@
 .layar :global .rj-kode b { font-size: 18px; letter-spacing: 0.08em; color: var(--rj-utama); }
 .layar :global .rj-daftarlapor { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .layar :global .rj-daftarlapor li { flex-direction: row; align-items: center; gap: 12px; padding: 16px; }
+.layar :global .rj-skel { flex-direction: column; align-items: stretch; gap: 8px; }
+.layar :global .rj-skelbatang {
+  display: block;
+  height: 12px;
+  width: 72%;
+  border-radius: 8px;
+  background: var(--sp-abu);
+  animation: rjDenyut 1.1s ease-in-out infinite;
+}
+.layar :global .rj-skelbatang.pendek { width: 48%; height: 10px; }
+.layar :global .rj-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: rjPutar 0.7s linear infinite;
+  flex: none;
+}
+@keyframes rjDenyut {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes rjPutar {
+  to { transform: rotate(360deg); }
+}
 
 /* ---------- toast ---------- */
 .layar :global .rj-toastwadah {
@@ -500,6 +526,8 @@
 .layar :global .rj-input:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .layar :global .rj-skelbatang,
+  .layar :global .rj-spin { animation: none; }
   .layar :global .rj-kartu,
   .layar :global .rj-ikonbesar,
   .layar :global .rj-skorbar span,

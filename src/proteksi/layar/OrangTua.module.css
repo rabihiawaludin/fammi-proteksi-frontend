@@ -247,6 +247,32 @@
 .layar :global .hp-btnp:hover { background: var(--sp-ungu-tekan); }
 /* Tetap bisa ditekan (memunculkan toast penjelasan), jadi ditandai aria-disabled, bukan disabled. */
 .layar :global .hp-btnp.hp-off { background: var(--sp-abu-3); color: var(--sp-tinta-2); cursor: not-allowed; }
+.layar :global .hp-btnp:disabled { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.layar :global .hp-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: hpPutar 0.7s linear infinite;
+  flex: none;
+}
+.layar :global .hp-skeldaftar { display: flex; flex-direction: column; gap: 12px; }
+.layar :global .hp-skel { display: flex; flex-direction: column; gap: 8px; }
+.layar :global .hp-skelbatang {
+  display: block;
+  height: 12px;
+  width: 70%;
+  border-radius: 8px;
+  background: var(--sp-abu);
+  animation: hpDenyut 1.1s ease-in-out infinite;
+}
+.layar :global .hp-skelbatang.pendek { width: 44%; height: 10px; }
+@keyframes hpPutar { to { transform: rotate(360deg); } }
+@keyframes hpDenyut {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
 .layar :global .hp-ghost {
   border: 0;
   background: var(--sp-putih);
@@ -429,7 +455,9 @@
 .layar :global .hp-jawabb.hp-on { background: var(--sp-ungu); color: var(--sp-putih); }
 .layar :global .hp-jawabb:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .layar :global .hp-bk { animation: none; }
+  .layar :global .hp-bk,
+  .layar :global .hp-spin,
+  .layar :global .hp-skelbatang { animation: none; }
 }
 
 .layar :global .hp-sublabel { margin: 8px 4px 8px; font-size: 14px; font-weight: 600; color: var(--sp-tinta-2); }

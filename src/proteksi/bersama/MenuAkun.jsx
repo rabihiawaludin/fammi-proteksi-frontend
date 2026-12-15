@@ -56,7 +56,7 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
             }}
           >
             <Ikon nama="gembok" size={18} />
-            Ganti sandi
+            Ganti passcode
           </button>
           <button
             type="button"
