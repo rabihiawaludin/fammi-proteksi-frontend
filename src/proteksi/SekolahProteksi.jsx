@@ -18,6 +18,7 @@ import {
 import { mapChecklistDariApi, mapNotifikasiDariApi } from "./api/mapData";
 import { NOTIFIKASI_AWAL } from "./bersama/notifikasi";
 import { CENTANG_AWAL } from "./bersama/tindakLanjut";
+import { AWALAN_TAHAP_REMAJA } from "./bersama/tahapHeart";
 import { PANTAU_RAKA, titikBaru } from "./bersama/pantau";
 import { awalKeluarga, keluargaReducer, timpaMisiCms } from "./gim/gimAturan";
 import { setOrangKasusNetral, setStafKasus } from "./layar/kasusData";
@@ -264,9 +265,10 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
     }
 
     // Tahap saran HEART / butir rumah baru: buat (upsert) di server lalu simpan status centang.
+    const tahapSiswa = String(id).startsWith(AWALAN_TAHAP_REMAJA);
     const butuhBuat =
       butir &&
-      (String(id).startsWith("ortu-tahap-") || (butir.oleh === "ortu" && !butir.dariApi));
+      (tahapSiswa || String(id).startsWith("ortu-tahap-") || (butir.oleh === "ortu" && !butir.dariApi));
     if (!butuhBuat) return;
 
     apiBuatChecklist({
@@ -275,9 +277,9 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
       anak: butir.anak || null,
       aspek: butir.aspek || null,
       alur: butir.alur || "cegah",
-      oleh: "ortu",
+      oleh: tahapSiswa ? "remaja" : "ortu",
       ritme: butir.ritme || "mingguan",
-      sumber: butir.sumber || "Pendampingan di rumah",
+      sumber: butir.sumber || (tahapSiswa ? "Tindak lanjut siswa" : "Pendampingan di rumah"),
       kode: id,
       selesai,
     })

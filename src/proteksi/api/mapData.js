@@ -492,6 +492,7 @@ export function mapHasilRemajaDariApi(heart, cadangan, opsi = {}) {
             ? aspek[id].coba
             : [],
       pertahanin: row.pertahanin || (proseCadangan ? aspek[id].pertahanin : "") || "",
+      saran: Array.isArray(row.saran) ? row.saran : [],
       // Langkah dari jawaban siswa sendiri (versi Remaja), dipilih server.
       langkah: row.langkah?.tindak_lanjut?.length ? row.langkah : null,
     };
