@@ -44,6 +44,30 @@ describe("mapKasusDariApi", () => {
     assert.equal(k.riwayat.length, 1);
   });
 
+  it("membawa waktu tanggapan, cek ulang, dan selesai dari server", () => {
+    const k = mapKasusDariApi({
+      id: 3,
+      kode: "KS-003",
+      tahap: "pantau",
+      tingkat: "Tinggi",
+      created_at: "2026-12-08T08:30:00+07:00",
+      respon_at: "2026-12-08T09:10:00+07:00",
+      pantau_at: "2026-12-09T10:00:00+07:00",
+      selesai_at: null,
+    });
+    assert.equal(k.tRespon - k.masuk, 40);
+    assert.match(k.tinjauLabel, /16 Des/);
+    assert.equal(mapKasusDariApi({ id: 4, tahap: "tangani", created_at: "2026-12-08T08:30:00+07:00" }).tRespon, null);
+  });
+
+  it("kasus terlapor staf tampil sebagai baris terkunci", () => {
+    const k = mapKasusDariApi({ id: 5, kode: "KS-005", tahap: "tugas", tingkat: "Darurat", terbatas: true, created_at: "2026-12-08T08:30:00+07:00" });
+    assert.equal(k.terbatas, true);
+    assert.equal(k.judul, "Kasus akses terbatas");
+    assert.equal(k.anakSingkat, "Akses terbatas");
+    assert.equal(k.tugas, null);
+  });
+
   it("tanpa uraian menandai detail belum dimuat", () => {
     const k = mapKasusDariApi({
       id: 1,

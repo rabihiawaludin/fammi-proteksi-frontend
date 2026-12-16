@@ -45,6 +45,7 @@ import {
   responBelum,
   setStafKasus,
   slaKasus,
+  teksKinerja,
   tetapkanTingkat,
   tingkatDari,
   tugaskan,
@@ -59,6 +60,7 @@ import {
   apiAktif,
   apiBuatKasus,
   apiDashboardSummary,
+  apiKasusKinerja,
   apiKasusList,
   apiKasusPesan,
   apiKasusShow,
@@ -491,6 +493,7 @@ export default function Kasus() {
         hasil_akhir: setelah.hasilAkhir || setelah.hasil_akhir || undefined,
         pj_user_id: pjAngka || pjDariStaf || undefined,
         pendukung_user_ids: pendukungIds,
+        respon: (c.tRespon == null && setelah.tRespon != null) || undefined,
         catatan_cek: catatan || undefined,
         cek_awal: setelah.jawaban ? { jawaban: setelah.jawaban } : undefined,
       })
@@ -726,7 +729,7 @@ export default function Kasus() {
       )}
       {laci === "aturan" && (
         <Laci label="Aturan batas waktu" labelTutup="Tutup aturan batas waktu" lebar={LEBAR_LACI} onTutup={tutupLaci}>
-          <AturanBatas onAtur={() => toast("Pengaturan acuan sekolah dibuka di jendela terpisah")} onTutup={tutupLaci} />
+          <AturanBatas live={live} onAtur={() => toast("Pengaturan acuan sekolah dibuka di jendela terpisah")} onTutup={tutupLaci} />
         </Laci>
       )}
     </div>
@@ -1535,7 +1538,24 @@ function FormLapor({
 }
 
 /** Isi laci Aturan batas waktu: tabel tingkat, catatan aturan, angka bulan ini, dan tombol acuan sekolah. */
-function AturanBatas({ onAtur, onTutup }) {
+function AturanBatas({ live, onAtur, onTutup }) {
+  const [kinerja, setKinerja] = useState(null);
+  const [gagal, setGagal] = useState(false);
+  useEffect(() => {
+    if (!live) return undefined;
+    let hidup = true;
+    apiKasusKinerja()
+      .then((k) => hidup && setKinerja(k))
+      .catch(() => hidup && setGagal(true));
+    return () => {
+      hidup = false;
+    };
+  }, [live]);
+  const angka = gagal
+    ? { rata: "Gagal dimuat", tepat: "Gagal dimuat" }
+    : live
+      ? teksKinerja(kinerja)
+      : { rata: "42 menit, semua tingkat sejak 19 Okt", tepat: "96%, 25 dari 26 tahap" };
   return (
     <>
       <KepalaLaci
@@ -1582,11 +1602,11 @@ function AturanBatas({ onAtur, onTutup }) {
       <dl className="dmeta angka">
         <div>
           <dt>Tanggapan pertama rata-rata</dt>
-          <dd>42 menit, semua tingkat sejak 19 Okt</dd>
+          <dd>{angka.rata}</dd>
         </div>
         <div>
           <dt>Tepat waktu</dt>
-          <dd>96%, 25 dari 26 tahap</dd>
+          <dd>{angka.tepat}</dd>
         </div>
       </dl>
       <div className="dfootbar">

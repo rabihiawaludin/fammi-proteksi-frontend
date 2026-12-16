@@ -183,6 +183,11 @@ export async function apiKasusShow(id) {
   return apiFetch(`/api/v1/kasus/${id}`);
 }
 
+/** Rata-rata tanggapan pertama dan ketepatan waktu satu sekolah. */
+export async function apiKasusKinerja() {
+  return apiFetch("/api/v1/kasus/kinerja");
+}
+
 export async function apiBuatKasus(payload) {
   return apiFetch("/api/v1/kasus", { method: "POST", json: payload });
 }

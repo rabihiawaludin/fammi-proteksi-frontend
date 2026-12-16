@@ -41,6 +41,7 @@ import {
   laporanBaru as buatLaporan,
   rutinOrtu,
 } from "./orangTuaData";
+import { rutinRumah } from "./checklistRumah";
 
 /** Video Fammi untuk orang tua: inti skrining HEART. */
 const VIDEO_ORTU = "hDmkFaquRso";
@@ -569,9 +570,7 @@ export default function OrangTua() {
     ? dariApiChecklist.filter((c) => c.oleh !== "ortu")
     : [...TUGAS_SEKOLAH, ...tambahanRaka.filter((c) => c.oleh !== "ortu")];
   // Live: jangan gabung PERTAHANKAN contoh Raka; hanya butir API + ritme.
-  const rutin = live
-    ? tugasRumah.map((b) => ({ ...b, ritme: b.ritme === "harian" || b.ritme === "mingguan" ? b.ritme : "mingguan" }))
-    : rutinOrtu(tugasRumah);
+  const rutin = live ? rutinRumah(laporanHeart, tugasRumah) : rutinOrtu(tugasRumah);
   const pantau = live ? pantauLive || {} : pantauRaka;
   const sudahCek = live ? cekLive : cekRaka;
 
@@ -648,6 +647,8 @@ export default function OrangTua() {
                 namaLiveGim={namaLiveGim}
                 laporanHeart={laporanHeart}
                 live={live}
+                memuat={live && family.loading}
+                sebut={live ? gim?.sebutOrtu || "" : "Ibu"}
               />
             )}
             {halaman === "heart" && (
@@ -706,7 +707,7 @@ export default function OrangTua() {
                 pantau={pantau}
                 sudahCek={sudahCek}
                 onJawabPantau={jawabPantau}
-                rutin={rutin}
+                rutin={live ? tugasRumah : rutin}
                 tugasSekolah={tugasSekolah}
                 namaAnak={namaAnak}
                 laporan={laporanHeart}
@@ -740,6 +741,7 @@ export default function OrangTua() {
                 tampilkanToast={tampilkanToast}
                 keAtas={keAtas}
                 namaOrtu={namaOrtu}
+                sebut={live ? gim?.sebutOrtu || "Anda" : "Ibu"}
                 pilihanAnak={
                   daftarAnak.length
                     ? daftarAnak.map((a) => (a.nama || "").split(/\s+/).filter(Boolean)[0] || a.nama)
@@ -768,6 +770,7 @@ export default function OrangTua() {
                 onKeluar={keluarAlur}
                 tampilkanToast={tampilkanToast}
                 keAtas={keAtas}
+                namaAnak={namaPendek}
               />
             )}
           </div>

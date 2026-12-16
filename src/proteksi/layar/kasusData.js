@@ -301,7 +301,7 @@ export function usulanTugasLive(tingkat, q, staf, kelas = null) {
   const kepsek = id(staf.find((s) => s.ui === "kepsek"));
   const walas = id(kelas ? staf.find((s) => s.ui === "walas" && (s.kelas || []).includes(kelas)) : null);
   const susun = (utama, ...lain) => ({ utama, pendukung: [...new Set(lain)].filter((x) => x && x !== utama) });
-  if (q[4] === 2) return susun(kepsek || bk, bk);
+  if (q[4] === 2) return susun(kepsek);
   if (tingkat === "Darurat") return susun(bk || kepsek, kepsek);
   if (tingkat === "Tinggi") return susun(walas || bk, bk);
   if (tingkat === "Sedang") return susun(bk || walas);
@@ -541,6 +541,16 @@ export const CATATAN_ATURAN = [
   "Pemantauan setelah rencana penanganan: tiap minggu selama 2 sampai 4 minggu. Kasus diselesaikan dengan catatan hasil.",
   "Pelapor, termasuk orang tua dan anak, melihat tahap dan perkiraan waktu, bukan catatan internal. Hari kerja Senin sampai Jumat.",
 ];
+
+/** Dua angka di laci Aturan batas waktu, dari balasan /kasus/kinerja. */
+export function teksKinerja(k) {
+  if (!k) return { rata: "Memuat...", tepat: "Memuat..." };
+  const sejak = k.sejak ? " sejak " + labelHari(menitDariIso(k.sejak)).replace(/^\S+ /, "") : "";
+  return {
+    rata: k.rata_menit == null ? "Belum ada tanggapan tercatat" : durasi(k.rata_menit) + ", semua tingkat" + sejak,
+    tepat: k.persen == null ? "Belum ada tahap yang selesai atau terlambat" : k.persen + "%, " + k.tepat + " dari " + k.tahap + " tahap",
+  };
+}
 
 // ---------- formulir Lapor kejadian ----------
 export const JENIS_KEJADIAN = [

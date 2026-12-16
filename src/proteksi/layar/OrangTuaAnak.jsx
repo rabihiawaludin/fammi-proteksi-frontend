@@ -14,7 +14,7 @@ import { GAMBAR_KEJADIAN, KEJADIAN_BAIK, ORANG_DIPERCAYA, WAJAH } from "./orangT
  * dan memberi tahu sekolah bila ceritanya untuk sekolah, lalu mengembalikan laporannya (atau null).
  * `onKeluar(pesan?)` menutup mode anak, dengan toast opsional.
  */
-export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas }) {
+export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas, namaAnak = "Raka" }) {
   const [hal, setHal] = useState(1);
   const [rasa, setRasa] = useState(null);
   const [kejadian, setKejadian] = useState(null);
@@ -76,8 +76,8 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
   function selesai() {
     onKeluar(
       keSekolah
-        ? `Cerita Raka terkirim ke sekolah sebagai laporan ${laporan?.kode || ""}. Hanya dibaca ${orang.sapaan} dan tim BK.`
-        : "Cerita Raka tersimpan untuk Ibu baca bersama.",
+        ? `Cerita ${namaAnak} terkirim ke sekolah sebagai laporan ${laporan?.kode || ""}. Hanya dibaca ${orang.sapaan} dan tim BK.`
+        : `Cerita ${namaAnak} tersimpan untuk dibaca bersama.`,
     );
   }
 
