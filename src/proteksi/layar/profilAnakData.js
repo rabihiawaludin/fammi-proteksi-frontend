@@ -5,6 +5,7 @@
  * memuat yang dipakai layar ini saja: tujuan dan jadwal evaluasi tindak lanjut, ringkasan kasus
  * KS-015, riwayat, dan penanda cepat di laci Catat pengamatan. Semua nama, tanggal, dan angka contoh.
  */
+import { labelTanggal } from "../bersama/tanggal.js";
 
 /** Tujuan tindak lanjut 4 minggu, tampil di laci Semua tindak lanjut. */
 export const TUJUAN = "Raka punya teman bermain dan merasa aman saat jam istirahat.";
@@ -15,11 +16,11 @@ export const TUJUAN_LIVE = "Anak merasa aman di sekolah dan punya dukungan saat 
 /** Jadwal evaluasi seluruh tindak lanjut: Guru BK mengevaluasi bersama orang tua, lalu skrining ulang. */
 export const EVALUASI = { tanggal: "Kamis, 3 Des", ket: "Evaluasi 4 minggu dan screening ulang HEART" };
 
-/** Evaluasi live: tanpa tanggal demo palsu. */
-export const EVALUASI_LIVE = {
-  tanggal: "Belum dijadwalkan",
-  ket: "Evaluasi 4 minggu dan screening ulang HEART (dijadwalkan Guru BK)",
-};
+/** Evaluasi live: tanggal dari rencana yang disimpan sekolah, bila sudah ada. */
+export function evaluasiLive(rencana) {
+  if (!rencana?.evaluasi_at) return { tanggal: "Belum dijadwalkan", ket: "Evaluasi bersama orang tua" };
+  return { tanggal: labelTanggal(rencana.evaluasi_at), ket: `Evaluasi bersama orang tua, disusun ${rencana.oleh || "Guru BK"}` };
+}
 
 /** Tanggal hari ini di demo, dipakai entri riwayat baru. */
 export const HARI_INI = "Rabu, 11 Nov";

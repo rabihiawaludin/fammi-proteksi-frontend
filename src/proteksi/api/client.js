@@ -241,6 +241,11 @@ export async function apiScreeningWalas(params = {}) {
   return apiFetch(`/api/v1/heart/screening-walas${q}`);
 }
 
+/** Simpan rencana tindak lanjut satu hasil HEART: butir dan jadwal evaluasi. */
+export async function apiSimpanRencana(heartId, payload) {
+  return apiFetch(`/api/v1/heart/results/${heartId}/tindak-lanjut`, { method: "POST", json: payload });
+}
+
 export async function apiSiswa(params = {}) {
   const sp = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {

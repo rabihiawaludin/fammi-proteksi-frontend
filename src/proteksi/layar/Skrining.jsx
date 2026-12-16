@@ -3,7 +3,7 @@ import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, MuatLayar } from "../komponen";
 import AlurBar from "../bersama/AlurBar";
 import { nomorLangkah } from "../bersama/alur";
-import { HEART, RINGKAS_SEKOLAH } from "../bersama/heart";
+import { RINGKAS_SEKOLAH } from "../bersama/heart";
 import { checklistAnak } from "../bersama/tindakLanjut";
 import {
   ASPEK_TERATAS,
@@ -32,28 +32,19 @@ import {
   LaciTindakLanjut,
 } from "./SkriningLaci";
 import { Cincin } from "../bersama/Grafik";
-import { useHeartSchoolApi } from "../api/useHeartSchoolApi";
-import { apiAktif, apiScreeningWalas } from "../api/client";
+import { catatRencanaHeart, useHeartSchoolApi } from "../api/useHeartSchoolApi";
+import { apiAktif, apiBuatPendamping, apiPendamping, apiScreeningWalas, apiSimpanRencana } from "../api/client";
 import { ORANG } from "../layarProteksi";
+import {
+  aspekTeratasLive,
+  barisAnakLive,
+  hasilKelasLive,
+  kunciAnak,
+  penerimaRencana,
+  pilihanEvaluasi,
+  tandaBahayaLive,
+} from "./skriningLive";
 import css from "./Skrining.module.css";
-
-/** Objek status HEART → kode lima huruf (b/p/w) yang dipakai baris Skrining. */
-function heartKeKode(heart) {
-  const map = { baik: "b", perhatian: "p", waspada: "w" };
-  return HEART.map((a) => map[heart?.[a.id]] || "b").join("");
-}
-
-function anakDariApiKeBaris(a) {
-  return {
-    nama: a.nama,
-    kelas: a.kelas,
-    heart: heartKeKode(a.heart),
-    studentId: a.studentId || null,
-    tindak: { jenis: "belum" },
-    minggu: 1,
-    catatan: "Pantau dan susun tindak lanjut bila perlu.",
-  };
-}
 
 const PENGANTAR = {
   waspada: "Guru BK menyusun tindak lanjut bersama wali kelas dan orang tua.",
@@ -88,6 +79,7 @@ export default function Skrining() {
   const live = !modeDemo;
   const heartApi = useHeartSchoolApi({ enabled: live });
   const [tandaApi, setTandaApi] = useState([]);
+  const [pendamping, setPendamping] = useState(() => new Map());
   const namaBk = user?.name || ORANG.bk?.nama || "Guru BK";
 
   useEffect(() => {
@@ -99,24 +91,16 @@ export default function Skrining() {
     apiScreeningWalas()
       .then((res) => {
         if (!hidup) return;
-        const rows = (res?.data || [])
-          .filter((r) => r.tanda_bahaya)
-          .map((r) => ({
-            nama: r.anak || "Tanpa nama",
-            kelas: r.kelas || "-",
-            butir: 0,
-            sumber: "Wali kelas",
-            kasus: null,
-            tingkat: "Tinggi",
-            oleh: "Guru BK",
-            selesai: false,
-            studentId: r.student_id || null,
-          }));
-        setTandaApi(rows);
+        setTandaApi(tandaBahayaLive(res?.data));
       })
       .catch(() => {
         if (hidup) setTandaApi([]);
       });
+    apiPendamping()
+      .then((res) => {
+        if (hidup) setPendamping(new Map((res?.data || []).map((p) => [p.student_id, { buddy: p.buddy, sejak: p.sejak }])));
+      })
+      .catch(() => {});
     return () => {
       hidup = false;
     };
@@ -127,12 +111,12 @@ export default function Skrining() {
   const apiRingkas = heartApi.ringkas;
   const perKelasApi = heartApi.perKelas || [];
   const waspadaLive = useMemo(
-    () => (pakaiApi ? apiAnak.filter((a) => a.status === "waspada").map(anakDariApiKeBaris) : WASPADA),
-    [pakaiApi, apiAnak],
+    () => (pakaiApi ? apiAnak.filter((a) => a.status === "waspada").map((a) => barisAnakLive(a, pendamping)) : WASPADA),
+    [pakaiApi, apiAnak, pendamping],
   );
   const perhatianLive = useMemo(
-    () => (pakaiApi ? apiAnak.filter((a) => a.status === "perhatian").map(anakDariApiKeBaris) : PERHATIAN),
-    [pakaiApi, apiAnak],
+    () => (pakaiApi ? apiAnak.filter((a) => a.status === "perhatian").map((a) => barisAnakLive(a, pendamping)) : PERHATIAN),
+    [pakaiApi, apiAnak, pendamping],
   );
   const waspadaBelumLive = useMemo(
     () => waspadaLive.filter((a) => a.tindak?.jenis === "belum"),
@@ -152,6 +136,14 @@ export default function Skrining() {
   const kelasBelumLive = pakaiApi
     ? perKelasApi.filter((k) => (k.belum || 0) > 0).map((k) => ({ kelas: k.kelas, wali: k.wali, anak: k.anak, ortu: k.terpetakan, walas: k.terpetakan }))
     : KELAS_WALAS_BELUM;
+
+  const teratas = pakaiApi ? aspekTeratasLive(ringkasLive) : ASPEK_TERATAS;
+  const waliAnak = (a) => a.wali || WALI[a.kelas] || "Wali kelas";
+  /** Teman sekelas berstatus Aman yang bisa dipilih jadi pendamping. */
+  const calonPendamping = (a) =>
+    pakaiApi
+      ? apiAnak.filter((x) => x.kelas === a.kelas && x.status === "baik" && x.studentId !== a.studentId).map((x) => x.nama)
+      : a.calonBuddy || [];
 
   const DAFTAR = [
     { id: "waspada", label: `Perlu Perhatian Lebih (${waspadaLive.length})` },
@@ -197,13 +189,12 @@ export default function Skrining() {
     );
   }
 
-  function simpanTindak(anak, hasil) {
-    simpanRencana(anak.nama, hasil);
-    setLaciAnak(null);
-    // Semua kelas: butir masuk checklist (live → POST server lewat tambahChecklist + student_id).
+  /** Butir untuk checklist; butir rumah ikut hanya bila dikirim ke orang tua. */
+  function butirChecklist(anak, hasil) {
     const awalan = `tl-${anak.nama.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-    tambahChecklist(
-      hasil.butir.map((b) => ({
+    return hasil.butir
+      .filter((b) => b.oleh !== "ortu" || hasil.kirimOrtu)
+      .map((b) => ({
         id: `${awalan}-${b.id}`,
         anak: anak.nama,
         studentId: anak.studentId || null,
@@ -213,47 +204,82 @@ export default function Skrining() {
         oleh: b.oleh,
         waktu: "Minggu ini",
         selesai: false,
-        sumber: b.sumber || user?.name || ORANG.bk?.nama || "Guru BK",
-      })),
-    );
+        sumber: b.sumber || namaBk,
+      }));
+  }
+
+  async function simpanTindakLive(anak, hasil) {
+    let res;
+    try {
+      res = await apiSimpanRencana(anak.apiId, {
+        evaluasi_at: hasil.evaluasi.iso,
+        butir: hasil.butir.map((b) => ({ judul: b.teks, aspek: b.aspek || null, pemilik: b.oleh, sumber: b.sumber || null })),
+      });
+    } catch {
+      toast("Tindak lanjut belum tersimpan. Coba lagi.");
+      return;
+    }
+    catatRencanaHeart(anak.apiId, res.rencana);
+    simpanRencana(kunciAnak(anak), { ...hasil, oleh: namaBk });
+    setLaciAnak(null);
+    const butir = butirChecklist(anak, hasil);
+    tambahChecklist(butir);
+    const penerima = penerimaRencana({ peran, wali: anak.wali, keOrtu: butir.some((b) => b.oleh === "ortu") });
+    toast(`Tindak lanjut ${anak.nama} tersimpan, evaluasi ${hasil.evaluasi.tanggal}. ${penerima}`.trim());
+    if (!hasil.buddy || hasil.buddy === anak.tindak.buddy) return;
+    const calon = apiAnak.find((a) => a.nama === hasil.buddy && a.kelas === anak.kelas);
+    apiBuatPendamping({
+      anak: anak.nama,
+      student_id: anak.studentId,
+      buddy: hasil.buddy,
+      buddy_student_id: calon?.studentId || null,
+      alasan: "Dari tindak lanjut HEART",
+    })
+      .then((p) => setPendamping((m) => new Map(m).set(anak.studentId, { buddy: p.buddy, sejak: p.sejak })))
+      .catch(() => toast("Teman pendamping belum tersimpan. Coba lagi dari Laporan anak."));
+  }
+
+  function simpanTindak(anak, hasil) {
+    if (live) return simpanTindakLive(anak, hasil);
+    simpanRencana(kunciAnak(anak), hasil);
+    setLaciAnak(null);
+    const butir = butirChecklist(anak, hasil);
+    tambahChecklist(butir);
     const wali = WALI[anak.kelas] || `wali kelas ${anak.kelas}`;
-    const n = hasil.butir.length;
+    const n = butir.length;
     const tanggal = hasil.evaluasi.tanggal;
     const aspek = aspekMenonjol(anak.heart)
       .filter((x) => hasil.butir.some((b) => b.aspek === x.aspek.id))
       .map((x) => x.aspek.nama)
       .join(" dan ");
-    const keOrtu = hasil.kirimOrtu && hasil.butir.some((b) => b.oleh === "ortu");
-    const dariBk = user?.name || "Guru BK";
-    // Demo: lonceng lokal ke walas 2B. Live: notifikasi ortu sudah dari API checklist; walas lewat lonceng lokal.
-    if (!live || anak.kelas === KELAS_WALAS) {
-      beriTahu({
-        peran: "walas",
-        ikon: "ceklis",
-        nada: "p",
-        judul: `Tindak lanjut baru untuk ${anak.nama}`,
-        isi: `${n} butir checklist dari ${dariBk} untuk ${aspek}. Evaluasi ${tanggal}.`,
-        tujuan: { layar: "kelas", aksi: { jenis: "gulir", id: "checklist" } },
-      });
-    }
+    const keOrtu = butir.some((b) => b.oleh === "ortu");
+    beriTahu({
+      peran: "walas",
+      ikon: "ceklis",
+      nada: "p",
+      judul: `Tindak lanjut baru untuk ${anak.nama}`,
+      isi: `${n} butir checklist dari ${namaBk} untuk ${aspek}. Evaluasi ${tanggal}.`,
+      tujuan: { layar: "kelas", aksi: { jenis: "gulir", id: "checklist" } },
+    });
     toast(
       `Tindak lanjut ${anak.nama} tersimpan: ${n} butir checklist, evaluasi ${tanggal}. ${wali}${keOrtu ? " dan orang tua" : ""} diberi tahu.`,
     );
+    return undefined;
   }
 
   const bukaKasus = (id) => pindah("kasus", { jenis: "kasus", id });
-  const bukaRingkasan = (nama) => setLaciAnak({ jenis: "ringkasan", nama });
-  const bukaTindak = (nama) => setLaciAnak({ jenis: "tindak", nama });
+  const bukaRingkasan = (a) => setLaciAnak({ jenis: "ringkasan", kunci: kunciAnak(a) });
+  const bukaTindak = (a) => setLaciAnak({ jenis: "tindak", kunci: kunciAnak(a) });
 
-  const aksiRingkasan = (nama) => ({ label: "Lihat ringkasan", label2: nama, dialog: true, onClick: () => bukaRingkasan(nama) });
+  const aksiRingkasan = (a) => ({ label: "Lihat ringkasan", label2: a.nama, dialog: true, onClick: () => bukaRingkasan(a) });
 
   // Baris anak Waspada. Satu baris = nama, aspek yang menonjol, status tindak lanjut, satu tombol.
   function barisWaspada(a) {
     const t = a.tindak;
-    const baru = disusun[a.nama];
+    const baru = disusun[kunciAnak(a)];
     const butirAnak = checklistAnak(a.nama);
     const selesaiAnak = butirAnak.filter((b) => centang[b.id]).length;
-    const dasar = { nama: a.nama, kelas: a.kelas, heart: a.heart, ket: <AspekMenonjol kode={a.heart} /> };
+    const dasar = { kunci: kunciAnak(a), nama: a.nama, kelas: a.kelas, heart: a.heart, ket: <AspekMenonjol kode={a.heart} /> };
     if (t.jenis === "laporan") {
       return {
         ...dasar,
@@ -294,7 +320,7 @@ export default function Skrining() {
             <span className="mut">{`evaluasi ${baru ? baru.evaluasi.tanggal : t.evaluasi}`}</span>
           </>
         ),
-        aksi: aksiRingkasan(a.nama),
+        aksi: aksiRingkasan(a),
       };
     }
     return {
@@ -305,21 +331,22 @@ export default function Skrining() {
           {t.buddy ? <span className="mut">{`pendamping sebaya sejak ${t.sejak}`}</span> : null}
         </>
       ),
-      aksi: { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
+      aksi: { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a) },
     };
   }
 
   function barisTanda(a) {
     const pertanyaan =
       a.butir != null && PERTANYAAN_KEAMANAN[a.butir]
-        ? `${PERTANYAAN_KEAMANAN[a.butir].replace(/\.$/, "")} (isian ${(a.sumber || "wali kelas").toLowerCase()})`
+        ? `${PERTANYAAN_KEAMANAN[a.butir].replace(/\.$/, "")} (isian ${(a.sumber || "wali kelas").toLowerCase()}${a.lainnya ? `, ${a.lainnya} jawaban lain` : ""})`
         : `Tanda bahaya dari isian ${(a.sumber || "wali kelas").toLowerCase()}`;
     const bukaAnak = () =>
       pindah("anak", { jenis: "gulir", id: "hasil", studentId: a.studentId || null, nama: a.nama });
     return {
+      kunci: kunciAnak(a),
       nama: a.nama,
       kelas: a.kelas,
-      heart: HEART_ANAK[a.nama],
+      heart: pakaiApi ? null : HEART_ANAK[a.nama],
       ket: pertanyaan,
       status: a.selesai ? (
         <>
@@ -344,6 +371,23 @@ export default function Skrining() {
   }
 
   function barisPerhatian(a) {
+    if (pakaiApi) {
+      const rencana = a.tindak.jenis === "berjalan";
+      return {
+        kunci: kunciAnak(a),
+        nama: a.nama,
+        kelas: a.kelas,
+        heart: a.heart,
+        ket: <AspekMenonjol kode={a.heart} />,
+        status: (
+          <>
+            <span className="pill sm mid">{rencana ? "Berjalan" : "Dipantau wali kelas"}</span>
+            <span className="mut">{rencana ? `evaluasi ${a.tindak.evaluasi}` : waliAnak(a)}</span>
+          </>
+        ),
+        aksi: aksiRingkasan(a),
+      };
+    }
     return {
       nama: a.nama,
       kelas: a.kelas,
@@ -352,10 +396,10 @@ export default function Skrining() {
       status: (
         <>
           <span className="pill sm mid">{`Pengamatan minggu ${a.minggu} dari 4`}</span>
-          <span className="mut">{WALI[a.kelas]}</span>
+          <span className="mut">{waliAnak(a)}</span>
         </>
       ),
-      aksi: aksiRingkasan(a.nama),
+      aksi: aksiRingkasan(a),
     };
   }
 
@@ -364,19 +408,21 @@ export default function Skrining() {
   // supaya fokus kembali ke tempatnya sesudah laci ditutup.
   const mendesak = [
     ...tandaTerbukaLive.map((a) => ({
+      kunci: `tanda-${kunciAnak(a)}`,
       nama: a.nama,
       kelas: a.kelas,
       ket: (
         <>
           <span className="pill sm crit">Tanda bahaya</span>
-          {`Kasus ${a.kasus} · ${a.oleh}`}
+          {a.kasus ? `Kasus ${a.kasus} · ${a.oleh}` : a.oleh}
         </>
       ),
-      aksi: { label: "Buka kasus", label2: `${a.kasus} ${a.nama}`, onClick: () => bukaKasus(a.kasus) },
+      aksi: barisTanda(a).aksi,
     })),
     ...waspadaBelumLive.map((a) => {
-      const baru = disusun[a.nama];
+      const baru = disusun[kunciAnak(a)];
       return {
+        kunci: kunciAnak(a),
         nama: a.nama,
         kelas: a.kelas,
         ket: baru ? (
@@ -391,12 +437,12 @@ export default function Skrining() {
           </>
         ),
         aksi: baru
-          ? aksiRingkasan(a.nama)
-          : { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
+          ? aksiRingkasan(a)
+          : { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a) },
       };
     }),
   ];
-  const sisa = tandaTerbukaLive.length + waspadaBelumLive.filter((a) => !disusun[a.nama]).length;
+  const sisa = tandaTerbukaLive.length + waspadaBelumLive.filter((a) => !disusun[kunciAnak(a)]).length;
 
   let barisDaftar;
   if (daftar === "waspada") barisDaftar = waspadaLive.map(barisWaspada);
@@ -406,7 +452,7 @@ export default function Skrining() {
   const semuaAnakLive = pakaiApi
     ? [...waspadaLive, ...perhatianLive]
     : SEMUA_ANAK;
-  const anakLaci = laciAnak ? semuaAnakLive.find((a) => a.nama === laciAnak.nama) : null;
+  const anakLaci = laciAnak ? semuaAnakLive.find((a) => kunciAnak(a) === laciAnak.kunci) : null;
   const tutup = () => setLaci(null);
   const tutupAnak = () => setLaciAnak(null);
   const menu = [
@@ -420,7 +466,7 @@ export default function Skrining() {
       id: "sebaran",
       ikon: "hati",
       judul: "Sebaran per aspek dan kelas",
-      ket: `Terbanyak: ${ASPEK_TERATAS.map((t) => t.aspek.nama).join(" dan ")}`,
+      ket: teratas.length ? `Terbanyak: ${teratas.map((t) => t.aspek.nama).join(" dan ")}` : "Belum ada anak yang ditandai",
     },
     { id: "formulir", ikon: "skrining", judul: "Isi formulir", ket: "Versi orang tua dan wali kelas" },
   ];
@@ -460,7 +506,7 @@ export default function Skrining() {
         </div>
         <ul className="anaklist">
           {mendesak.map((r) => (
-            <BarisAnak key={r.nama} r={r} ringkas />
+            <BarisAnak key={r.kunci || r.nama} r={r} ringkas />
           ))}
         </ul>
       </section>
@@ -515,7 +561,7 @@ export default function Skrining() {
           <button type="button" className="menub" aria-haspopup="dialog" onClick={() => setLaci("kemajuan")}>
             <span className="menut">
               <b>Lihat per kelas</b>
-              <span className="mut">Kirim pengingat ke wali kelas dan orang tua</span>
+              <span className="mut">{live ? "Jumlah anak yang sudah ikut di tiap kelas" : "Kirim pengingat ke wali kelas dan orang tua"}</span>
             </span>
             <Ikon nama="kanan" size={20} />
           </button>
@@ -556,6 +602,7 @@ export default function Skrining() {
 
       {laci === "kemajuan" && (
         <LaciKemajuan
+          bisaIngatkan={!live}
           diingatkan={diingatkan}
           semuaDiingatkan={semuaDiingatkan}
           walasDiingatkan={walasDiingatkan}
@@ -577,10 +624,19 @@ export default function Skrining() {
           }
         />
       )}
-      {laci === "sebaran" && <LaciSebaran onTutup={tutup} />}
+      {laci === "sebaran" && (
+        <LaciSebaran
+          onTutup={tutup}
+          ringkas={ringkasLive}
+          teratas={teratas}
+          perKelas={pakaiApi ? hasilKelasLive(apiAnak, perKelasApi) : undefined}
+          belumLengkap={kelasBelumLive}
+        />
+      )}
       {laci === "formulir" && <LaciFormulir onTutup={tutup} />}
       {laci === "daftar" && (
         <LaciDaftar
+          aman={ringkasLive.baik}
           pilihan={DAFTAR}
           kelompok={daftar}
           onPilih={pilihDaftar}
@@ -592,12 +648,18 @@ export default function Skrining() {
         />
       )}
       {laciAnak?.jenis === "tindak" && anakLaci && (
-        <LaciTindakLanjut anak={anakLaci} onTutup={tutupAnak} onSimpan={simpanTindak} />
+        <LaciTindakLanjut
+          anak={anakLaci}
+          calon={calonPendamping(anakLaci)}
+          evaluasiPilihan={pakaiApi ? pilihanEvaluasi() : undefined}
+          onTutup={tutupAnak}
+          onSimpan={simpanTindak}
+        />
       )}
       {laciAnak?.jenis === "ringkasan" && anakLaci && (
         <LaciRingkasan
           anak={anakLaci}
-          disusun={disusun[anakLaci.nama] || null}
+          disusun={disusun[kunciAnak(anakLaci)] || null}
           onTutup={tutupAnak}
           lebar={laci === "daftar" ? 612 : 480}
         />

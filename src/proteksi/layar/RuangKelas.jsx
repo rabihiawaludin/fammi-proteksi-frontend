@@ -19,6 +19,8 @@ import {
   LANGKAH_SKRINING,
   adaTandaBahaya,
   cariAnak as cariAnakDemo,
+  kelasBerisi,
+  kelasDibuka,
   kelompokWaktu,
   kunciUrut,
   langkahDariInstrumen,
@@ -41,7 +43,7 @@ import {
   apiSiswa,
 } from "../api/client";
 import { namaBk } from "../bersama/persona";
-import { salamHariIni } from "../bersama/tanggal";
+import { salamHariIni, tanggalPanjang } from "../bersama/tanggal";
 import css from "./RuangKelas.module.css";
 
 function mapPengamatanApi(rows) {
@@ -197,6 +199,7 @@ export default function RuangKelas() {
   const live = !modeDemo;
   const namaTampil = live && user?.name ? user.name : "Bu Rina";
   const salam = salamHariIni();
+  const kini = live ? new Date() : HARI_DEMO.kini;
   const labelBk = live ? namaBk(stafSekolah) : "Bu Laras";
   const heartApi = useHeartSchoolApi({ enabled: live });
   const [siswaKelas, setSiswaKelas] = useState([]);
@@ -256,7 +259,7 @@ export default function RuangKelas() {
     };
   }, [live]);
 
-  const anakKelas = useMemo(() => {
+  const semuaAnak = useMemo(() => {
     if (!live) return ANAK_2B;
     const dariHeart = (heartApi.anak || []).map(anakDariHeartApi);
     const petaHeart = new Map(dariHeart.map((a) => [a.nama, a]));
@@ -280,10 +283,18 @@ export default function RuangKelas() {
     return gabung;
   }, [live, heartApi.anak, heartApi.perKelas, siswaKelas]);
 
+  // Kepala Sekolah dan Guru BK menerima siswa semua kelas, jadi isi layar disaring ke satu kelas.
+  const [kelasDipilih, setKelasDipilih] = useState(null);
+  const daftarKelas = useMemo(() => (live ? kelasBerisi(heartApi.perKelas) : []), [live, heartApi.perKelas]);
+  const banyakKelas = daftarKelas.length > 1;
   const kodeKelas = useMemo(() => {
     if (!live) return "2B";
-    return heartApi.perKelas?.[0]?.kelas || anakKelas[0]?.kelas || "Kelas";
-  }, [live, heartApi.perKelas, anakKelas]);
+    return kelasDibuka(heartApi.perKelas, kelasDipilih) || semuaAnak[0]?.kelas || "Kelas";
+  }, [live, heartApi.perKelas, kelasDipilih, semuaAnak]);
+  const anakKelas = useMemo(
+    () => (banyakKelas ? semuaAnak.filter((a) => a.kelas === kodeKelas) : semuaAnak),
+    [banyakKelas, semuaAnak, kodeKelas],
+  );
 
   const ringkasKelas = useMemo(() => {
     if (!live) return RINGKAS_2B;
@@ -322,9 +333,10 @@ export default function RuangKelas() {
   );
 
   const cariAnak = useMemo(() => {
-    const peta = new Map(anakKelas.map((a) => [a.nama, a]));
+    const peta = new Map(semuaAnak.map((a) => [a.nama, a]));
     return (nama) => peta.get(nama) || (!live ? cariAnakDemo(nama) : null);
-  }, [anakKelas, live]);
+  }, [semuaAnak, live]);
+  const diKelasIni = (baris) => !banyakKelas || cariAnak(baris.anak)?.kelas === kodeKelas;
 
   const namaLaporan = live ? anakKelas.find((a) => a.status === "waspada")?.nama || anakKelas[0]?.nama || null : NAMA_RAKA;
   const anakWaspada = anakKelas.filter((a) => a.status === "waspada");
@@ -368,6 +380,12 @@ export default function RuangKelas() {
     if (aksi?.jenis === "gulir" && ID_RINCIAN.includes(aksi.id)) setRincian(aksi.id);
   }
 
+  function gantiKelas(kode) {
+    setKelasDipilih(kode);
+    setSaring("semua");
+    setSemuaCatatan(false);
+  }
+
   const tutupLaci = () => setLaci(null);
   const bukaIsi = (nama) => setLaci({ jenis: "isi", nama });
   const bukaAnak = (nama) => setLaci({ jenis: "anak", nama });
@@ -379,7 +397,7 @@ export default function RuangKelas() {
     ? [
         ...buddyBaru,
         ...buddyServer.filter((s) => !buddyBaru.some((b) => b.anak === s.anak)),
-      ]
+      ].filter(diKelasIni)
     : [...buddyBaru, ...BUDDY_2B];
   const belumBuddy = live
     ? anakKelas
@@ -399,7 +417,7 @@ export default function RuangKelas() {
     : BELUM_BUDDY_2B.filter((b) => !buddyBaru.some((p) => p.anak === b.anak));
   const perluBuddy = (nama) => belumBuddy.some((b) => b.anak === nama);
   const catatan = live
-    ? [...catatanBaru, ...catatanServer.filter((s) => !catatanBaru.some((b) => b.apiId && b.apiId === s.apiId))]
+    ? [...catatanBaru, ...catatanServer.filter((s) => !catatanBaru.some((b) => b.apiId && b.apiId === s.apiId))].filter(diKelasIni)
     : [...catatanBaru, ...CATATAN_AWAL];
 
   useEffect(() => {
@@ -431,8 +449,8 @@ export default function RuangKelas() {
   // ---- checklist ----
   const jumlahSelesai = butirSaya.filter((c) => centang[c.id]).length;
   const kelompok = Object.fromEntries(KELOMPOK_CHECKLIST.map((k) => [k.id, []]));
-  for (const c of butirSaya) kelompok[selesaiAwal.has(c.id) ? "selesai" : kelompokWaktu(c)].push(c);
-  for (const daftar of Object.values(kelompok)) daftar.sort((a, b) => kunciUrut(a) - kunciUrut(b));
+  for (const c of butirSaya) kelompok[selesaiAwal.has(c.id) ? "selesai" : kelompokWaktu(c, kini)].push(c);
+  for (const daftar of Object.values(kelompok)) daftar.sort((a, b) => kunciUrut(a, kini) - kunciUrut(b, kini));
 
   if (live && (heartApi.loading || checklistLoading)) {
     return (
@@ -823,7 +841,7 @@ export default function RuangKelas() {
                     {" belum punya teman pendamping "}
                     <span className={`pill sm ${metaStatus(statusAlasan(b.alasan)).nada}`}>{b.alasan}</span>
                   </p>
-                  <p className="mut">{`Calon: ${b.calon.join(", ")}. Paling lambat Jumat 13 Nov.`}</p>
+                  <p className="mut">{`Calon: ${b.calon.join(", ")}.${live ? "" : " Paling lambat Jumat 13 Nov."}`}</p>
                 </div>
                 <button type="button" className="btnp" onClick={() => bukaBuddy(b.anak)}>
                   <Ikon nama="tambah" size={16} />
@@ -967,6 +985,22 @@ export default function RuangKelas() {
           )}
         </div>
       </section>
+
+      {banyakKelas && (
+        <div className="rkpilih" role="group" aria-label="Pilih kelas">
+          {daftarKelas.map((k) => (
+            <button
+              key={k.kelas}
+              type="button"
+              className={`rkchip${k.kelas === kodeKelas ? " on" : ""}`}
+              aria-pressed={k.kelas === kodeKelas}
+              onClick={() => gantiKelas(k.kelas)}
+            >
+              {k.kelas}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* ---------- 1. perlu segera ---------- */}
       <section className="card tcard" data-bagian="segera" aria-label="Perlu segera">
@@ -1202,6 +1236,7 @@ export default function RuangKelas() {
         <LaciObservasi
           anakAwal={laci.nama}
           daftarAnak={anakKelas.map((a) => a.nama)}
+          tanggal={tanggalPanjang(kini)}
           onSimpan={simpanObs}
           onTutup={tutupLaci}
           labelBk={labelBk}

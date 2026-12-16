@@ -4,7 +4,6 @@ import { HurufHeart, PilStatus } from "../bersama/HeartKecil";
 import { HEART, cariAspek, metaStatus } from "../bersama/heart";
 import { LABEL_ALUR } from "../bersama/tindakLanjut";
 import {
-  HARI_DEMO,
   LANGKAH_SKRINING,
   adaTandaBahaya,
   cariAnak,
@@ -445,8 +444,8 @@ export function LaciBuddy({ data, onTetapkan, onTutup, cariAnakFn }) {
 
 // ── Catat pengamatan ────────────────────────────────────────────────────────────────────────────
 
-/** anakAwal: anak yang terpilih saat laci dibuka. daftarAnak: nama seluruh kelas. onSimpan(isian). */
-export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk = "Guru BK" }) {
+/** anakAwal: anak yang terpilih saat laci dibuka. daftarAnak: nama seluruh kelas. tanggal: teks hari ini. onSimpan(isian). */
+export function LaciObservasi({ anakAwal, daftarAnak, tanggal, onSimpan, onTutup, labelBk = "Guru BK" }) {
   const [anak, setAnak] = useState(anakAwal);
   const [aspek, setAspek] = useState({});
   const [membaik, setMembaik] = useState(false);
@@ -472,7 +471,7 @@ export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk
           </div>
         }
         judul="Catat pengamatan"
-        sub={`${HARI_DEMO.label} 2026 · tulis yang Anda lihat, bukan dugaan`}
+        sub={`${tanggal} · tulis yang Anda lihat, bukan dugaan`}
         onTutup={onTutup}
       />
       <div className="fld">

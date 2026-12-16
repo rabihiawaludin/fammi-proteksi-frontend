@@ -93,8 +93,12 @@ export function mapKasusDariApi(k) {
   const usulan = k.tingkat_usulan || null;
   const cap = labelWaktuIso(k.created_at);
   const punyaDetail = k.uraian != null || Array.isArray(k.riwayat);
+  // Server mengurutkan dari yang lama; layar menampilkan terbaru di atas.
   const riwayat = Array.isArray(k.riwayat)
-    ? k.riwayat.map((r) => [labelWaktuIso(r.at), `${r.judul || ""}${r.isi ? `: ${r.isi}` : ""}`.trim()])
+    ? k.riwayat.map((r) => [
+        labelWaktuIso(r.at),
+        r.jenis === "catatan" ? `${r.oleh || "Staf sekolah"}: ${r.isi || ""}` : `${r.judul || ""}${r.isi ? `: ${r.isi}` : ""}`.trim(),
+      ]).reverse()
     : [[cap, "Laporan masuk."]];
 
   return {
@@ -134,6 +138,8 @@ export function mapKasusDariApi(k) {
     rencanaBawaan: !(Array.isArray(k.rencana) && k.rencana.length),
     rencana: mapRencanaDariApi(k.rencana) || rencanaKosong(),
     riwayat,
+    eskalasi: punyaDetail && (k.riwayat || []).some((r) => r.jenis === "teruskan"),
+    dariSkrining: k.kanal === "screening_walas",
     kodeLacak: k.kode_lacak,
     kanal: k.kanal || null,
   };
@@ -243,6 +249,7 @@ export function mapHeartAnakDariApi(r) {
     studentId: r.siswa?.id || null,
     // Jangan taruh id numerik di `kode`: pemetaan demo mengartikan kode sebagai lima huruf H/E/A/R/T.
     apiId: r.id,
+    rencana: r.rencana || null,
     kode: null,
     data: r,
     dariApi: true,
@@ -346,6 +353,7 @@ export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
     status: r.status_ringkas || cadangan.status,
     ringkas,
     aspek,
+    rencana: r.rencana || null,
     dariApi: true,
     apiId: r.id,
   };

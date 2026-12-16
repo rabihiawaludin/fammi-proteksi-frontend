@@ -294,6 +294,40 @@ export function usulanTugas(tingkat, q, kelas) {
   return wali ? { utama: wali, pendukung: [] } : { utama: "laras", pendukung: [] };
 }
 
+/** Usulan tugas live: staf sungguhan menurut peran, wali kelasnya wali kelas anak itu sendiri. */
+export function usulanTugasLive(tingkat, q, staf, kelas = null) {
+  const id = (s) => (s ? String(s.id) : null);
+  const bk = id(staf.find((s) => s.ui === "bk"));
+  const kepsek = id(staf.find((s) => s.ui === "kepsek"));
+  const walas = id(kelas ? staf.find((s) => s.ui === "walas" && (s.kelas || []).includes(kelas)) : null);
+  const susun = (utama, ...lain) => ({ utama, pendukung: [...new Set(lain)].filter((x) => x && x !== utama) });
+  if (q[4] === 2) return susun(kepsek || bk, bk);
+  if (tingkat === "Darurat") return susun(bk || kepsek, kepsek);
+  if (tingkat === "Tinggi") return susun(walas || bk, bk);
+  if (tingkat === "Sedang") return susun(bk || walas);
+  return susun(walas || bk);
+}
+
+/** Urutan calon di Bagi tugas: wali kelas anak, Guru BK, Kepala Sekolah, lalu wali kelas lain. */
+export function urutkanStaf(staf, kelas) {
+  const bobot = (s) => {
+    if (s.ui === "walas") return (s.kelas || []).includes(kelas) ? 0 : 3;
+    return s.ui === "bk" ? 1 : 2;
+  };
+  return [...staf].sort((a, b) => bobot(a) - bobot(b));
+}
+
+/** Daftar kasus terbaru dari server; isi laci yang sudah dimuat tidak ikut terhapus. */
+export function gabungKasus(lama, baru) {
+  const punya = new Map(lama.filter((c) => c.detailDimuat).map((c) => [c.id, c]));
+  return baru.map((c) => {
+    const d = punya.get(c.id);
+    if (!d || c.detailDimuat) return c;
+    const { uraian, riwayat, jawaban, catatanCek, hasilAkhir, eskalasi } = d;
+    return { ...c, uraian, riwayat, jawaban, catatanCek, hasilAkhir, eskalasi, detailDimuat: true };
+  });
+}
+
 /** Aturan penugasan per tingkat, satu kalimat untuk laci. */
 export const ATURAN_TEKS = {
   Darurat: "Aturan Darurat: Guru BK memimpin, Kepala Sekolah dan psikolog pendamping ikut menangani. Rujuk ke layanan kesehatan bila perlu.",
@@ -651,7 +685,7 @@ export function tugaskan(c, kini, pilihan) {
     }),
     pesan:
       c.id + " ditugaskan ke " + utama.nama + (namaPendukung ? " (utama), " + namaPendukung : "") +
-      ". Notifikasi aplikasi dan WhatsApp terkirim.",
+      ". Notifikasi aplikasi terkirim.",
     notifikasi: sudut.length
       ? {
           peran: sudut,
@@ -699,7 +733,7 @@ export function kePantau(c, kini) {
       waktu: { ...x.waktu, tangani: cap },
       riwayat: [[cap, "Masuk pemantauan. Cek ulang " + tinjau + "."], ...x.riwayat],
     }),
-    pesan: c.id + " masuk pemantauan. Pengingat cek ulang " + tinjau + " dikirim ke penanggung jawab.",
+    pesan: c.id + " masuk pemantauan. Cek ulang " + tinjau + ".",
   };
 }
 
@@ -724,7 +758,7 @@ export function tutupKasus(c, kini, hasil) {
 export function aksiTahap(c) {
   if (c.tahap === "triage")
     return { label: "Tetapkan tingkat", segera: "Mulai cek awal", catatan: "Tingkat menentukan batas tanggapan pertama dan usulan penanggung jawab." };
-  if (c.tahap === "tugas") return { label: "Bagi tugas", segera: "Bagi tugas", catatan: "Penanggung jawab menerima notifikasi aplikasi dan WhatsApp." };
+  if (c.tahap === "tugas") return { label: "Bagi tugas", segera: "Bagi tugas", catatan: "Penanggung jawab menerima notifikasi aplikasi." };
   if (c.tahap === "tangani" && responBelum(c))
     return { label: "Catat tanggapan pertama", segera: "Catat tanggapan", catatan: "Tanggapan pertama: anak sudah ditemui dan pelapor dikabari." };
   if (c.tahap === "tangani")

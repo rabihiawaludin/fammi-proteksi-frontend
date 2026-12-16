@@ -366,7 +366,7 @@ export default function Ringkasan() {
                 <p className="kepMeta">{k.meta}</p>
               </div>
               <div className="kepAksi">
-                {k.ingatkan && (
+                {k.ingatkan && !live && (
                   <button
                     type="button"
                     className={`ghost sm${pengingatTerkirim ? " terkirim" : ""}`}

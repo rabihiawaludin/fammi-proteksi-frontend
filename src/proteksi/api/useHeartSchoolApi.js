@@ -36,6 +36,15 @@ export function resetHeartSchoolCache() {
   inflight = null;
 }
 
+/** Rencana yang baru disimpan ikut masuk cache, jadi layar lain tidak menampilkan "belum ada". */
+export function catatRencanaHeart(heartId, rencana) {
+  if (!cache?.list?.data) return;
+  cache = {
+    ...cache,
+    list: { ...cache.list, data: cache.list.data.map((r) => (r.id === heartId ? { ...r, rencana } : r)) },
+  };
+}
+
 /**
  * Ringkasan + daftar anak HEART sekolah.
  * Saat enabled: tidak pernah mengisi data contoh; loading sampai API selesai.

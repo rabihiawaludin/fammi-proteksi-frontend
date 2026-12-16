@@ -117,7 +117,13 @@ export default function Pemetaan() {
     return rMock;
   }, [live, apiRingkas, apiAnak, kelas, rMock, perKelasApi]);
 
-  const daftarTemuan = useMemo(() => temuan(r), [r]);
+  const daftarTemuan = useMemo(() => {
+    if (!live) return temuan(r);
+    const waspada = (heartApi.anak || [])
+      .filter((a) => a.status === "waspada")
+      .map((a) => ({ nama: a.nama, kelas: a.kelas, punya: Boolean(a.rencana) }));
+    return temuan(r, { perKelas: heartApi.perKelas || [], waspada });
+  }, [r, live, heartApi.anak, heartApi.perKelas]);
   const adaBaik = kelas === KELAS_WALAS || sumberData === "api";
   const semuaAnak = useMemo(() => {
     if (live) {
@@ -256,7 +262,7 @@ export default function Pemetaan() {
           <span className="sr">Cari nama anak</span>
           <input
             type="search"
-            placeholder={walas ? "Cari nama anak di kelas 2B" : "Cari nama anak"}
+            placeholder={walas && !live ? "Cari nama anak di kelas 2B" : "Cari nama anak"}
             value={cari}
             onChange={(e) => setCari(e.target.value)}
           />
@@ -403,7 +409,7 @@ export default function Pemetaan() {
  * layar Laporan anak (studentId/nama). Demo: laporan contoh lengkap hanya untuk Raka.
  */
 function LaciAnak({ anak, peran, onTutup, onLaporan, onSkrining }) {
-  const { checklistTambahan, tambahChecklist, toast, modeDemo } = useProteksi();
+  const { checklistTambahan, tambahChecklist, toast, modeDemo, user } = useProteksi();
   const [formBuka, setFormBuka] = useState(false);
   const ditambah = checklistTambahan.filter((c) => c.anak === anak.nama && c.sumber);
   const menonjol = aspekAnak(anak);
@@ -426,7 +432,7 @@ function LaciAnak({ anak, peran, onTutup, onLaporan, onSkrining }) {
           </span>
         }
         judul={anak.nama}
-        sub={`Kelas ${anak.kelas} · Wali kelas ${WALI[anak.kelas] || "wali kelas"}`}
+        sub={`Kelas ${anak.kelas} · Wali kelas ${(modeDemo ? WALI[anak.kelas] : anak.data?.siswa?.wali) || "belum ditetapkan"}`}
         onTutup={onTutup}
       >
         <PilStatus status={anak.status} kecil />
@@ -484,7 +490,7 @@ function LaciAnak({ anak, peran, onTutup, onLaporan, onSkrining }) {
             <FormTindakLanjut
               anak={anak.nama}
               aspekAwal={menonjol[0]?.aspek.id}
-              oleh={ORANG[peran]?.nama || "Sekolah"}
+              oleh={(!modeDemo && user?.name) || ORANG[peran]?.nama || "Sekolah"}
               onTambah={(b) => {
                 tambahChecklist([{ ...b, studentId: anak.studentId || null }]);
                 setFormBuka(false);

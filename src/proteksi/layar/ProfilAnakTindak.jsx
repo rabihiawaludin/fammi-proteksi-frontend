@@ -6,7 +6,7 @@ import { PilStatus } from "../bersama/HeartKecil";
 import { HEART, LAPORAN_RAKA, URUTAN_STATUS, cariAspek } from "../bersama/heart";
 import { LABEL_ALUR, PEMILIK, checklistAnak } from "../bersama/tindakLanjut";
 import { KasusAktif } from "./ProfilAnakKasus";
-import { EVALUASI, EVALUASI_LIVE, TUJUAN, TUJUAN_LIVE } from "./profilAnakData";
+import { EVALUASI, evaluasiLive, TUJUAN, TUJUAN_LIVE } from "./profilAnakData";
 import FormTindakLanjut from "../bersama/FormTindakLanjut";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { PANTAU_RAKA, perkembangan } from "../bersama/pantau";
@@ -85,7 +85,7 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
   const namaSaya = live && user?.name ? user.name : ORANG[peran]?.nama ?? "Wali kelas";
   const nama = namaAnak || NAMA_DEMO;
   const labelBk = live ? namaBk(stafSekolah) : orangPemilik("bk");
-  const evaluasi = live ? EVALUASI_LIVE : EVALUASI;
+  const evaluasi = live ? evaluasiLive(laporan?.rencana) : EVALUASI;
   const studentId = laporan?.studentId || null;
 
   useEffect(() => {
@@ -142,26 +142,16 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
   }, [live, studentId]);
 
   const butir = useMemo(() => {
-    const cocokNama = (c) => {
-      if (!c?.anak) return false;
-      if (c.anak === nama) return true;
-      const depan = String(nama).split(/\s+/).filter(Boolean)[0] || "";
-      if (!depan) return false;
-      return String(c.anak).startsWith(depan);
-    };
     if (live) {
       // Checklist siswa sendiri bukan tugas sekolah; yang selesai terbaca di riwayat anak.
       const daftar = (Array.isArray(checklistLive) ? checklistLive : []).filter((c) => c.oleh !== "remaja");
-      const tepat = daftar.filter((c) => c.anak === nama);
-      if (tepat.length) return tepat;
-      const kandidat = daftar.filter(cocokNama);
-      const unikAnak = new Set(kandidat.map((c) => c.anak));
-      return unikAnak.size === 1 ? kandidat : [];
+      // Nama depan bisa sama di satu sekolah, jadi id siswa dulu, lalu nama lengkap.
+      return daftar.filter((c) => (studentId && c.studentId ? Number(c.studentId) === Number(studentId) : c.anak === nama));
     }
     const tambahan = checklistTambahan.filter((c) => c.anak === nama);
     const idTambahan = new Set(tambahan.map((c) => c.id));
     return [...checklistAnak(nama).filter((c) => !idTambahan.has(c.id)), ...tambahan];
-  }, [checklistTambahan, checklistLive, live, nama]);
+  }, [checklistTambahan, checklistLive, live, nama, studentId]);
 
   const grup = useMemo(() => kelompokkan(butir, laporan), [butir, laporan]);
 
@@ -184,7 +174,8 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
       toast(`Centang dibatalkan: ${c.judul}.`);
       return;
     }
-    toast(`Selesai: ${c.judul}. ${labelBk} diberi tahu.`);
+    // Server hanya mengabari Guru BK saat wali kelas yang mencentang.
+    toast(`Selesai: ${c.judul}.${!live || peran === "walas" ? ` ${labelBk} diberi tahu.` : ""}`);
     beriTahu({
       peran: "bk",
       ikon: "ceklis",
@@ -266,6 +257,7 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
       {laci && (
         <LaciSemua
           nama={nama}
+          evaluasi={evaluasi}
           grup={grup}
           selesai={selesai}
           milikSaya={milikSaya}
@@ -281,14 +273,13 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
 }
 
 /** Laci seluruh checklist: tujuan 4 minggu, jadwal evaluasi, lalu butir per aspek dan per kasus. */
-function LaciSemua({ nama, grup, selesai, milikSaya, onUbah, onTutup, live, studentId = null, pantau = null }) {
+function LaciSemua({ nama, evaluasi, grup, selesai, milikSaya, onUbah, onTutup, live, studentId = null, pantau = null }) {
   const { pindah, peran, tambahChecklist, beriTahu, toast, pantauRaka, user } = useProteksi();
   const [tambah, setTambah] = useState(false);
   const penambah = live && user?.name ? user.name : ORANG[peran]?.nama || "Sekolah";
   const pantauPakai = pantau || pantauRaka || {};
   const pantauIds = Object.keys(pantauPakai).filter((id) => pantauPakai[id]?.length);
   const tujuan = live ? TUJUAN_LIVE : TUJUAN;
-  const evaluasi = live ? EVALUASI_LIVE : EVALUASI;
 
   function simpanTambahan(butir) {
     tambahChecklist([
