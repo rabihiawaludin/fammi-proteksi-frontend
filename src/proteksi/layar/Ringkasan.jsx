@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, KepalaLaci, Laci, MuatLayar } from "../komponen";
 import { cariLayar } from "../layarProteksi";
-import { ALUR, langkahBaku } from "../bersama/alur";
+import { ALUR, langkahUntuk } from "../bersama/alur";
 import { HEART, RINGKAS_SEKOLAH } from "../bersama/heart";
 import {
   KINERJA_KASUS,
@@ -118,7 +118,7 @@ function PanelAlur({ alur, isi, kaki, onRinci, ket }) {
   const def = ALUR[alur];
   const idJudul = useId();
   const { peran } = useProteksi();
-  const kunci = langkahBaku(alur, peran).filter((l) => LANGKAH_KUNCI[alur].includes(l.id));
+  const kunci = langkahUntuk(alur, peran).filter((l) => LANGKAH_KUNCI[alur].includes(l.id));
 
   return (
     <section className={`card alurPanel ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`} aria-labelledby={idJudul}>
@@ -152,7 +152,7 @@ function LaciAlur({ alur, isi, kaki, onTutup }) {
     <Laci label={`Semua langkah ${def.nama.toLowerCase()}`} labelTutup="Tutup rincian alur" onTutup={onTutup} lebar={460}>
       <KepalaLaci awal={<UbinAlur alur={alur} />} judul={def.nama} sub={def.ringkas} onTutup={onTutup} />
       <ol className={`lgDaftar lgBernomor ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`}>
-        {langkahBaku(alur, peran).map((l, i) => (
+        {langkahUntuk(alur, peran).map((l, i) => (
           <BarisLangkah key={l.id} l={l} x={isi[l.id]} no={i + 1} />
         ))}
       </ol>
