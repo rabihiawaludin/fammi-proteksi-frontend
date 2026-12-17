@@ -467,10 +467,9 @@ function GerakanKepsek() {
           <BarAmbang label={tr("Siswa ikut gerakan")} k={g.siswa} satuan="siswa" />
           <BarAmbang label={tr("Orang tua ikut gerakan")} k={g.ortu} satuan="orang tua" />
         </div>
-        {dariServer ? (
+        <DaftarTempat g={g} />
+        {dariServer && (
           <p className="gkKet">{tr("Status dihitung dari partisipasi warga; peta tempat rawan di gim belum ikut dihitung.")}</p>
-        ) : (
-          <DaftarTempat g={g} />
         )}
       </section>
 
@@ -760,7 +759,7 @@ function GerakanWalas() {
     ); } return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`${tr(ORANG.walas.peran)} · ${tanggalKepala}`}
+        eyebrow={`${tr("Wali kelas {kelas}", { kelas: labelKelas })} · ${tanggalKepala}`}
         judul={tr("Gerakan PROTEKSI kelas {kelas}", { kelas: labelKelas })}
         statusG={g}
         lead={tr("Orang tua kelas ikut lewat aplikasi. {n} dari {m} orang tua sudah menjalankan misi.", { n: k.ortu.n, m: k.ortu.dari })}

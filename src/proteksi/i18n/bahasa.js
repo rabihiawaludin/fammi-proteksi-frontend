@@ -153,6 +153,15 @@ function cadanganEn(teks) {
     [/^Jalankan minimal (\d+) langkah rencana penanganan dulu$/, (m) => "Run at least " + m[1] + " response-plan steps first"],
     [/^(.+) masuk pemantauan\. Pengingat cek ulang (.+) dikirim ke penanggung jawab\.$/, (m) =>
       m[1] + " moved to watching. Recheck reminder " + cadanganEn(m[2]) + " sent to the person in charge."],
+    [/^(.+) ditugaskan ke (.+)\. Notifikasi aplikasi terkirim\.$/, (m) => m[1] + " assigned to " + m[2] + ". App notice sent."],
+    [/^(.+) masuk pemantauan\. Cek ulang (.+)\.$/, (m) => m[1] + " moved to watching. Recheck " + cadanganEn(m[2]) + "."],
+    [/^Tindak lanjut baru untuk (.+)$/, (m) => "New follow-up for " + m[1]],
+    [/^(\d+) butir checklist dari (.+) untuk (.+)\. Evaluasi (.+)\.$/, (m) =>
+      m[1] + " checklist items from " + m[2] + " for " + m[3].split(", ").map((s) => terjemahFrag(s)).join(", ") + ". Review " + cadanganEn(m[4]) + "."],
+    [/^Evaluasi bersama orang tua, disusun (.+)$/, (m) => "Review with parents, prepared by " + terjemahFrag(m[1])],
+    [/^Ditetapkan (\d.*?)(?: oleh (.+))?$/, (m) => "Set " + cadanganEn(m[1]) + (m[2] ? " by " + m[2] : "")],
+    [/^(\d+) minggu lagi$/, (m) => "in " + m[1] + " weeks"],
+    [/^selesai (\d.*)$/, (m) => "done " + cadanganEn(m[1])],
     [/^(.+) selesai\. Pelapor sudah dikabari\.$/, (m) => m[1] + " closed. The reporter has been informed."],
   ];
   for (const [pola, ubah] of sla) {

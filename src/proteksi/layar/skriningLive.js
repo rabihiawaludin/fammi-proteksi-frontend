@@ -4,6 +4,7 @@
  */
 import { HEART } from "../bersama/heart.js";
 import { iso, labelTanggal } from "../bersama/tanggal.js";
+import { tr } from "../i18n/bahasa.js";
 
 const KODE_STATUS = { baik: "b", perhatian: "p", waspada: "w" };
 
@@ -100,6 +101,6 @@ export function pilihanEvaluasi(hariIni = new Date()) {
 
 /** Siapa yang benar-benar menerima pemberitahuan sesudah rencana disimpan. */
 export function penerimaRencana({ peran, wali, keOrtu }) {
-  const daftar = [peran !== "walas" && wali ? wali : null, keOrtu ? "orang tua" : null].filter(Boolean);
-  return daftar.length ? `${daftar.join(" dan ")} diberi tahu.` : "";
+  const daftar = [peran !== "walas" && wali ? wali : null, keOrtu ? tr("orang tua") : null].filter(Boolean);
+  return daftar.length ? tr("{daftar} diberi tahu.", { daftar: daftar.join(tr(" dan ")) }) : "";
 }

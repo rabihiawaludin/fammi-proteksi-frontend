@@ -3,6 +3,7 @@ import { KAMUS_EN_SISA2 } from "./kamusEnSisa2.js";
 import { KAMUS_EN_SISA3 } from "./kamusEnSisa3.js";
 import { KAMUS_EN_SISA4 } from "./kamusEnSisa4.js";
 import { KAMUS_EN_SISA5 } from "./kamusEnSisa5.js";
+import { KAMUS_EN_SISA6 } from "./kamusEnSisa6.js";
 
 /** Kamus UI Indonesia ke Inggris. Konten instrumen dan cerita gim belum masuk. */
 const KAMUS_EN_DASAR = {
@@ -1446,4 +1447,4 @@ const KAMUS_EN_DASAR = {
   "Undang 1 atau 2 teman sekelas bermain di rumah.": "Invite 1 or 2 classmates to play at home.",
 };
 
-export const KAMUS_EN = { ...KAMUS_EN_DASAR, ...KAMUS_EN_SISA, ...KAMUS_EN_SISA2, ...KAMUS_EN_SISA3, ...KAMUS_EN_SISA4, ...KAMUS_EN_SISA5 };
+export const KAMUS_EN = { ...KAMUS_EN_DASAR, ...KAMUS_EN_SISA, ...KAMUS_EN_SISA2, ...KAMUS_EN_SISA3, ...KAMUS_EN_SISA4, ...KAMUS_EN_SISA5, ...KAMUS_EN_SISA6 };

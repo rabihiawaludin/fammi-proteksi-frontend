@@ -119,7 +119,7 @@ function PanelAlur({ alur, isi, kaki, onRinci, ket }) {
   const def = ALUR[alur];
   const idJudul = useId();
   const { peran } = useProteksi();
-  const kunci = langkahBaku(alur, peran).filter((l) => LANGKAH_KUNCI[alur].includes(l.id)); return (
+  const kunci = langkahUntuk(alur, peran).filter((l) => LANGKAH_KUNCI[alur].includes(l.id)); return (
     <section className={`card alurPanel ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`} aria-labelledby={idJudul}>
       <div className="alurKepala">
         <UbinAlur alur={alur} />
@@ -291,7 +291,7 @@ export default function Ringkasan() {
     return {
       id: a.id,
       label: a.nama,
-      kanan: `${(x.perhatian || 0) + (x.waspada || 0)} anak`,
+      kanan: tr("{n} anak", { n: (x.perhatian || 0) + (x.waspada || 0) }),
       bagian: [
         { id: "baik", label: tr("Aman"), nilai: x.baik || 0, warna: WARNA_STATUS.baik },
         { id: "perhatian", label: tr("Perlu Diperhatikan"), nilai: x.perhatian || 0, warna: WARNA_STATUS.perhatian },

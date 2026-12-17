@@ -77,11 +77,12 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
   function selesai() {
     onKeluar(
       keSekolah
-        ? tr("Cerita anak terkirim ke sekolah sebagai laporan {kode}. Hanya dibaca {orang} dan tim BK.", {
+        ? tr("Cerita {nama} terkirim ke sekolah sebagai laporan {kode}. Hanya dibaca {orang} dan tim BK.", {
+            nama: namaAnak,
             kode: laporan?.kode || "",
             orang: orang.sapaan,
           })
-        : tr("Cerita Raka tersimpan untuk Ibu baca bersama."),
+        : tr("Cerita {nama} tersimpan untuk dibaca bersama.", { nama: namaAnak }),
     );
   }
 

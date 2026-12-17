@@ -9,7 +9,7 @@ import { PANTAU_RAKA } from "../bersama/pantau";
 import { PilStatus } from "../bersama/HeartKecil";
 import { BarisTugas, Kemajuan, Lipat } from "./OrangTuaBagian";
 import { gabungNama, hitungSelesai } from "./OrangTuaAlat";
-import { kartuIndikatorRumah, tambahanSekolah, tanpaNomorTahap } from "./checklistRumah";
+import { INTRO_BAKU, kartuIndikatorRumah, tambahanSekolah, tanpaNomorTahap } from "./checklistRumah";
 import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
 import { tr } from "../i18n/bahasa.js";
 
@@ -67,58 +67,8 @@ export default function OrangTuaChecklist({
   const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : gim ? misiProfil(gim).length : 0;
   const [catatanKartu, setCatatanKartu] = useState(null);
 
-  const kartuIndikator = useMemo(() => {
-    const aspekLaporan = laporan?.aspek || {};
-    const out = [];
-    const urut = [...HEART].sort(
-      (a, b) =>
-        URUTAN_STATUS.indexOf(aspekLaporan[b.id]?.status || "baik") -
-        URUTAN_STATUS.indexOf(aspekLaporan[a.id]?.status || "baik"),
-    );
-
-    for (const a of urut) {
-      const row = aspekLaporan[a.id];
-      if (!row || row.status === "baik") continue;
-
-      const indikator = Array.isArray(row.indikator) ? row.indikator : [];
-      const saran = Array.isArray(row.saran) ? row.saran : [];
-      const tugasAspek = semua.filter((c) => c.aspek === a.id);
-      const butuh = indikator.filter((ind) => statusIndikator(ind, row.status) !== "baik");
-      const daftar = butuh.length
-        ? butuh
-        : [{ nama: a.nama, deskripsi: STATUS[row.status]?.arti || a.nama, status: row.status }];
-
-      daftar.forEach((ind, i) => {
-        const st = statusIndikator(ind, row.status);
-        if (st === "baik") return;
-        const pernyataan = teksPernyataan(ind);
-        const saranRow = saranUntukPernyataan(saran, pernyataan, ind?.heart_item_id ?? ind?.id);
-        const tahap = bangunTahapCentang({
-          aspekId: a.id,
-          indIdx: i,
-          saranRow,
-          tugasAspek,
-          pakaiChecklistAspek: i === 0,
-        });
-        const pembuka = teksPembuka(ind, saranRow);
-        out.push({
-          key: `${a.id}-${i}-${pernyataan.slice(0, 24)}`,
-          aspekId: a.id,
-          aspekNama: a.nama,
-          status: st,
-          // Indikator = pernyataan master.
-          teks: pernyataan || a.nama,
-          // Pendampingan di rumah = pembuka master.
-          intro: pembuka || "Langkah berikut membantu dampingan {aspek} di rumah.",
-          tahap: tahap.slice(0, 5),
-          // Rubrik 0/1/2 dari sheet untuk opsi penilaian kembali.
-          rubrik: Array.isArray(ind.rubrik) ? ind.rubrik : [],
-          tugasAspek,
-        });
-      });
-    }
-    return out;
-  }, [laporan, semua]);
+  const kartuIndikator = useMemo(() => kartuIndikatorRumah(laporan, semua), [laporan, semua]);
+  const dariSekolah = tambahanSekolah(kartuIndikator, semua);
 
   const aspekAman = HEART.filter((a) => (laporan?.aspek?.[a.id]?.status || "baik") === "baik");
   const aspekDijaga = HEART.filter((a) => {
@@ -162,7 +112,7 @@ export default function OrangTuaChecklist({
         </button>
       )}
 
-      {kartuIndikator.length === 0 ? (
+      {kartuIndikator.length === 0 && dariSekolah.length === 0 ? (
         <section className="hp-card" aria-label={tr("Checklist rumah")}>
           <p className="hp-cd">
             {tr("Belum ada indikator yang perlu dampingan di rumah")}
@@ -184,7 +134,7 @@ export default function OrangTuaChecklist({
       {dariSekolah.length > 0 && (
         <section className="hp-card" aria-labelledby="ortu-c-tambahan">
           <h3 id="ortu-c-tambahan" className="hp-ct">
-            Tambahan dari sekolah
+            {tr("Tambahan dari sekolah")}
           </h3>
           <ul className="hp-tugaslist">
             {dariSekolah.map((c) => (
@@ -264,7 +214,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
           <h3 className="hp-indjudul">{tr("Pendampingan di Rumah")}</h3>
         </div>
         <p className="hp-cd">
-          {kartu.intro === "Langkah berikut membantu dampingan {aspek} di rumah."
+          {kartu.intro === INTRO_BAKU
             ? tr(kartu.intro, { aspek: tr(kartu.aspekNama).toLowerCase() })
             : tr(kartu.intro)}
         </p>

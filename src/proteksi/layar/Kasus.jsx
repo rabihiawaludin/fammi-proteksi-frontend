@@ -33,6 +33,7 @@ import {
   capWaktu,
   catatRespon,
   checklistKasus,
+  gabungKasus,
   kandidatTugas,
   kasusAwal,
   kasusDariLapor,
@@ -44,11 +45,14 @@ import {
   responBelum,
   setStafKasus,
   slaKasus,
+  teksKinerja,
   tetapkanTingkat,
   tingkatDari,
   tugaskan,
   tutupKasus,
+  urutkanStaf,
   usulanTugas,
+  usulanTugasLive,
   waktuLengkap,
 } from "./kasusData";
 import GrafikKasus from "./GrafikKasus";
@@ -56,6 +60,7 @@ import {
   apiAktif,
   apiBuatKasus,
   apiDashboardSummary,
+  apiKasusKinerja,
   apiKasusList,
   apiKasusPesan,
   apiKasusShow,
@@ -96,24 +101,11 @@ function orangTugas(id, staf = []) {
       id: kunci,
       inisial: inisialNama(dariStaf.nama),
       nama: dariStaf.nama,
-      peran: labelPeran(dariStaf.ui || dariStaf.role),
+      peran: [labelPeran(dariStaf.ui || dariStaf.role), (dariStaf.kelas || []).join(", ")].filter(Boolean).join(" "),
       sudut: dariStaf.ui || null,
     };
   }
   return orangKasus(kunci);
-}
-
-/** Usulan tugas live: id staf sungguhan menurut peran UI. */
-function usulanTugasLive(tingkat, q, staf) {
-  const bk = staf.find((s) => s.ui === "bk");
-  const kepsek = staf.find((s) => s.ui === "kepsek");
-  const walas = staf.find((s) => s.ui === "walas");
-  const id = (s) => (s ? String(s.id) : null);
-  if (q[4] === 2) return { utama: id(kepsek) || id(bk), pendukung: [id(bk)].filter(Boolean) };
-  if (tingkat === "Darurat") return { utama: id(bk) || id(kepsek), pendukung: [id(kepsek)].filter((x) => x && x !== id(bk)) };
-  if (tingkat === "Tinggi") return { utama: id(walas) || id(bk), pendukung: [id(bk)].filter((x) => x && x !== id(walas)) };
-  if (tingkat === "Sedang") return { utama: id(bk) || id(walas), pendukung: [] };
-  return { utama: id(walas) || id(bk), pendukung: [] };
 }
 
 /**
@@ -193,7 +185,7 @@ export default function Kasus() {
       apiKasusList({ per_page: 100 })
         .then((res) => {
           if (!hidup) return;
-          setDaftar((res?.data || []).map(mapKasusDariApi));
+          setDaftar((lama) => gabungKasus(lama, (res?.data || []).map(mapKasusDariApi)));
           setKini(menitSekarang());
         })
         .catch(() => {
@@ -256,7 +248,7 @@ export default function Kasus() {
       setLaci("kasus");
       // Daftar index tipis (tanpa uraian/riwayat); ambil detail saat laci dibuka.
       const c = daftar.find((x) => x.id === id);
-      if (!c?.dariApi || !c.apiId || !apiAktif() || modeDemo || c.detailDimuat) return;
+      if (!c?.dariApi || !c.apiId || !apiAktif() || modeDemo) return;
       apiKasusShow(c.apiId)
         .then((res) => {
           const mapped = mapKasusDariApi(res);
@@ -282,6 +274,8 @@ export default function Kasus() {
   // (mis. gulir) bukan milik layar ini dan dibiarkan.
   useEffect(() => {
     if (!aksi || !["lapor", "kasus", "tahap"].includes(aksi.jenis)) return;
+    // Tujuan satu kasus ditahan sampai daftarnya datang dari server.
+    if (aksi.jenis === "kasus" && memuat) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- permintaan sekali pakai, sengaja sesudah efek induk (lihat atas)
     if (aksi.jenis === "lapor") {
       // Jangan buka laci saat skeleton: tandai dulu, buka setelah memuat selesai.
@@ -354,7 +348,7 @@ export default function Kasus() {
       (kasus.tugas
         ? { utama: kasus.tugas.utama, pendukung: kasus.tugas.pendukung || [] }
         : live && stafSekolah.length
-          ? usulanTugasLive(kasus.tingkat || kasus.tingkatUsulan, jawabanKasus, stafSekolah)
+          ? usulanTugasLive(kasus.tingkat || kasus.tingkatUsulan, jawabanKasus, stafSekolah, kasus.kelas)
           : usulanTugas(kasus.tingkat || kasus.tingkatUsulan, jawabanKasus, kasus.kelas))
     : { utama: null, pendukung: [] };
 
@@ -404,16 +398,40 @@ export default function Kasus() {
       toast(tr("Tulis catatannya dulu"));
       return;
     }
-    const siapa = live ? user?.name || aktorBk() : aktorBk();
-    ubahKasus(kasus.id, (x) => ({ riwayat: [[capWaktu(kini), `${siapa}: ${isi}`], ...x.riwayat] }), 1);
+    if (kasus.dariApi && live) {
+      simpanKasus(kasus, { catatan: isi }, tr("Catatan belum tersimpan. Coba lagi.")).then((ok) => {
+        if (ok) setCatatan("");
+      });
+      return;
+    }
+    ubahKasus(kasus.id, (x) => ({ riwayat: [[capWaktu(kini), `${aktorBk()}: ${isi}`], ...x.riwayat] }), 1);
     setCatatan("");
+  }
+
+  /** PATCH kasus lalu pakai balasan server sebagai isi laci. Mengembalikan false bila gagal. */
+  function simpanKasus(c, payload, gagal) {
+    return apiUbahKasus(c.apiId, payload)
+      .then((res) => {
+        const mapped = mapKasusDariApi(res);
+        setDaftar((semua) => semua.map((x) => (x.id === c.id ? { ...x, ...mapped } : x)));
+        return true;
+      })
+      .catch(() => {
+        toast(gagal);
+        return false;
+      });
   }
 
   /** Teruskan ke Kepala Sekolah. */
   function teruskan() {
     const c = kasus;
-    const idKepsek = live ? stafSekolah.find((s) => s.ui === "kepsek") : null;
-    const kodeKepsek = idKepsek ? String(idKepsek.id) : "hartini";
+    if (c.dariApi && live) {
+      simpanKasus(c, { teruskan: true }, tr("Kasus belum diteruskan. Coba lagi.")).then((ok) => {
+        if (ok) toast(tr("{kode} diteruskan ke Kepala Sekolah.", { kode: c.id }));
+      });
+      return;
+    }
+    const kodeKepsek = "hartini";
     ubahKasus(
       c.id,
       (x) => ({
@@ -476,6 +494,7 @@ export default function Kasus() {
         hasil_akhir: setelah.hasilAkhir || setelah.hasil_akhir || undefined,
         pj_user_id: pjAngka || pjDariStaf || undefined,
         pendukung_user_ids: pendukungIds,
+        respon: (c.tRespon == null && setelah.tRespon != null) || undefined,
         catatan_cek: catatan || undefined,
         cek_awal: setelah.jawaban ? { jawaban: setelah.jawaban } : undefined,
       })
@@ -708,7 +727,7 @@ export default function Kasus() {
       )}
       {laci === "aturan" && (
         <Laci label={tr("Aturan batas waktu")} labelTutup={tr("Tutup aturan batas waktu")} lebar={LEBAR_LACI} onTutup={tutupLaci}>
-          <AturanBatas onAtur={() => toast(tr("Pengaturan acuan sekolah dibuka di jendela terpisah"))} onTutup={tutupLaci} />
+          <AturanBatas live={live} onAtur={() => toast(tr("Pengaturan acuan sekolah dibuka di jendela terpisah"))} onTutup={tutupLaci} />
         </Laci>
       )}
     </div>
@@ -903,7 +922,7 @@ function DaftarTugas({ kasus: c, draf, centang, onPeran, staf = [], live = false
   const form = c.tahap === "tugas";
   const tampil = form ? draf : c.tugas;
   const peranDi = (id) => (tampil?.utama === id ? "utama" : tampil?.pendukung?.includes(id) ? "pendukung" : null);
-  const kandidat = live && staf.length ? staf.map((s) => String(s.id)) : kandidatTugas(c.kelas);
+  const kandidat = live && staf.length ? urutkanStaf(staf, c.kelas).map((s) => String(s.id)) : kandidatTugas(c.kelas);
   const daftarOrang = form
     ? [...new Set([...kandidat, ...(tampil.utama ? [String(tampil.utama)] : []), ...(tampil.pendukung || []).map(String)])]
     : tampil
@@ -1511,7 +1530,24 @@ function FormLapor({
 }
 
 /** Isi laci Aturan batas waktu: tabel tingkat, catatan aturan, angka bulan ini, dan tombol acuan sekolah. */
-function AturanBatas({ onAtur, onTutup }) {
+function AturanBatas({ live, onAtur, onTutup }) {
+  const [kinerja, setKinerja] = useState(null);
+  const [gagal, setGagal] = useState(false);
+  useEffect(() => {
+    if (!live) return undefined;
+    let hidup = true;
+    apiKasusKinerja()
+      .then((k) => hidup && setKinerja(k))
+      .catch(() => hidup && setGagal(true));
+    return () => {
+      hidup = false;
+    };
+  }, [live]);
+  const angka = gagal
+    ? { rata: tr("Gagal dimuat"), tepat: tr("Gagal dimuat") }
+    : live
+      ? teksKinerja(kinerja)
+      : { rata: tr("42 menit, semua tingkat sejak 19 Okt"), tepat: tr("96%, 25 dari 26 tahap") };
   return (
     <>
       <KepalaLaci
@@ -1558,11 +1594,11 @@ function AturanBatas({ onAtur, onTutup }) {
       <dl className="dmeta angka">
         <div>
           <dt>{tr("Tanggapan pertama rata-rata")}</dt>
-          <dd>{tr("42 menit, semua tingkat sejak 19 Okt")}</dd>
+          <dd>{angka.rata}</dd>
         </div>
         <div>
           <dt>{tr("Tepat waktu")}</dt>
-          <dd>{tr("96%, 25 dari 26 tahap")}</dd>
+          <dd>{angka.tepat}</dd>
         </div>
       </dl>
       <div className="dfootbar">

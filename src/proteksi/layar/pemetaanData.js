@@ -111,7 +111,7 @@ const DATA_CONTOH = {
 
 /** Paling banyak lima nama supaya kalimatnya tetap terbaca di kelas yang ramai. */
 function ringkasNama(nama, maks = 5) {
-  return nama.length > maks ? `${nama.slice(0, maks).join(", ")}, dan ${nama.length - maks} lainnya` : nama.join(", ");
+  return nama.length > maks ? tr("{daftar}, dan {n} lainnya", { daftar: nama.slice(0, maks).join(", "), n: nama.length - maks }) : nama.join(", ");
 }
 
 /**
@@ -146,12 +146,18 @@ export function temuan(r, data = DATA_CONTOH) {
     const belum = data.waspada.filter((a) => !a.punya).length;
     if (r.waspada) daftar.push({
       nada: "bad",
-      teks: tr("{n} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas {kelas} ({m} anak). {belum} di antaranya belum punya tindak lanjut.", {
-        n: r.waspada,
-        kelas: kelasTerbanyak.kelas,
-        m: kelasTerbanyak.waspada,
-        belum: WASPADA_BELUM.length,
-      }),
+      teks: belum
+        ? tr("{n} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas {kelas} ({m} anak). {belum} di antaranya belum punya tindak lanjut.", {
+            n: r.waspada,
+            kelas: terbanyak.join(tr(" dan ")),
+            m: puncak,
+            belum,
+          })
+        : tr("{n} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas {kelas} ({m} anak). Semua sudah punya tindak lanjut.", {
+            n: r.waspada,
+            kelas: terbanyak.join(tr(" dan ")),
+            m: puncak,
+          }),
     });
   } else if (r.waspada) {
     const anak = data.waspada.filter((a) => a.kelas === r.kelas);
@@ -162,12 +168,12 @@ export function temuan(r, data = DATA_CONTOH) {
       teks: belum
         ? tr("{n} anak terindikasi Perlu Perhatian Lebih: {nama}. {belum} belum punya tindak lanjut.", {
             n: r.waspada,
-            nama: nama.join(", "),
+            nama,
             belum,
           })
         : tr("{n} anak terindikasi Perlu Perhatian Lebih: {nama}. Semua sudah punya tindak lanjut.", {
             n: r.waspada,
-            nama: nama.join(", "),
+            nama,
           }),
     });
   } else {
@@ -186,6 +192,8 @@ export function temuan(r, data = DATA_CONTOH) {
 export function tindakAnak(a) {
   // Live API: payload hasil HEART tidak punya tindak demo; jangan dibaca seperti data contoh.
   if (a?.dariApi) {
+    const t = tindakDariRencana(a.rencana);
+    if (t) return tr("Tindak lanjut berjalan, evaluasi {tanggal}.", { tanggal: tr(t.evaluasi) });
     if (a.status === "waspada") return tr("Perlu tindak lanjut dari Guru BK.");
     if (a.status === "perhatian") return tr("Perlu dipantau wali kelas.");
     return null;

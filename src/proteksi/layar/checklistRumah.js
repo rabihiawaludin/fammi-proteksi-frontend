@@ -5,6 +5,8 @@ import { kodeTahap, saranUntukPernyataan, statusIndikator, teksPernyataanIndikat
 
 const MAKS_TAHAP = 5;
 const AWALAN_TAHAP = "ortu-tahap-";
+/** Aspeknya diisi saat tampil supaya ikut bahasa yang dipilih. */
+export const INTRO_BAKU = "Langkah berikut membantu dampingan {aspek} di rumah.";
 
 export function tanpaNomorTahap(teks) {
   return String(teks || "")
@@ -60,7 +62,7 @@ export function kartuIndikatorRumah(laporan, tugas = []) {
           aspekNama: a.nama,
           status: statusIndikator(ind, row.status),
           teks: pernyataan || a.nama,
-          intro: teksPembuka(ind, saranRow) || `Langkah berikut membantu dampingan ${a.nama.toLowerCase()} di rumah.`,
+          intro: teksPembuka(ind, saranRow) || INTRO_BAKU,
           tahap: bangunTahap({ aspekId: a.id, indIdx: i, saranRow, tugasAspek, pakaiChecklistAspek: i === 0 }),
           rubrik: Array.isArray(ind?.rubrik) ? ind.rubrik : [],
         };

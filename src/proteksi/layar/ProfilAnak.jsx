@@ -13,6 +13,7 @@ import { RiwayatAnak } from "./ProfilAnakKasus";
 import { HARI_INI, PENANDA, RIWAYAT_AWAL } from "./profilAnakData";
 import { pesanWalasKeOrtu, tautanWa } from "../bersama/whatsapp";
 import { namaBk } from "../bersama/persona";
+import { tanggalPanjang } from "../bersama/tanggal";
 import {
   apiAktif,
   apiBuatPendamping,
@@ -28,7 +29,7 @@ import css from "./ProfilAnak.module.css";
 import { tr } from "../i18n/bahasa.js";
 
 /** Peta dukungan dari data live (bukan persona Raka). */
-function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
+function petaDukunganLive({ namaAnak, ortu, buddy, ketBuddy, wali, bk, kelas }) {
   const panggilan = String(namaAnak || "").split(/\s+/).filter(Boolean)[0] || "Anak";
   const kelompok = [];
   if (ortu) {
@@ -55,7 +56,7 @@ function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
             nama: buddy,
             inisial: inisialDariNama(buddy),
             peran: tr("Teman pendamping"),
-            ket: tr("Ditetapkan wali kelas"),
+            ket: ketBuddy || tr("Ditetapkan sekolah"),
             buddy: true,
           },
         ]
@@ -103,6 +104,11 @@ function aspekAwalDari(laporan) {
   );
 }
 
+/** "Ditetapkan 14 Des oleh Bu Rina", dari data pendamping di server. */
+function ketPendamping(row) {
+  return ["Ditetapkan", row?.sejak, row?.oleh ? `oleh ${row.oleh}` : null].filter(Boolean).join(" ");
+}
+
 /** Teman pendamping Raka menurut peta dukungan bersama. */
 const BUDDY_AWAL = DUKUNGAN_RAKA.kelompok.flatMap((k) => k.orang).find((o) => o.buddy)?.nama ?? "";
 
@@ -128,7 +134,8 @@ export default function ProfilAnak() {
   const [memuat, setMemuat] = useState(live);
   const [langkah, setLangkah] = useState("tindak");
   const [aspek, setAspek] = useState(() => (live ? null : aspekAwalDari(LAPORAN_RAKA)));
-  const [buddy, setBuddy] = useState(BUDDY_AWAL);
+  const [buddy, setBuddy] = useState(() => (live ? "" : BUDDY_AWAL));
+  const [ketBuddy, setKetBuddy] = useState("");
   const [calonBuddy, setCalonBuddy] = useState([]);
   const [tambahan, setTambahan] = useState([]);
   const [riwayatServer, setRiwayatServer] = useState([]);
@@ -160,6 +167,7 @@ export default function ProfilAnak() {
         namaAnak: ANAK?.nama,
         ortu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : null,
         buddy,
+        ketBuddy,
         wali: namaWalasAsli || (peran === "walas" ? namaSaya : null),
         bk: labelBk,
         kelas: ANAK?.kelas,
@@ -241,12 +249,14 @@ export default function ProfilAnak() {
     let hidup = true;
     const sid = laporan.studentId;
     const nama = laporan.anak?.nama;
+    const kelas = laporan.anak?.kelas;
 
     apiPendamping()
       .then((res) => {
         if (!hidup) return;
         const row = (res?.data || []).find((p) => p.student_id === sid || p.anak === nama);
-        if (row?.buddy) setBuddy(row.buddy);
+        setBuddy(row?.buddy || "");
+        setKetBuddy(row?.buddy ? ketPendamping(row) : "");
       })
       .catch(() => {});
 
@@ -255,7 +265,7 @@ export default function ProfilAnak() {
         if (!hidup) return;
         const statusByNama = new Map((heartRes?.data || []).map((r) => [r.siswa?.nama, r.status_ringkas]));
         const calon = (siswaRes?.data || [])
-          .filter((s) => s.id !== sid && s.nama !== nama)
+          .filter((s) => s.id !== sid && s.nama !== nama && (!kelas || s.kelas === kelas))
           .filter((s) => (statusByNama.get(s.nama) || "baik") === "baik")
           .map((s) => ({ nama: s.nama, studentId: s.id, inisial: s.inisial || inisialDariNama(s.nama) }));
         setCalonBuddy(calon);
@@ -274,7 +284,7 @@ export default function ProfilAnak() {
     return () => {
       hidup = false;
     };
-  }, [live, laporan?.studentId, laporan?.anak?.nama]);
+  }, [live, laporan?.studentId, laporan?.anak?.nama, laporan?.anak?.kelas]);
 
   useEffect(() => {
     if (memuat || !laporan) return undefined;
@@ -292,7 +302,7 @@ export default function ProfilAnak() {
   }, [memuat, laporan]);
 
   function tambahRiwayat(entri) {
-    setTambahan((lama) => [{ id: `baru-${lama.length + 1}`, d: HARI_INI, ...entri }, ...lama]);
+    setTambahan((lama) => [{ id: `baru-${lama.length + 1}`, d: live ? tanggalPanjang() : HARI_INI, ...entri }, ...lama]);
   }
 
   function hubungiOrtu() {
@@ -303,6 +313,24 @@ export default function ProfilAnak() {
   function gantiBuddy(nama) {
     if (!nama || nama === buddy) return;
     const namaAnak = ANAK?.nama || "Anak";
+    if (live) {
+      const calon = calonBuddy.find((c) => c.nama === nama);
+      apiBuatPendamping({
+        anak: namaAnak,
+        student_id: laporan?.studentId || null,
+        buddy: nama,
+        buddy_student_id: calon?.studentId || null,
+        alasan: buddy ? "Diganti dari laporan anak" : "Dipilih dari laporan anak",
+      })
+        .then((row) => {
+          tambahRiwayat({ jenis: "tindak", t: "Teman pendamping ditetapkan", x: tr("{nama} menemani {anak}.", { nama, anak: namaAnak.split(/\s+/)[0] }) });
+          setBuddy(row?.buddy || nama);
+          setKetBuddy(ketPendamping(row));
+          toast(tr("Teman pendamping sekarang {nama}.", { nama }));
+        })
+        .catch(() => toast(tr("Pendamping belum tersimpan. Coba lagi.")));
+      return;
+    }
     tambahRiwayat({
       jenis: "tindak",
       t: tr("Teman pendamping diganti"),
@@ -310,16 +338,6 @@ export default function ProfilAnak() {
     });
     setBuddy(nama);
     toast(tr("Teman pendamping sekarang {nama}, tercatat di riwayat.", { nama }));
-
-    if (!live) return;
-    const calon = calonBuddy.find((c) => c.nama === nama);
-    apiBuatPendamping({
-      anak: namaAnak,
-      student_id: laporan?.studentId || null,
-      buddy: nama,
-      buddy_student_id: calon?.studentId || null,
-      alasan: tr("Diganti dari laporan anak"),
-    }).catch(() => toast(tr("Pendamping belum tersimpan. Coba lagi.")));
   }
 
   function bukaObs() {

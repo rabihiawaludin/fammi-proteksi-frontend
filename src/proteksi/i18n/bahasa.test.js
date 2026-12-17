@@ -69,5 +69,8 @@ test("peran dan aspek ikut kamus Inggris", () => {
   assert.equal(tr("Bu Rina mengisi Screening HEART"), "Bu Rina filled HEART screening");
   assert.equal(tr("Lapor Aman masuk: Diejek atau dikatain"), "Safe Report received: Teased or insulted");
   assert.equal(tr("Kelas 8B · Sekolah Proteksi"), "Class 8B · Sekolah Proteksi");
+  assert.equal(tr("KS-021 masuk pemantauan. Cek ulang Sel 15 Des."), "KS-021 moved to watching. Recheck Tue 15 Dec.");
+  assert.equal(tr("Ditetapkan 14 Des oleh Bu Rina"), "Set 14 Dec by Bu Rina");
+  assert.equal(tr("Terima kasih. {sebut} sudah melakukan hal yang benar.", { sebut: "Bapak" }), "Thank you. You did the right thing.");
   setBahasa("id");
 });

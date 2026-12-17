@@ -34,6 +34,7 @@ export function LaporAman({
   tampilkanToast,
   keAtas,
   namaOrtu = "Ibu Dewi",
+  sebut = "Ibu",
   pilihanAnak,
   anakAwal,
 }) {
@@ -132,16 +133,16 @@ export function LaporAman({
             <h3 className="hp-h" tabIndex={-1} data-fokus-langkah>
               {tr("Laporan diterima")}
             </h3>
-            <p className="hp-cd">{tr("Terima kasih. Ibu sudah melakukan hal yang benar.")}</p>
+            <p className="hp-cd">{tr("Terima kasih. {sebut} sudah melakukan hal yang benar.", { sebut })}</p>
           </div>
           <section className="hp-card hp-tengah">
             <p className="hp-cm">{tr("Kode lacak")}</p>
             <p className="hp-code">{terkirim.kode}</p>
-            <p className="hp-cm">{tr("Simpan kode ini bila Ibu melapor tanpa nama.")}</p>
+            <p className="hp-cm">{tr("Simpan kode ini bila {sebut} melapor tanpa nama.", { sebut })}</p>
           </section>
           <section className="hp-card hp-rekognisi" aria-label={tr("Lencana Orang Tua yang Bersuara")}>
             <p className="hp-cm">{tr("Lencana Orang Tua yang Bersuara")}</p>
-            <p className="hp-cd">{tr("Hanya Ibu yang bisa melihat lencana ini. Setelah Guru BK membaca laporan, Ibu mendapat keping dan XP untuk karakter Ibu di Sekolah Proteksi.")}</p>
+            <p className="hp-cd">{tr("Hanya {sebut} yang bisa melihat lencana ini. Setelah Guru BK membaca laporan, {sebut} mendapat keping dan XP untuk karakter {sebut} di Sekolah Proteksi.", { sebut })}</p>
           </section>
           <section className="hp-card" aria-labelledby="ortu-l-lanjut">
             <h3 id="ortu-l-lanjut" className="hp-ct">
@@ -213,7 +214,7 @@ export function LaporAman({
           {langkah === 2 && (
             <>
               <h3 className="hp-qtext" tabIndex={-1} data-fokus-langkah>
-                {tr("Ceritakan yang Ibu ketahui")}
+                {tr("Ceritakan yang {sebut} ketahui", { sebut })}
               </h3>
               <p className="hp-fl">{tr("Anak yang mengalami")}</p>
               <GrupChip
@@ -294,7 +295,7 @@ export function LaporAman({
                 <span className="hp-rdot" />
                 <span>
                   <b>{tr("Kirim tanpa nama")}</b>
-                  <span className="hp-t">{tr("Ibu tetap bisa memantau lewat kode lacak.")}</span>
+                  <span className="hp-t">{tr("{sebut} tetap bisa memantau lewat kode lacak.", { sebut })}</span>
                 </span>
               </button>
               <section className="hp-card">
