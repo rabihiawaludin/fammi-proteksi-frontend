@@ -15,7 +15,7 @@ import { tr } from "../i18n/bahasa.js";
  * dan memberi tahu sekolah bila ceritanya untuk sekolah, lalu mengembalikan laporannya (atau null).
  * `onKeluar(pesan?)` menutup mode anak, dengan toast opsional.
  */
-export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas }) {
+export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas, namaAnak = "Raka" }) {
   const [hal, setHal] = useState(1);
   const [rasa, setRasa] = useState(null);
   const [kejadian, setKejadian] = useState(null);

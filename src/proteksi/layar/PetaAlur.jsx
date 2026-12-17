@@ -50,7 +50,7 @@ const PANDUAN = {
   tugas: {
     siapa: "Koordinator BK menunjuk penanggung jawab",
     kapan: "Langsung setelah cek awal",
-    hasil: "Tugas masuk checklist penanggung jawab, dikabari lewat aplikasi dan WhatsApp",
+    hasil: "Tugas masuk checklist penanggung jawab, dikabari lewat aplikasi",
   },
   tangani: {
     siapa: "Penanggung jawab utama: wali kelas atau Guru BK",

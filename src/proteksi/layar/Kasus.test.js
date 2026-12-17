@@ -22,6 +22,7 @@ import {
   laporKosong,
   orangKasus,
   slaKasus,
+  teksKinerja,
   tetapkanTingkat,
   tugasSaya,
   tugaskan,
@@ -207,4 +208,13 @@ test("gaya layar tanpa garis tepi: tidak ada border pada bentuk, aksen garis, at
   assert.ok(!/border-color/.test(gaya), "border-color");
   // Outline hanya untuk cincin fokus keyboard (atau dimatikan untuk elemen yang difokus lewat skrip).
   for (const m of gaya.matchAll(/outline\s*:\s*([^;]+);/g)) assert.match(m[1].trim(), /^(var\(--sp-fokus\)|none)$/, `outline: ${m[1]}`);
+});
+
+test("angka batas waktu dibaca dari server, kosong bila belum ada kasus", () => {
+  const isi = teksKinerja({ ditanggapi: 1, rata_menit: 40, tepat: 1, tahap: 2, persen: 50, sejak: "2026-12-08T08:30:00+07:00" });
+  assert.equal(isi.rata, "40 menit, semua tingkat sejak 8 Des");
+  assert.equal(isi.tepat, "50%, 1 dari 2 tahap");
+  const kosong = teksKinerja({ ditanggapi: 0, rata_menit: null, tepat: 0, tahap: 0, persen: null, sejak: null });
+  assert.match(kosong.rata, /Belum ada/);
+  assert.match(kosong.tepat, /Belum ada/);
 });

@@ -46,7 +46,7 @@ export const HEART = [
     nama: "Hiperaktivitas",
     dinilai: "Tingkat aktivitas dan konsentrasi anak.",
     penting: "Mengenali masalah perhatian atau hiperaktivitas sejak dini.",
-    ambang: { perhatian: 5, waspada: 7 },
+    ambang: { perhatian: 6, waspada: 7 },
     indikator: [
       "Gelisah dan tidak dapat diam",
       "Bergerak ketika gelisah",
@@ -61,7 +61,7 @@ export const HEART = [
     nama: "Emosional",
     dinilai: "Stabilitas emosi dan kecemasan.",
     penting: "Menangani masalah emosi yang memengaruhi kesejahteraan anak.",
-    ambang: { perhatian: 5, waspada: 7 },
+    ambang: { perhatian: 6, waspada: 7 },
     indikator: ["Merasakan sakit", "Kecemasan", "Perasaan bahagia", "Kepercayaan diri", "Rasa takut"],
   },
   {
@@ -70,7 +70,7 @@ export const HEART = [
     nama: "Agresi",
     dinilai: "Tingkat agresi fisik dan verbal.",
     penting: "Mengenali masalah kontrol emosi dan perilaku agresif.",
-    ambang: { perhatian: 3, waspada: 5 },
+    ambang: { perhatian: 4, waspada: 5 },
     indikator: [
       "Mengendalikan amarah",
       "Kepatuhan terhadap instruksi",
@@ -85,7 +85,7 @@ export const HEART = [
     nama: "Relasi Pertemanan",
     dinilai: "Kemampuan menjalin hubungan sosial.",
     penting: "Menilai keterampilan sosial anak dan apakah ia diganggu teman.",
-    ambang: { perhatian: 3, waspada: 6 },
+    ambang: { perhatian: 4, waspada: 6 },
     indikator: [
       "Berkumpul dengan teman",
       "Teman baik",
@@ -100,7 +100,7 @@ export const HEART = [
     nama: "Tolong Menolong",
     dinilai: "Empati dan kesiapan membantu orang lain.",
     penting: "Melihat kemampuan anak menunjukkan empati dan kerja sama.",
-    ambang: { perhatian: 4, waspada: 6 },
+    ambang: { perhatian: 5, waspada: 6 },
     indikator: [
       "Peduli perasaan orang lain",
       "Bersedia berbagi",

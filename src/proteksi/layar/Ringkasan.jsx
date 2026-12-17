@@ -3,7 +3,7 @@ import { tr } from "../i18n/bahasa.js";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, KepalaLaci, Laci, MuatLayar } from "../komponen";
 import { cariLayar } from "../layarProteksi";
-import { ALUR, langkahBaku } from "../bersama/alur";
+import { ALUR, langkahUntuk } from "../bersama/alur";
 import { HEART, RINGKAS_SEKOLAH } from "../bersama/heart";
 import {
   KINERJA_KASUS,
@@ -151,7 +151,7 @@ function LaciAlur({ alur, isi, kaki, onTutup }) {
     <Laci label={tr("Semua langkah {nama}", { nama: tr(def.nama).toLowerCase() })} labelTutup={tr("Tutup rincian alur")} onTutup={onTutup} lebar={460}>
       <KepalaLaci awal={<UbinAlur alur={alur} />} judul={tr(def.nama)} sub={tr(def.ringkas)} onTutup={onTutup} />
       <ol className={`lgDaftar lgBernomor ${alur === "kejadian" ? "nadaKejadian" : "nadaCegah"}`}>
-        {langkahBaku(alur, peran).map((l, i) => (
+        {langkahUntuk(alur, peran).map((l, i) => (
           <BarisLangkah key={l.id} l={l} x={isi[l.id]} no={i + 1} />
         ))}
       </ol>
@@ -357,7 +357,7 @@ export default function Ringkasan() {
                 <p className="kepMeta">{tr(k.meta)}</p>
               </div>
               <div className="kepAksi">
-                {k.ingatkan && (
+                {k.ingatkan && !live && (
                   <button
                     type="button"
                     className={`ghost sm${pengingatTerkirim ? " terkirim" : ""}`}

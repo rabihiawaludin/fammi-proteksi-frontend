@@ -24,7 +24,7 @@ const LABEL_TAHAP = {
 
 export const TANGGAL = "Rabu, 11 Nov 2026";
 
-const persen = (bagian, total) => `${Math.round((bagian / total) * 100)}%`;
+const persen = (bagian, total) => `${total ? Math.round((bagian / total) * 100) : 0}%`;
 
 // Spasi tak terputus (U+00A0): angka dan labelnya tetap sebaris di kolom yang sempit.
 const NB = String.fromCharCode(160);

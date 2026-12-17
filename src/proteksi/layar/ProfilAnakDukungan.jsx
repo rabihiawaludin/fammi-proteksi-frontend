@@ -7,7 +7,6 @@ import { HARI_INI } from "./profilAnakData";
 import { tr } from "../i18n/bahasa.js";
 
 const NAMA_ANAK = DUKUNGAN_RAKA.anak;
-const PANGGILAN = NAMA_ANAK.split(" ")[0];
 
 /** Teman sebaya Raka di peta dukungan (kelompok yang memuat teman pendamping). */
 const TEMAN_RAKA = new Set(
@@ -91,8 +90,8 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
     : susunKelompok(buddy);
   const tempatAman = livePeta ? petaLive.tempatAman || [] : DUKUNGAN_RAKA.tempatAman;
   const titikRawan = livePeta ? petaLive.titikRawan || [] : DUKUNGAN_RAKA.titikRawan;
-  const daftarCalon = Array.isArray(calonLive) && calonLive.length
-    ? calonLive.map((c) => ({
+  const daftarCalon = livePeta
+    ? (calonLive || []).map((c) => ({
         nama: c.nama,
         inisial: c.inisial || inisial(c.nama),
         status: "baik",

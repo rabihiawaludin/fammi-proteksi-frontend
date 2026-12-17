@@ -3,7 +3,7 @@ import { tr } from "./i18n/bahasa.js";
 import SwitchBahasa from "./i18n/SwitchBahasa.jsx";
 import { useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
-import { cariLayar, LAYAR, layarMerek, ORANG, PANDUAN_DI_AKUN, PERAN, TAB, tabUntuk } from "./layarProteksi";
+import { cariLayar, LAYAR, LAYAR_MEREK, ORANG, PERAN, TAB, tabUntuk } from "./layarProteksi";
 import { bolehLapor } from "./bersama/alur";
 import { useAuth } from "./api/AuthContext";
 import dasar from "./proteksi.module.css";
@@ -20,10 +20,10 @@ function inisialDari(nama) {
 }
 
 /**
- * Header ringkas yang menempel di atas saat digulir: merek, tab yang selalu terlihat (Ringkasan,
- * Pencegahan, Kejadian, Orang tua, Panduan), lalu lonceng notifikasi, sudut pandang ("Lihat
- * sebagai"), dan Lapor kejadian. Lapor kejadian membuka formulir di layar Kasus dari layar mana
- * pun; di aplikasi orang tua tombol ini disembunyikan karena ponsel punya Lapor Aman sendiri.
+ * Header ringkas yang menempel di atas saat digulir: merek, tab yang selalu terlihat (tabUntuk),
+ * lalu lonceng notifikasi, menu akun (Panduan, ganti passcode, keluar), dan Lapor kejadian. Lapor
+ * kejadian membuka formulir di layar Kasus dari layar mana pun; di aplikasi orang tua tombol ini
+ * disembunyikan karena ponsel punya Lapor Aman sendiri.
  */
 export default function ProteksiHeader() {
   const { layar, peran, pindah, hitungKasus, notifikasi, bacaNotifikasi, bacaSemua, keluarga, modeDemo, user } = useProteksi();
@@ -47,7 +47,6 @@ export default function ProteksiHeader() {
   // Live: hanya angka dari layar Kasus (setHitungKasus). Jangan jatuh ke hitungan contoh.
   const jumlahKasus = hitungKasus ?? (modeDemo ? HITUNG_KASUS_AWAL : null);
   const tabs = modeDemo ? TAB : tabUntuk(peran);
-  const tujuanMerek = layarMerek(peran);
 
   const milikSaya = notifikasi.filter((n) => n.peran === peran);
   const belumDibaca = milikSaya.filter((n) => !n.dibaca).length;
@@ -83,8 +82,7 @@ export default function ProteksiHeader() {
       >
         <div className="hkiri">
           {/* Lencana Sekolah PROTEKSI hidup (sama dengan ujung peta gim keluarga) sebagai logo merek,
-              jadi statusnya terlihat di semua layar sekolah; ketuk untuk membuka Gerakan
-              (wali kelas: Hasil HEART). */}
+              jadi statusnya terlihat di semua layar sekolah; ketuk untuk membuka Hasil HEART. */}
           <button
             type="button"
             className={`hmerek s-${gerakan.skin}`}

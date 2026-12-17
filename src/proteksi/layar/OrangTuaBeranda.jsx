@@ -62,6 +62,8 @@ export default function OrangTuaBeranda({
   namaLiveGim = null,
   laporanHeart = null,
   live = false,
+  memuat = false,
+  sebut = "Ibu",
 }) {
   const NAMA = (namaAnak || ANAK.nama).split(/\s+/).filter(Boolean)[0] || "Anak";
   const hasilHeart = laporanHeart ? statusAspekDariLaporan(laporanHeart) : HASIL_RAKA;
@@ -71,10 +73,14 @@ export default function OrangTuaBeranda({
   const laporan = laporanAktif[0] || (live ? null : KS015);
   const jumlahAktif = live ? laporanAktif.length : laporanAktif.length + 1;
   const nSelesai = hitungSelesai(rutin, centang);
-  // Butir cuplikan dipilih sekali saat Beranda dibuka, supaya butir yang baru dicentang tetap di
-  // tempatnya (tercoret) dan tidak langsung diganti butir lain.
-  const [idCuplikan] = useState(() => cuplikanRutin(rutin, centang).map((b) => b.id));
-  const cuplikan = idCuplikan.map((id) => rutin.find((b) => b.id === id)).filter(Boolean);
+  // Butir cuplikan dipilih ulang hanya saat isi daftarnya berganti (mis. data baru selesai dimuat),
+  // supaya butir yang baru dicentang tetap di tempatnya (tercoret).
+  const kunciRutin = rutin.map((b) => b.id).join("|");
+  const [pilihan, setPilihan] = useState({ kunci: null, ids: [] });
+  if (pilihan.kunci !== kunciRutin) {
+    setPilihan({ kunci: kunciRutin, ids: cuplikanRutin(rutin, centang).map((b) => b.id) });
+  }
+  const cuplikan = pilihan.ids.map((id) => rutin.find((b) => b.id === id)).filter(Boolean);
   // Urutan animasi masuk: kartu screening yang belum diisi menggeser kartu lain satu langkah.
   const geser = heartSelesai ? 0 : 1;
 

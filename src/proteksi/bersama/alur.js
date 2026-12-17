@@ -35,9 +35,9 @@ export const ALUR = {
   },
 };
 
-/** Urutan langkah yang berbeda untuk satu peran di bilah alur. */
-const URUTAN_PERAN = {
-  walas: { cegah: ["hasil", "checklist", "skrining", "tindak"] },
+/** Urutan langkah di bilah alur dan Ringkasan, dimulai dari hasil. Panduan memakai urutan baku. */
+const URUTAN_BILAH = {
+  cegah: ["hasil", "checklist", "skrining", "tindak"],
 };
 
 /** Kepala Sekolah menerima laporan, tidak membuatnya. */
@@ -48,14 +48,14 @@ export function langkahBaku(alur, peran) {
   return ALUR[alur].langkah.map((l) => (l.id === "lapor" && !bolehLapor(peran) ? { ...l, aksi: undefined } : l));
 }
 
-/** Langkah satu alur, urut sesuai peran. */
+/** Langkah satu alur, urut seperti di bilah alur. */
 export function langkahUntuk(alur, peran) {
   const langkah = langkahBaku(alur, peran);
-  const urutan = URUTAN_PERAN[peran]?.[alur];
+  const urutan = URUTAN_BILAH[alur];
   return urutan ? urutan.map((id) => langkah.find((l) => l.id === id)) : langkah;
 }
 
-/** Nomor langkah di bilah alur peran ini, mulai dari 1. */
+/** Nomor langkah di bilah alur, mulai dari 1. */
 export function nomorLangkah(alur, id, peran) {
   return langkahUntuk(alur, peran).findIndex((l) => l.id === id) + 1;
 }
