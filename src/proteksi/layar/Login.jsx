@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { tr } from "../i18n/bahasa.js";
+import SwitchBahasa from "../i18n/SwitchBahasa.jsx";
 import { useAuth } from "../api/AuthContext";
 import css from "./Login.module.css";
 
@@ -20,7 +22,7 @@ export default function Login() {
     try {
       await login(username.trim(), password);
     } catch (err) {
-      setError(err.message || "Login gagal");
+      setError(err.message || tr("Login gagal"));
     } finally {
       setLoading(false);
     }
@@ -28,6 +30,9 @@ export default function Login() {
 
   return (
     <div className={css.page}>
+      <div className={css.bahasa}>
+        <SwitchBahasa />
+      </div>
       <div className={css.shell}>
         <header className={css.brand}>
           <img
@@ -40,14 +45,14 @@ export default function Login() {
               e.currentTarget.style.display = "none";
             }}
           />
-          <h1>Sekolah Proteksi</h1>
-          <p>Masuk dengan username dari sekolah atau Admin Fammi.</p>
+          <h1>{tr("Sekolah Proteksi")}</h1>
+          <p>{tr("Masuk dengan username dari sekolah atau Admin Fammi.")}</p>
         </header>
 
         <form className={css.card} onSubmit={kirim} noValidate>
           {!apiSiap && (
             <div className={css.warn} role="status">
-              Backend belum disambung. Isi <code>VITE_API_BASE</code> di <code>app/.env.local</code> lalu restart Vite.
+              {tr("Backend belum disambung. Isi VITE_API_BASE di app/.env.local lalu restart Vite.")}
             </div>
           )}
 
@@ -58,7 +63,7 @@ export default function Login() {
           )}
 
           <div className={css.field}>
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">{tr("Username")}</label>
             <input
               id="username"
               name="username"
@@ -73,7 +78,7 @@ export default function Login() {
           </div>
 
           <div className={css.field}>
-            <label htmlFor="password">Sandi</label>
+            <label htmlFor="password">{tr("Sandi")}</label>
             <div className={css.inputWrap}>
               <input
                 id="password"
@@ -93,21 +98,21 @@ export default function Login() {
                 disabled={!apiSiap || loading}
                 aria-pressed={lihatSandi}
               >
-                {lihatSandi ? "Sembunyi" : "Lihat"}
+                {lihatSandi ? tr("Sembunyi") : tr("Lihat")}
               </button>
             </div>
           </div>
 
           <button className={css.btn} type="submit" disabled={!apiSiap || loading}>
-            {loading ? "Masuk..." : "Masuk"}
+            {loading ? tr("Masuk...") : tr("Masuk")}
           </button>
 
           {/* <p className={css.hint}>
-            Contoh: <code>ortu.demo</code> / <code>kirana.pratama</code> · sandi <code>password</code>
+            {tr("Contoh:")} <code>ortu.demo</code> / <code>kirana.pratama</code> )· sandi <code>password</code>
           </p> */}
         </form>
 
-        <p className={css.foot}>Orang tua dan siswa bisa pasang ke layar utama HP.</p>
+        <p className={css.foot}>{tr("Orang tua dan siswa bisa pasang ke layar utama HP.")}</p>
       </div>
     </div>
   );

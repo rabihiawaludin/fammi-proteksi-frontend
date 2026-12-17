@@ -20,6 +20,7 @@ import { lihat, ringkasSekolah, tingkatTempat, urutanTempat } from "../gim/gimAt
 import { ANAK_2B, HEART } from "../bersama/heart.js";
 import { MISI, MISI_JAGA } from "./remajaData.js";
 import { TUGAS_RUMAH, rutinOrtu } from "./orangTuaData.js";
+import { tr } from "../i18n/bahasa.js";
 
 const persen = (n, dari) => (dari ? Math.round((n / dari) * 100) : 0);
 const AMBANG_PERSEN = Math.round(AMBANG_WARGA * 100);
@@ -53,12 +54,13 @@ export function ringkasGerakan(keluarga) {
 
 /** Satu kalimat: apa yang masih kurang supaya Sekolah PROTEKSI menyala (atau naik ke skin keluarga). */
 export function kalimatGerakan(g) {
-  if (g.skin === "keluarga") return "Sekolah PROTEKSI menyala bersama keluarga. Jaga supaya misi tetap berjalan tiap minggu.";
-  if (g.skin === "nyala") return `Sekolah PROTEKSI menyala. Kurang ${g.ortu.kurang} orang tua lagi untuk mencapai ${AMBANG_PERSEN}%.`;
+  if (g.skin === "keluarga") return tr("Sekolah PROTEKSI menyala bersama keluarga. Jaga supaya misi tetap berjalan tiap minggu.");
+  if (g.skin === "nyala") return tr("Sekolah PROTEKSI menyala. Kurang {n} orang tua lagi untuk mencapai {p}%.", { n: g.ortu.kurang, p: AMBANG_PERSEN });
   const kurang = [];
-  if (g.berkabut > 0) kurang.push(`${g.berkabut} tempat masih berkabut`);
-  if (!g.siswa.cukup) kurang.push(`kurang ${g.siswa.kurang} siswa untuk ${AMBANG_PERSEN}%`);
+  if (g.berkabut > 0) kurang.push(tr("{n} tempat masih berkabut", { n: g.berkabut }));
+  if (!g.siswa.cukup) kurang.push(tr("kurang {n} siswa untuk {p}%", { n: g.siswa.kurang, p: AMBANG_PERSEN }));
   const teks = kurang.join(", ");
+  if (!teks) return "";
   return `${teks.charAt(0).toUpperCase()}${teks.slice(1)}.`;
 }
 

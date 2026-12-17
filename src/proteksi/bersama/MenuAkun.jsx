@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "../i18n/bahasa.js";
 import { useAuth } from "../api/AuthContext";
 import { Ikon } from "../komponen";
 
@@ -36,9 +37,8 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
         className="sp-akun-tombol"
         aria-expanded={buka}
         aria-haspopup="menu"
-        aria-label={`Akun ${label}`}
-        onClick={() => setBuka((v) => !v)}
-      >
+        aria-label={tr("Akun {nama}", { nama: label })}
+        onClick={() => setBuka((v) => !v)} >
         <span className="sp-akun-av" aria-hidden="true">
           {huruf}
         </span>
@@ -56,7 +56,7 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
             }}
           >
             <Ikon nama="gembok" size={18} />
-            Ganti passcode
+            {tr("Ganti passcode")}
           </button>
           <button
             type="button"
@@ -68,7 +68,7 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
             }}
           >
             <Ikon nama="keluar" size={18} />
-            Keluar
+            {tr("Keluar")}
           </button>
         </div>
       ) : null}

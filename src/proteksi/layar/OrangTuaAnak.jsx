@@ -4,6 +4,7 @@ import { Ikon } from "../komponen";
 import { BilahKembali } from "./OrangTuaBagian";
 import { kelas, useFokusBerganti } from "./OrangTuaAlat";
 import { GAMBAR_KEJADIAN, KEJADIAN_BAIK, ORANG_DIPERCAYA, WAJAH } from "./orangTuaData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Mode cerita anak: empat halaman besar untuk anak (wajah perasaan, gambar kejadian, orang yang
@@ -34,12 +35,12 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
   }
 
   function dengarkan() {
-    tampilkanToast("Pertanyaan dan pilihan dibacakan dengan suara.");
+    tampilkanToast(tr("Pertanyaan dan pilihan dibacakan dengan suara."));
   }
 
   function lanjut1() {
     if (!rasa) {
-      tampilkanToast("Pilih satu wajah dulu, ya");
+      tampilkanToast(tr("Pilih satu wajah dulu, ya"));
       return;
     }
     ke(2);
@@ -47,11 +48,11 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
 
   function lanjut2() {
     if (!kejadian) {
-      tampilkanToast("Pilih satu gambar dulu, ya");
+      tampilkanToast(tr("Pilih satu gambar dulu, ya"));
       return;
     }
     if (kejadian === KEJADIAN_BAIK) {
-      onKeluar("Senang mendengarnya. Mode anak ditutup.");
+      onKeluar(tr("Senang mendengarnya. Mode anak ditutup."));
       return;
     }
     ke(3);
@@ -65,7 +66,7 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
 
   function kirim() {
     if (!orang) {
-      tampilkanToast("Pilih satu orang dulu, ya");
+      tampilkanToast(tr("Pilih satu orang dulu, ya"));
       return;
     }
     setMerekam(false);
@@ -76,8 +77,11 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
   function selesai() {
     onKeluar(
       keSekolah
-        ? `Cerita Raka terkirim ke sekolah sebagai laporan ${laporan?.kode || ""}. Hanya dibaca ${orang.sapaan} dan tim BK.`
-        : "Cerita Raka tersimpan untuk Ibu baca bersama.",
+        ? tr("Cerita anak terkirim ke sekolah sebagai laporan {kode}. Hanya dibaca {orang} dan tim BK.", {
+            kode: laporan?.kode || "",
+            orang: orang.sapaan,
+          })
+        : tr("Cerita Raka tersimpan untuk Ibu baca bersama."),
     );
   }
 
@@ -88,15 +92,15 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
 
   return (
     <div ref={akarRef}>
-      <BilahKembali judul="Aku mau cerita" onKembali={kembali} aksi={{ label: "Tutup", onClick: () => onKeluar() }} />
+      <BilahKembali judul={tr("Aku mau cerita")} onKembali={kembali} aksi={{ label: tr("Tutup"), onClick: () => onKeluar() }} />
 
       {hal === 1 && (
         <div className="hp-kid">
           <h3 className="hp-kq" tabIndex={-1} data-fokus-langkah>
-            Halo, bagaimana perasaanmu hari ini?
+            {tr("Halo, bagaimana perasaanmu hari ini?")}
           </h3>
           <TombolDengar onClick={dengarkan} />
-          <div className="hp-faces" role="group" aria-label="Pilih perasaan">
+          <div className="hp-faces" role="group" aria-label={tr("Pilih perasaan")}>
             {WAJAH.map((w) => {
               const dipilih = rasa === w.label;
               return (
@@ -105,10 +109,9 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
                   type="button"
                   className={kelas("hp-face", dipilih && "hp-on")}
                   aria-pressed={dipilih}
-                  onClick={() => setRasa(w.label)}
-                >
+                  onClick={() => setRasa(w.label)} >
                   <Wajah isi={w.isi} mulut={w.mulut} ukuran={60} className="hp-wajah" />
-                  {w.label}
+                  {tr(w.label)}
                 </button>
               );
             })}
@@ -119,7 +122,7 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
             aria-disabled={!rasa || undefined}
             onClick={lanjut1}
           >
-            Lanjut
+            {tr("Lanjut")}
           </button>
         </div>
       )}
@@ -127,13 +130,12 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
       {hal === 2 && (
         <div className="hp-kid">
           <h3 className="hp-kq" tabIndex={-1} data-fokus-langkah>
-            Ada yang membuatmu tidak nyaman?
+            {tr("Ada yang membuatmu tidak nyaman?")}
           </h3>
           <TombolDengar onClick={dengarkan} />
-          <div className="hp-pics" role="group" aria-label="Pilih yang terjadi">
+          <div className="hp-pics" role="group" aria-label={tr("Pilih yang terjadi")}>
             {GAMBAR_KEJADIAN.map((g) => (
-              <TombolGambar key={g.label} pilihan={g} dipilih={kejadian === g.label} onPilih={() => setKejadian(g.label)} />
-            ))}
+              <TombolGambar key={g.label} pilihan={g} dipilih={kejadian === g.label} onPilih={() => setKejadian(g.label)} /> ))}
           </div>
           <button
             type="button"
@@ -141,7 +143,7 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
             aria-disabled={!kejadian || undefined}
             onClick={lanjut2}
           >
-            Lanjut
+            {tr("Lanjut")}
           </button>
         </div>
       )}
@@ -149,28 +151,27 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
       {hal === 3 && (
         <div className="hp-kid">
           <h3 className="hp-kq" tabIndex={-1} data-fokus-langkah>
-            Kamu mau cerita ke siapa?
+            {tr("Kamu mau cerita ke siapa?")}
           </h3>
-          <div className="hp-pics" role="group" aria-label="Pilih orang dewasa">
+          <div className="hp-pics" role="group" aria-label={tr("Pilih orang dewasa")}>
             {ORANG_DIPERCAYA.map((o) => (
-              <TombolGambar key={o.label} pilihan={o} dipilih={tujuan === o.label} onPilih={() => setTujuan(o.label)} />
-            ))}
+              <TombolGambar key={o.label} pilihan={o} dipilih={tujuan === o.label} onPilih={() => setTujuan(o.label)} /> ))}
           </div>
-          <h4 className="hp-kq hp-kqkecil">Mau cerita pakai suaramu?</h4>
+          <h4 className="hp-kq hp-kqkecil">{tr("Mau cerita pakai suaramu?")}</h4>
           <button
             type="button"
             className={kelas("hp-mic", merekam && "hp-rec")}
-            aria-label={merekam ? "Hentikan rekaman" : "Mulai rekam suara"}
+            aria-label={merekam ? tr("Hentikan rekaman") : tr("Mulai rekam suara")}
             onClick={ubahRekaman}
           >
             <Ikon nama="mik" size={44} />
           </button>
           <p className="hp-cm hp-tengah" aria-live="polite">
             {merekam
-              ? "Merekam. Tekan lagi untuk berhenti"
+              ? tr("Merekam. Tekan lagi untuk berhenti")
               : rekamanAda
-                ? "Rekaman tersimpan, 0:24"
-                : "Tekan tombol untuk merekam"}
+                ? tr("Rekaman tersimpan, 0:24")
+                : tr("Tekan tombol untuk merekam")}
           </p>
           <button
             type="button"
@@ -178,7 +179,7 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
             aria-disabled={!tujuan || undefined}
             onClick={kirim}
           >
-            Kirim ceritaku
+            {tr("Kirim ceritaku")}
           </button>
         </div>
       )}
@@ -188,15 +189,15 @@ export default function OrangTuaAnak({ onKirim, onKeluar, tampilkanToast, keAtas
           <div className="hp-big">
             <Wajah isi={WAJAH[0].isi} mulut={WAJAH[0].mulut} ukuran={112} className="hp-wajah" />
             <h3 className="hp-kq" tabIndex={-1} data-fokus-langkah>
-              Terima kasih sudah berani bercerita.
+              {tr("Terima kasih sudah berani bercerita.")}
             </h3>
             <p className="hp-cd hp-cdbesar">
-              Kamu tidak salah. {orang?.sapaan} akan menemuimu{" "}
-              {keSekolah ? "besok pagi di sekolah" : "untuk mendengarkan ceritamu"}.
+              {tr("Kamu tidak salah.")} {orang?.sapaan} {tr("akan menemuimu")}{" "}
+              {keSekolah ? tr("besok pagi di sekolah") : tr("untuk mendengarkan ceritamu")}.
             </p>
           </div>
           <button type="button" className="hp-btnp" onClick={selesai}>
-            Selesai
+            {tr("Selesai")}
           </button>
         </div>
       )}
@@ -211,7 +212,7 @@ function TombolGambar({ pilihan, dipilih, onPilih }) {
       <span className={`hp-ic hp-${pilihan.nada}`}>
         <Ikon nama={pilihan.nama} d={pilihan.d} size={28} />
       </span>
-      {pilihan.label}
+      {tr(pilihan.label)}
     </button>
   );
 }
@@ -221,7 +222,7 @@ function TombolDengar({ onClick }) {
   return (
     <button type="button" className="hp-listen" onClick={onClick}>
       <Ikon nama="suara" size={20} />
-      Dengarkan
+      {tr("Dengarkan")}
     </button>
   );
 }

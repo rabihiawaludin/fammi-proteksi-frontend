@@ -15,6 +15,7 @@ import {
   terjawabLangkah,
   terjawabSemua,
 } from "./ruangKelasData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Empat laci layar Ruang wali kelas: formulir skrining HEART versi wali kelas, ringkasan satu anak,
@@ -86,40 +87,40 @@ export function LaciSkrining({
   function kirim() {
     if (terkirim) return;
     if (!lengkap) {
-      toast(`Jawab ${totalButir - terjawab} pernyataan lagi sebelum mengirim`);
+      toast(tr("Jawab {n} pernyataan lagi sebelum mengirim", { n: totalButir - terjawab }));
       keLangkah(langkahBelumLengkap(jawaban, daftarLangkah));
       return;
     }
     onKirim(anakIsi);
   }
 
-  const pilihan = pilihanAnak.map((n) => ({ id: n, label: n + (sudahDikirim(n) ? " (terkirim)" : "") }));
+  const pilihan = pilihanAnak.map((n) => ({ id: n, label: sudahDikirim(n) ? tr("{nama} (terkirim)", { nama: n }) : n }));
 
   return (
-    <Laci label={`Screening HEART ${anakIsi}`} labelTutup="Tutup formulir screening" onTutup={onTutup}>
+    <Laci label={tr("Screening HEART {nama}", { nama: anakIsi })} labelTutup={tr("Tutup formulir screening")} onTutup={onTutup}>
       <KepalaLaci
         awal={
           <div className="tile p">
             <Ikon nama="skrining" size={20} />
           </div>
         }
-        judul={`Screening HEART · ${anakIsi}`}
-        sub="Yang Anda lihat di sekolah sebulan terakhir · sekitar 3 menit"
+        judul={tr("Screening HEART · {nama}", { nama: anakIsi })}
+        sub={tr("Yang Anda lihat di sekolah sebulan terakhir · sekitar 3 menit")}
         onTutup={onTutup}
       />
       {pilihan.length > 1 && (
-        <Segmen label="Pilih anak" pilihan={pilihan} nilai={anakIsi} onPilih={onPilihAnak} style={{ alignSelf: "flex-start" }} />
+        <Segmen label={tr("Pilih anak")} pilihan={pilihan} nilai={anakIsi} onPilih={onPilihAnak} style={{ alignSelf: "flex-start" }} />
       )}
 
       {terkirim ? (
         <p className={terkirim.kasus ? "reco bad" : "reco ok"}>
           {terkirim.kasus
-            ? `Screening ${depan} terkirim. Jawaban Ya pada pertanyaan keamanan menjadi laporan ${terkirim.kasus}, menunggu dicek ${labelBk}.`
-            : `Screening ${depan} terkirim. Hasil HEART keluar setelah isian orang tua masuk dan dianalisis tim ahli Fammi.`}
+            ? tr("Screening {nama} terkirim. Jawaban Ya pada pertanyaan keamanan menjadi laporan {kasus}, menunggu dicek {bk}.", { nama: depan, kasus: terkirim.kasus, bk: tr(labelBk) })
+            : tr("Screening {nama} terkirim. Hasil HEART keluar setelah isian orang tua masuk dan dianalisis tim ahli Fammi.", { nama: depan })}
         </p>
       ) : (
         <>
-          <div className="fslangkah" role="group" aria-label="Bagian formulir">
+          <div className="fslangkah" role="group" aria-label={tr("Bagian formulir")}>
             {daftarLangkah.map((l) => {
               const n = terjawabLangkah(jawaban, l.id);
               const penuh = n === l.butir.length;
@@ -130,12 +131,11 @@ export function LaciSkrining({
                   type="button"
                   className={`fsstep${aktif ? " on" : ""}${penuh ? " penuh" : ""}`}
                   aria-pressed={aktif}
-                  aria-label={`${l.nama}, ${n} dari ${l.butir.length} terjawab`}
-                  onClick={() => keLangkah(l.id)}
-                >
+                  aria-label={tr("{nama}, {n} dari {m} terjawab", { nama: tr(l.nama), n, m: l.butir.length })}
+                  onClick={() => keLangkah(l.id)} >
                   <span className="fskode">{l.kode || <Ikon nama="perisai" size={12} />}</span>
                   {/* Nama aspek hanya di bagian yang terbuka supaya enam bagian muat sebaris. */}
-                  {(aktif || !l.kode) && <span className="fsnama">{l.kode ? l.nama : "Keamanan"}</span>}
+                  {(aktif || !l.kode) && <span className="fsnama">{l.kode ? tr(l.nama) : tr("Keamanan")}</span>}
                   {penuh ? <Ikon nama="centang" size={13} className="fscek" /> : <span className="fsjml">{`${n}/${l.butir.length}`}</span>}
                 </button>
               );
@@ -145,8 +145,8 @@ export function LaciSkrining({
           <div className={`fskepala${langkah.keamanan ? " aman" : ""}`}>
             <span className="fsbadge">{langkah.kode || <Ikon nama="perisai" size={15} />}</span>
             <div>
-              <h3 className="fsjudul">{langkah.nama}</h3>
-              <p className="fsket">{langkah.ket}</p>
+              <h3 className="fsjudul">{tr(langkah.nama)}</h3>
+              <p className="fsket">{tr(langkah.ket)}</p>
             </div>
           </div>
 
@@ -174,7 +174,7 @@ export function LaciSkrining({
                           aria-pressed={aktif}
                           onClick={() => jawab(i, j)}
                         >
-                          {label}
+                          {tr(label)}
                         </button>
                       );
                     })}
@@ -186,7 +186,7 @@ export function LaciSkrining({
 
           {tanda && (
             <p className="reco bad">
-              Jawaban Ya pada pertanyaan keamanan akan menjadi laporan kejadian yang dicek {labelBk}.
+              {tr("Jawaban Ya pada pertanyaan keamanan akan menjadi laporan kejadian yang dicek")} {labelBk}.
             </p>
           )}
         </>
@@ -197,23 +197,23 @@ export function LaciSkrining({
           <span className="ckbar" aria-hidden="true">
             <span style={{ width: `${Math.round((terjawab / totalButir) * 100)}%` }} />
           </span>
-          {`${terjawab} dari ${totalButir} terjawab`}
+          {tr("{n} dari {m} terjawab", { n: terjawab, m: totalButir })}
         </span>
         <span className="fstombol">
           {!terkirim && berikut && (
             <button type="button" className="ghost sm" onClick={() => keLangkah(berikut.id)}>
-              {`Lanjut: ${berikut.kode ? berikut.nama : "Keamanan"}`}
+              {tr("Lanjut: {nama}", { nama: berikut.kode ? tr(berikut.nama) : tr("Keamanan") })}
               <Ikon nama="kanan" size={16} />
             </button>
           )}
           {terkirim ? (
             <button type="button" className="ghost sm" onClick={onTutup}>
-              Tutup
+              {tr("Tutup")}
             </button>
           ) : (
             // Tetap bisa ditekan saat belum lengkap: pemberitahuan menjelaskan apa yang kurang.
             <button type="button" className={lengkap ? "btnp" : "btnp off"} aria-disabled={lengkap ? undefined : "true"} onClick={kirim}>
-              {`Kirim screening ${depan}`}
+              {tr("Kirim screening {nama}", { nama: depan })}
             </button>
           )}
         </span>
@@ -254,11 +254,11 @@ export function LaciRingkasan({
   const bukaLaporan = onLaporan || onRaka;
 
   return (
-    <Laci label={`Ringkasan ${anak.nama}`} labelTutup="Tutup ringkasan anak" onTutup={onTutup} lebar={440}>
+    <Laci label={tr("Ringkasan {nama}", { nama: anak.nama })} labelTutup={tr("Tutup ringkasan anak")} onTutup={onTutup} lebar={440}>
       <KepalaLaci
         awal={<span className={`pkav besar ${kelasStatus(anak.status)}`}>{anak.inisial}</span>}
         judul={anak.nama}
-        sub={labelKelas}
+        sub={tr(labelKelas)}
         onTutup={onTutup}
       />
 
@@ -271,20 +271,20 @@ export function LaciRingkasan({
         <p className={terkirim?.kasus ? "reco bad" : "reco info"}>
           {terkirim
             ? terkirim.kasus
-              ? `Formulir wali kelas terkirim hari ini. Jawaban Ya pada pertanyaan keamanan menjadi laporan ${terkirim.kasus}.`
-              : "Formulir wali kelas terkirim hari ini. Hasil HEART keluar setelah isian orang tua masuk dan dianalisis tim ahli Fammi."
-            : "Formulir wali kelas belum diisi. Hasil HEART keluar setelah formulir Anda dan orang tua masuk."}
+              ? tr("Formulir wali kelas terkirim hari ini. Jawaban Ya pada pertanyaan keamanan menjadi laporan {kasus}.", { kasus: terkirim.kasus })
+              : tr("Formulir wali kelas terkirim hari ini. Hasil HEART keluar setelah isian orang tua masuk dan dianalisis tim ahli Fammi.")
+            : tr("Formulir wali kelas belum diisi. Hasil HEART keluar setelah formulir Anda dan orang tua masuk.")}
         </p>
       ) : (
-        <section className="rsbagian" aria-label="Status per aspek">
-          <h3 className="rslabel">Status per aspek</h3>
+        <section className="rsbagian" aria-label={tr("Status per aspek")}>
+          <h3 className="rslabel">{tr("Status per aspek")}</h3>
           <ul className="rsaspek">
             {HEART.map((a) => (
               <li key={a.id} className="rsbaris">
                 <span className="rskode" aria-hidden="true">
                   {a.kode}
                 </span>
-                <span className="rsnama">{a.nama}</span>
+                <span className="rsnama">{tr(a.nama)}</span>
                 <PilStatus status={anak.heart[a.id]} kecil />
               </li>
             ))}
@@ -293,32 +293,32 @@ export function LaciRingkasan({
       )}
 
       {(buddy || perluBuddy) && (
-        <section className="rsbagian" aria-label="Teman pendamping">
-          <h3 className="rslabel">Teman pendamping</h3>
+        <section className="rsbagian" aria-label={tr("Teman pendamping")}>
+          <h3 className="rslabel">{tr("Teman pendamping")}</h3>
           {buddy ? (
             <p className="rsteks">
               {sebagaiBuddy ? (
                 <>
-                  {"Menjadi teman pendamping "}
+                  {tr("Menjadi teman pendamping ")}
                   <b>{buddy.anak}</b>
-                  {` sejak ${buddy.sejak}.`}
+                  {tr(" sejak {tanggal}.", { tanggal: buddy.sejak })}
                 </>
               ) : (
                 <>
                   <b>{buddy.buddy}</b>
-                  {` menemani sejak ${buddy.sejak} (${buddy.alasan}).`}
+                  {tr(" menemani sejak {tanggal} ({alasan}).", { tanggal: buddy.sejak, alasan: tr(buddy.alasan) })}
                 </>
               )}
             </p>
           ) : (
-            <p className="rsteks">Belum punya teman pendamping.</p>
+            <p className="rsteks">{tr("Belum punya teman pendamping.")}</p>
           )}
         </section>
       )}
 
       {butir.length > 0 && (
-        <section className="rsbagian" aria-label="Checklist Anda untuk anak ini">
-          <h3 className="rslabel">Checklist Anda</h3>
+        <section className="rsbagian" aria-label={tr("Checklist Anda untuk anak ini")}>
+          <h3 className="rslabel">{tr("Checklist Anda")}</h3>
           <ul className="rsceklis">
             {butir.map((c) => {
               const beres = Boolean(centang[c.id]);
@@ -326,8 +326,8 @@ export function LaciRingkasan({
                 <li key={c.id} className={beres ? "beres" : undefined}>
                   <Ikon nama={beres ? "sukses" : "jam"} size={15} />
                   <span>
-                    {c.judul}
-                    <span className="mut">{` · ${beres ? "selesai" : c.waktu}`}</span>
+                    {tr(c.judul)}
+                    <span className="mut">{` · ${beres ? tr("selesai") : tr(c.waktu)}`}</span>
                   </span>
                 </li>
               );
@@ -337,8 +337,8 @@ export function LaciRingkasan({
       )}
 
       {catatan && (
-        <section className="rsbagian" aria-label="Catatan pengamatan terakhir">
-          <h3 className="rslabel">Catatan terakhir</h3>
+        <section className="rsbagian" aria-label={tr("Catatan pengamatan terakhir")}>
+          <h3 className="rslabel">{tr("Catatan terakhir")}</h3>
           <p className="rsteks">
             <span className="mut">{`${catatan.tgl}: `}</span>
             {catatan.teks}
@@ -350,9 +350,9 @@ export function LaciRingkasan({
         <p className="rsraka">
           <Ikon nama="info" size={15} />
           <span>
-            Di demo ini, laporan HEART lengkap hanya tersedia untuk Raka Pratama.{" "}
+            {tr("Di demo ini, laporan HEART lengkap hanya tersedia untuk Raka Pratama.")}{" "}
             <button type="button" className="rstautan" onClick={onRaka}>
-              Buka laporan Raka
+              {tr("Buka laporan Raka")}
             </button>
           </span>
         </p>
@@ -361,22 +361,22 @@ export function LaciRingkasan({
       <div className="dacts">
         <button type="button" className="ghost" onClick={onObs}>
           <Ikon nama="pena" size={16} />
-          Catat pengamatan
+          {tr("Catat pengamatan")}
         </button>
         {!modeDemo && !belum && bukaLaporan && (
           <button type="button" className="btnp" onClick={bukaLaporan}>
-            Buka laporan HEART
+            {tr("Buka laporan HEART")}
             <Ikon nama="kanan" size={16} />
           </button>
         )}
         {belum && !terkirim && (
           <button type="button" className="btnp" onClick={onIsi}>
-            Isi screening
+            {tr("Isi screening")}
           </button>
         )}
         {perluBuddy && (
           <button type="button" className="btnp" onClick={onBuddy}>
-            Pilih pendamping
+            {tr("Pilih pendamping")}
           </button>
         )}
       </div>
@@ -395,23 +395,23 @@ export function LaciBuddy({ data, onTetapkan, onTutup, cariAnakFn }) {
   const nada = metaStatus(statusAlasan(data.alasan)).nada;
 
   return (
-    <Laci label={`Pilih teman pendamping untuk ${data.anak}`} labelTutup="Tutup pilihan pendamping" onTutup={onTutup} lebar={440}>
+    <Laci label={tr("Pilih teman pendamping untuk {nama}", { nama: data.anak })} labelTutup={tr("Tutup pilihan pendamping")} onTutup={onTutup} lebar={440}>
       <KepalaLaci
         awal={<span className={`pkav besar ${kelasStatus(anak?.status)}`}>{anak?.inisial || "?"}</span>}
-        judul={`Teman pendamping ${namaDepan(data.anak)}`}
+        judul={tr("Teman pendamping {nama}", { nama: namaDepan(data.anak) })}
         sub={data.anak}
         onTutup={onTutup}
       />
       <p className="bdalasan">
-        <span className={`pill sm ${nada}`}>{data.alasan}</span>
+        <span className={`pill sm ${nada}`}>{tr(data.alasan)}</span>
       </p>
       <p className="reco info">
-        Pilih teman sekelas yang duduk dekat dan sabar, untuk menemani saat kerja kelompok dan istirahat.
+        {tr("Pilih teman sekelas yang duduk dekat dan sabar, untuk menemani saat kerja kelompok dan istirahat.")}
       </p>
       <fieldset className="bdpilih">
-        <legend className="flabel">Calon pendamping</legend>
+        <legend className="flabel">{tr("Calon pendamping")}</legend>
         {daftarCalon.length === 0 ? (
-          <p className="mut">Belum ada calon di kelas ini.</p>
+          <p className="mut">{tr("Belum ada calon di kelas ini.")}</p>
         ) : (
           daftarCalon.map((nama) => {
             const calon = cari(nama);
@@ -433,10 +433,10 @@ export function LaciBuddy({ data, onTetapkan, onTutup, cariAnakFn }) {
       </fieldset>
       <div className="dacts">
         <button type="button" className="ghost" onClick={onTutup}>
-          Batal
+          {tr("Batal")}
         </button>
         <button type="button" className="btnp" disabled={!pilih} onClick={() => onTetapkan(pilih)}>
-          {pilih ? `Pilih ${namaDepan(pilih)}` : "Pilih pendamping"}
+          {pilih ? tr("Pilih {nama}", { nama: namaDepan(pilih) }) : tr("Pilih pendamping")}
         </button>
       </div>
     </Laci>
@@ -456,28 +456,21 @@ export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk
   function simpan() {
     onSimpan({
       anak,
-      aspek: HEART.filter((a) => aspek[a.id]).map((a) => a.id),
-      membaik,
-      teks: teks.trim() || "Catatan singkat tanpa keterangan tambahan.",
-      bk,
-    });
-  }
-
-  return (
-    <Laci label="Catat pengamatan" labelTutup="Tutup catatan" onTutup={onTutup} lebar={520}>
+      aspek: HEART.filter((a) => aspek[a.id]).map((a) => a.id), membaik, teks: teks.trim() || "Catatan singkat tanpa keterangan tambahan.", bk, }); } return (
+    <Laci label={tr("Catat pengamatan")} labelTutup={tr("Tutup catatan")} onTutup={onTutup} lebar={520}>
       <KepalaLaci
         awal={
           <div className="tile p">
             <Ikon nama="pena" size={20} />
           </div>
         }
-        judul="Catat pengamatan"
-        sub={`${HARI_DEMO.label} 2026 · tulis yang Anda lihat, bukan dugaan`}
+        judul={tr("Catat pengamatan")}
+        sub={tr("{hari} 2026 · tulis yang Anda lihat, bukan dugaan", { hari: tr(HARI_DEMO.label) })}
         onTutup={onTutup}
       />
       <div className="fld">
         <label className="flabel" htmlFor="rk-obs-anak">
-          Anak
+          {tr("Anak")}
         </label>
         <select id="rk-obs-anak" className="inp" value={anak} onChange={(e) => setAnak(e.target.value)}>
           {daftarAnak.map((n) => (
@@ -489,7 +482,7 @@ export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk
       </div>
       <div className="fld">
         <span className="flabel" id="rk-obs-aspek">
-          Aspek HEART yang tampak
+          {tr("Aspek HEART yang tampak")}
         </span>
         <div className="chips" role="group" aria-labelledby="rk-obs-aspek">
           {HEART.map((a) => {
@@ -502,41 +495,40 @@ export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk
                 aria-pressed={aktif}
                 onClick={() => setAspek((x) => ({ ...x, [a.id]: !x[a.id] }))}
               >
-                {a.nama}
+                {tr(a.nama)}
               </button>
             );
           })}
           <button type="button" className={`chip${membaik ? " on" : ""}`} aria-pressed={membaik} onClick={() => setMembaik((m) => !m)}>
-            Membaik
+            {tr("Membaik")}
           </button>
         </div>
       </div>
       <div className="fld">
         <label className="flabel" htmlFor="rk-obs-teks">
-          Catatan
+          {tr("Catatan")}
         </label>
         <textarea
           id="rk-obs-teks"
           className="inp"
           rows={4}
-          placeholder="Contoh: saat istirahat bermain sendiri di dekat perpustakaan, menolak diajak ke kantin."
+          placeholder={tr("Contoh: saat istirahat bermain sendiri di dekat perpustakaan, menolak diajak ke kantin.")}
           value={teks}
-          onChange={(e) => setTeks(e.target.value)}
-        />
+          onChange={(e) => setTeks(e.target.value)} />
       </div>
       <label className="chk">
         <input type="checkbox" checked={bk} onChange={() => setBk((b) => !b)} />
         <span>
-          Perlu dibahas dengan {labelBk}
-          <span className="mut">{labelBk} diberi tahu dan bisa menambah tindak lanjut.</span>
+          {tr("Perlu dibahas dengan")} {labelBk}
+          <span className="mut">{labelBk} {tr("diberi tahu dan bisa menambah tindak lanjut.")}</span>
         </span>
       </label>
       <div className="dacts">
         <button type="button" className="ghost" onClick={onTutup}>
-          Batal
+          {tr("Batal")}
         </button>
         <button type="button" className="btnp" onClick={simpan}>
-          Simpan catatan
+          {tr("Simpan catatan")}
         </button>
       </div>
     </Laci>
@@ -546,7 +538,7 @@ export function LaciObservasi({ anakAwal, daftarAnak, onSimpan, onTutup, labelBk
 /** Label penanda alur checklist, untuk dipakai ulang di layar. */
 export function PenandaAlur({ alur }) {
   const nada = alur === "kejadian" ? "bad" : alur === "cegah" ? "mid" : "gray";
-  return <span className={`pill sm ${nada}`}>{LABEL_ALUR[alur]}</span>;
+  return <span className={`pill sm ${nada}`}>{tr(LABEL_ALUR[alur])}</span>;
 }
 
 /** Huruf satu aspek HEART berwarna status anak untuk aspek itu (dipakai di daftar checklist). */
@@ -555,9 +547,9 @@ export function HurufAspek({ idAspek, status }) {
   if (!aspek) return null;
   const meta = metaStatus(status);
   return (
-    <span className={`ckhuruf ${meta.id}`} title={`${aspek.nama}: ${meta.label}`}>
+    <span className={`ckhuruf ${meta.id}`} title={`${tr(aspek.nama)}: ${tr(meta.label)}`}>
       <span aria-hidden="true">{aspek.kode}</span>
-      <span className="sr">{`${aspek.nama} ${meta.label}`}</span>
+      <span className="sr">{`${tr(aspek.nama)} ${tr(meta.label)}`}</span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { tr } from "../i18n/bahasa.js";
 import { useAuth } from "../api/AuthContext";
 import { Ikon } from "../komponen";
 import css from "./dialogGantiSandi.module.css";
@@ -20,20 +21,13 @@ export default function DialogGantiSandi() {
 
   useEffect(() => {
     if (!gantiSandiMode) return undefined;
-    const t = window.setTimeout(() => pertamaRef.current?.focus(), 40);
-    return () => window.clearTimeout(t);
-  }, [gantiSandiMode]);
-
-  if (!gantiSandiMode) return null;
-
-  return (
+    const t = window.setTimeout(() => pertamaRef.current?.focus(), 40); return () => window.clearTimeout(t); }, [gantiSandiMode]); if (!gantiSandiMode) return null; return (
     <div className={css.akar} role="presentation">
       <button
         type="button"
         className={css.lapis}
-        aria-label="Tutup"
-        onClick={() => (gantiSandiMode === "tanya" ? tundaGantiSandi() : tutupGantiSandi())}
-      />
+        aria-label={tr("Tutup")}
+        onClick={() => (gantiSandiMode === "tanya" ? tundaGantiSandi() : tutupGantiSandi())} />
       <div
         className={css.dialog}
         role="dialog"
@@ -68,17 +62,17 @@ function Tanya({ judulId, pertamaRef, onYa, onNanti }) {
           <Ikon nama="gembok" size={20} />
         </span>
         <h2 id={judulId} className={css.judul}>
-          Ganti passcode sekarang?
+          {tr("Ganti passcode sekarang?")}
         </h2>
       </div>
       <p className={css.isi}>
-        Akun ini masih memakai passcode awal dari sekolah. Lebih aman diganti (6 digit angka).
+        {tr("Akun ini masih memakai passcode awal dari sekolah. Lebih aman diganti (6 digit angka).")}
       </p>
       <button ref={pertamaRef} type="button" className={css.utama} onClick={onYa}>
-        Ya, ganti
+        {tr("Ya, ganti")}
       </button>
       <button type="button" className={css.kedua} onClick={onNanti}>
-        Nanti
+        {tr("Nanti")}
       </button>
     </>
   );
@@ -100,11 +94,11 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
     e.preventDefault();
     setErr(null);
     if (!/^\d{6}$/.test(baru)) {
-      setErr("Passcode baru harus 6 digit angka.");
+      setErr(tr("Passcode baru harus 6 digit angka."));
       return;
     }
     if (baru !== ulang) {
-      setErr("Ulangan passcode belum sama.");
+      setErr(tr("Ulangan passcode belum sama."));
       return;
     }
     setLoading(true);
@@ -119,7 +113,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         e2?.data?.errors?.password?.[0] ||
         e2?.data?.message ||
         e2?.message ||
-        "Gagal mengganti passcode.";
+        tr("Gagal mengganti passcode.");
       setErr(pesan);
     } finally {
       setLoading(false);
@@ -130,9 +124,9 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
     <form className={css.form} onSubmit={kirim} noValidate>
       <div className={css.kepala}>
         <h2 id={judulId} className={css.judul}>
-          Ganti passcode
+          {tr("Ganti passcode")}
         </h2>
-        <button type="button" className={css.tutup} aria-label="Tutup" onClick={onBatal}>
+        <button type="button" className={css.tutup} aria-label={tr("Tutup")} onClick={onBatal}>
           <Ikon nama="tutup" size={18} />
         </button>
       </div>
@@ -144,7 +138,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
       ) : null}
 
       <label className={css.field}>
-        <span>Passcode lama</span>
+        <span>{tr("Passcode lama")}</span>
         <input
           ref={pertamaRef}
           type={lihat ? "text" : "password"}
@@ -157,7 +151,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         />
       </label>
       <label className={css.field}>
-        <span>Passcode baru (6 digit)</span>
+        <span>{tr("Passcode baru (6 digit)")}</span>
         <input
           type={lihat ? "text" : "password"}
           autoComplete="new-password"
@@ -171,7 +165,7 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         />
       </label>
       <label className={css.field}>
-        <span>Ulangi passcode baru</span>
+        <span>{tr("Ulangi passcode baru")}</span>
         <input
           type={lihat ? "text" : "password"}
           autoComplete="new-password"
@@ -192,14 +186,14 @@ function FormSandi({ judulId, pertamaRef, onBatal, onSimpan }) {
         aria-pressed={lihat}
         disabled={loading}
       >
-        {lihat ? "Sembunyikan passcode" : "Lihat passcode"}
+        {lihat ? tr("Sembunyikan passcode") : tr("Lihat passcode")}
       </button>
 
       <button type="submit" className={css.utama} disabled={loading}>
-        {loading ? "Menyimpan..." : "Simpan passcode"}
+        {loading ? tr("Menyimpan...") : tr("Simpan passcode")}
       </button>
       <button type="button" className={css.kedua} onClick={onBatal} disabled={loading}>
-        Batal
+        {tr("Batal")}
       </button>
     </form>
   );

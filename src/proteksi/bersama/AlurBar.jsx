@@ -2,6 +2,7 @@ import { useProteksi } from "../konteks";
 import { Ikon } from "../komponen";
 import { ALUR, langkahUntuk } from "./alur";
 import s from "./alur.module.css";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Bilah alur di atas layar: menunjukkan alur yang sedang dijalani (pencegahan atau kejadian) dan
@@ -14,13 +15,11 @@ export default function AlurBar({ alur, aktif, hitung, onLangkah }) {
   const def = ALUR[alur];
   if (!def) return null;
   const langkah = langkahUntuk(alur, peran);
-  const nAktif = langkah.findIndex((l) => l.id === aktif);
-
-  return (
-    <nav className={`${s.alur} ${alur === "kejadian" ? s.kejadian : s.cegah}`} aria-label={def.nama}>
+  const nAktif = langkah.findIndex((l) => l.id === aktif); return (
+    <nav className={`${s.alur} ${alur === "kejadian" ? s.kejadian : s.cegah}`} aria-label={tr(def.nama)}>
       <span className={s.nama}>
         <Ikon nama={alur === "kejadian" ? "lapor" : "perisaiCentang"} size={16} />
-        {def.nama}
+        {tr(def.nama)}
       </span>
       <ol className={s.daftar}>
         {langkah.map((l, i) => {
@@ -33,13 +32,12 @@ export default function AlurBar({ alur, aktif, hitung, onLangkah }) {
                 type="button"
                 className={`${s.langkah} ${sekarang ? s.sekarang : ""} ${lewat ? s.lewat : ""}`}
                 aria-current={sekarang ? "step" : undefined}
-                title={l.ket}
-                onClick={() => (onLangkah ? onLangkah(l) : pindah(l.layar, l.aksi))}
-              >
+                title={tr(l.ket)}
+                onClick={() => (onLangkah ? onLangkah(l) : pindah(l.layar, l.aksi))} >
                 <span className={s.no} aria-hidden="true">
                   {lewat ? <Ikon nama="centang" size={12} /> : i + 1}
                 </span>
-                <span className={s.label}>{l.label}</span>
+                <span className={s.label}>{tr(l.label)}</span>
                 {angka != null && <span className={s.hitung}>{angka}</span>}
               </button>
               {i < langkah.length - 1 && <Ikon nama="kanan" size={16} className={s.panah} />}

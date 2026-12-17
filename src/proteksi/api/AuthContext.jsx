@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { apiAktif, apiGantiPassword, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
+import { terapkanBahasaAkun } from "../i18n/bahasa.js";
 import { resetHeartSchoolCache } from "./useHeartSchoolApi";
 
 const AuthCtx = createContext(null);
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
 
   const terapkanUser = useCallback((u) => {
     setUser(u);
+    if (u) terapkanBahasaAkun(u.bahasa);
     if (!u) {
       tundaGantiRef.current = false;
       setGantiSandiMode(null);

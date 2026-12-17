@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { tr } from "./i18n/bahasa.js";
 import { ProteksiKonteks, useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
 import { PERAN, cariLayar, layarSah } from "./layarProteksi";
@@ -203,7 +204,7 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
     const daftarPeran = Array.isArray(n.peran) ? n.peran : [n.peran];
     const baru = daftarPeran.map((p) => {
       nomorRef.current += 1;
-      return { waktu: "Baru saja", nada: "p", ikon: "lonceng", ...n, peran: p, id: `baru-${nomorRef.current}`, dibaca: false };
+      return { waktu: tr("Baru saja"), nada: "p", ikon: "lonceng", ...n, peran: p, id: `baru-${nomorRef.current}`, dibaca: false };
     });
     setNotifikasi((d) => [...baru, ...d]);
   }, []);
@@ -255,7 +256,7 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
         if (!daftar) return daftar;
         return daftar.map((b) => (b.id === id ? { ...b, selesai: !selesai } : b));
       });
-      toast("Gagal menyimpan centang");
+      toast(tr("Gagal menyimpan centang"));
     };
 
     const apiId = checklistApiIdRef.current.get(id) || butir?.apiId;
@@ -279,7 +280,7 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
       alur: butir.alur || "cegah",
       oleh: tahapSiswa ? "remaja" : "ortu",
       ritme: butir.ritme || "mingguan",
-      sumber: butir.sumber || (tahapSiswa ? "Tindak lanjut siswa" : "Pendampingan di rumah"),
+      sumber: butir.sumber || (tahapSiswa ? tr("Tindak lanjut siswa") : tr("Pendampingan di rumah")),
       kode: id,
       selesai,
     })
@@ -413,7 +414,7 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
             setCentang((prev) => ({ ...prev, ...c }));
           })
           .catch(() => {
-            toast("Tindak lanjut belum tersimpan. Coba lagi.");
+            toast(tr("Tindak lanjut belum tersimpan. Coba lagi."));
           });
       });
     },
@@ -552,11 +553,11 @@ export default function SekolahProteksi({ layarAwal, peranAwal = null, modeDemo 
           </>
         )}
 
-        <div className="sr" role="status" aria-live="polite">{pesan?.teks || ""}</div>
+        <div className="sr" role="status" aria-live="polite">{pesan?.teks ? tr(pesan.teks) : ""}</div>
         {pesan && (
           <div key={pesan.n} className={`toast ${dasar.toastMasuk}`} aria-hidden="true">
             <Ikon nama="sukses" size={18} warna="var(--sp-toast-ikon)" />
-            {pesan.teks}
+            {tr(pesan.teks)}
           </div>
         )}
       </div>
@@ -576,18 +577,18 @@ function PeganganPeran() {
       {buka && (
         <>
           <div className="sp-tirai" onMouseDown={() => setBuka(false)} aria-hidden="true" />
-          <nav className={`sp-tepi-menu ${dasar.menuMasuk}`} aria-label="Lihat sebagai">
-            <p className="sp-tepi-judul">Lihat sebagai</p>
+          <nav className={`sp-tepi-menu ${dasar.menuMasuk}`} aria-label={tr("Lihat sebagai")}>
+            <p className="sp-tepi-judul">{tr("Lihat sebagai")}</p>
             {PERAN.filter((p) => p.id !== peran).map((p) => (
               <button key={p.id} type="button" className="sp-tepi-butir" onClick={() => pindah(p.layar)}>
-                <b>{p.label}</b>
+                <b>{tr(p.label)}</b>
                 <span>{p.sub}</span>
               </button>
             ))}
           </nav>
         </>
       )}
-      <button type="button" className="sp-tepi" aria-expanded={buka} aria-label="Lihat sebagai peran lain" title="Lihat sebagai" onClick={() => setBuka((b) => !b)}>
+      <button type="button" className="sp-tepi" aria-expanded={buka} aria-label={tr("Lihat sebagai peran lain")} title={tr("Lihat sebagai")} onClick={() => setBuka((b) => !b)}>
         <Ikon nama="kelompok" size={16} />
       </button>
     </>
