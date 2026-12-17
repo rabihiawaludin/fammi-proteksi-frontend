@@ -3,23 +3,22 @@ import { cariAspek, statusDariSkor } from "./heart";
 import { JAWABAN_PANTAU, perkembangan } from "./pantau";
 import { PilStatus } from "./HeartKecil";
 import s from "./pantau.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 const NADA = { baik: "var(--sp-hijau-batang)", perhatian: "var(--sp-jingga)", waspada: "var(--sp-merah-teks)" };
 
 /** Kalimat delta menurut sudut pandang. `p` = hasil perkembangan(). */
 const KALIMAT = {
   ortu: {
-    membaik: (p) => tr("Membaik {n} poin sejak screening", { n: p.selisih }),
-    tetap: () => tr("Belum berubah sejak screening"),
-    memburuk: (p) => tr("Naik {n} poin sejak screening", { n: -p.selisih }),
-    baik: () => tr("Sudah masuk Aman. Pertahankan."),
+    membaik: (p) => `Membaik ${p.selisih} poin sejak screening`,
+    tetap: () => "Belum berubah sejak screening",
+    memburuk: (p) => `Naik ${-p.selisih} poin sejak screening`,
+    baik: "Sudah masuk Aman. Pertahankan.",
   },
   remaja: {
-    membaik: (p) => tr("Membaik {n} poin. Lanjutin.", { n: p.selisih }),
-    tetap: () => tr("Masih sama. Pelan-pelan aja."),
-    memburuk: (p) => tr("Naik {n} poin. Kalau berat, lapor aja.", { n: -p.selisih }),
-    baik: () => tr("Udah masuk Aman. Pertahanin."),
+    membaik: (p) => `Membaik ${p.selisih} poin. Lanjutin.`,
+    tetap: () => "Masih sama. Pelan-pelan aja.",
+    memburuk: (p) => `Naik ${-p.selisih} poin. Kalau berat, lapor aja.`,
+    baik: "Udah masuk Aman. Pertahanin.",
   },
 };
 
@@ -35,7 +34,7 @@ export function KartuPantau({ idAspek, tanya, riwayat, onJawab, sudahCek, suara 
   const aspek = cariAspek(idAspek);
   const p = perkembangan(idAspek, riwayat);
   const k = KALIMAT[suara];
-  const kalimat = p.statusSekarang === "baik" && p.statusAwal !== "baik" ? k.baik() : k[p.arah](p);
+  const kalimat = p.statusSekarang === "baik" && p.statusAwal !== "baik" ? k.baik : k[p.arah](p);
 
   // Grafik: x merata, y dari skor (0 di bawah, 10 di atas) di kotak 280 x 96.
   const L = 280;
@@ -48,13 +47,13 @@ export function KartuPantau({ idAspek, tanya, riwayat, onJawab, sudahCek, suara 
   const ambangY = 14 + ((10 - aspek.ambang.perhatian) / 10) * (T - 34);
 
   return (
-    <section className={s.kartu} aria-label={tr("Perkembangan {aspek}", { aspek: tr(aspek.nama) })}>
+    <section className={s.kartu} aria-label={`Perkembangan ${aspek.nama}`}>
       <div className={s.kepala}>
         <span className={s.huruf} aria-hidden="true">
           {aspek.kode}
         </span>
         <div className={s.judul}>
-          <b>{tr(aspek.nama)}</b>
+          <b>{aspek.nama}</b>
           <span className={`${s.delta} ${s[p.arah]}`}>{kalimat}</span>
         </div>
         <PilStatus status={p.statusSekarang} kecil />
@@ -64,35 +63,35 @@ export function KartuPantau({ idAspek, tanya, riwayat, onJawab, sudahCek, suara 
         viewBox={`0 0 ${L} ${T}`}
         className={s.grafik}
         role="img"
-        aria-label={tr("Skor {aspek}: {riwayat}. Makin rendah makin baik.", { aspek: tr(aspek.nama), riwayat: riwayat.map((r) => `${tr(r.label)} ${r.skor}`).join(", ") })}
+        aria-label={`Skor ${aspek.nama}: ${riwayat.map((r) => `${r.label} ${r.skor}`).join(", ")}. Makin rendah makin baik.`}
       >
         <rect x="0" y={ambangY} width={L} height={T - 20 - ambangY} className={s.zonaBaik} />
         <polyline points={garis} className={s.garis} pathLength="1" />
         {riwayat.map((r, i) => {
           const st = statusDariSkor(aspek, r.skor);
           return (
-            <g key={`${tr(r.label)}-${i}`} className={s.titik} style={{ "--urut": i }}>
+            <g key={`${r.label}-${i}`} className={s.titik} style={{ "--urut": i }}>
               <circle cx={xs[i]} cy={ys[i]} r="6" fill={NADA[st]} />
               <text x={xs[i]} y={ys[i] - 10} textAnchor="middle" className={s.angka}>
                 {r.skor}
               </text>
               <text x={xs[i]} y={T - 4} textAnchor="middle" className={s.tanggal}>
-                {tr(r.tanggal)}
+                {r.tanggal}
               </text>
             </g>
           );
         })}
       </svg>
-      <p className={s.catatan}>{tr("Area hijau = Aman. Makin turun, makin baik.")}</p>
+      <p className={s.catatan}>Area hijau = Aman. Makin turun, makin baik.</p>
 
       {children}
 
       {!onJawab ? null : sudahCek ? (
-        <p className={s.selesai}>{suara === "remaja" ? tr("Cek minggu ini udah tercatat.") : tr("Cek minggu ini sudah tercatat.")}</p>
+        <p className={s.selesai}>{suara === "remaja" ? "Cek minggu ini udah tercatat." : "Cek minggu ini sudah tercatat."}</p>
       ) : buka ? (
         <div className={s.tanya}>
-          <p>{tr(tanya)}</p>
-          <div className={s.pilihan} role="group" aria-label={tr(tanya)}>
+          <p>{tanya}</p>
+          <div className={s.pilihan} role="group" aria-label={tanya}>
             {JAWABAN_PANTAU.map((j, i) => (
               <button
                 key={j}
@@ -109,7 +108,7 @@ export function KartuPantau({ idAspek, tanya, riwayat, onJawab, sudahCek, suara 
         </div>
       ) : (
         <button type="button" className={s.tombol} onClick={() => setBuka(true)}>
-          {suara === "remaja" ? tr("Cek minggu ini") : tr("Isi cek minggu ini")}
+          {suara === "remaja" ? "Cek minggu ini" : "Isi cek minggu ini"}
         </button>
       )}
     </section>

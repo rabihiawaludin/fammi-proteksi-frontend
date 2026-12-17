@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { HEART, metaStatus } from "./heart";
 import s from "./heart.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Komponen kecil HEART yang dipakai semua layar prototipe:
@@ -25,7 +24,7 @@ function warna(status) {
 /** Pil status HEART. `kecil` memakai varian pill sm. */
 export function PilStatus({ status, kecil = false, className = "" }) {
   const meta = metaStatus(status);
-  return <span className={`pill ${kecil ? "sm " : ""}${meta.nada} ${className}`}>{tr(meta.label)}</span>;
+  return <span className={`pill ${kecil ? "sm " : ""}${meta.nada} ${className}`}>{meta.label}</span>;
 }
 
 /**
@@ -34,8 +33,8 @@ export function PilStatus({ status, kecil = false, className = "" }) {
  */
 export function HurufHeart({ heart, ukuran = "sm" }) {
   const label = heart
-    ? HEART.map((a) => `${tr(a.nama)}: ${tr(metaStatus(heart[a.id]).label)}`).join(", ")
-    : tr("Belum ikut screening");
+    ? HEART.map((a) => `${a.nama}: ${metaStatus(heart[a.id]).label}`).join(", ")
+    : "Belum ikut screening";
   return (
     <span className={`${s.huruf} ${ukuran === "md" ? s.hurufMd : ""}`} role="img" aria-label={label} title={label}>
       {HEART.map((a) => {
@@ -85,8 +84,8 @@ export function PetaHati({ hasil, aktif, onPilih, berlabel = false, lebar = 220,
       role={bisaPilih ? "group" : "img"}
       aria-label={
         bisaPilih
-          ? tr(label)
-          : `${tr(label)}: ${HEART.map((a) => `${tr(a.nama)} ${tr(metaStatus(hasil?.[a.id]).label)}`).join(", ")}`
+          ? label
+          : `${label}: ${HEART.map((a) => `${a.nama} ${metaStatus(hasil?.[a.id]).label}`).join(", ")}`
       }
     >
       <defs>
@@ -114,14 +113,16 @@ export function PetaHati({ hasil, aktif, onPilih, berlabel = false, lebar = 220,
             <g key={a.id} className={kelasKeping} style={gaya}>
               {isi}
             </g>
-          ); } return (
+          );
+        }
+        return (
           <g
             key={a.id}
             role="button"
             tabIndex={0}
             className={`${kelasKeping} ${s.bisaPilih}`}
             style={gaya}
-            aria-label={`${tr(a.nama)}: ${tr(metaStatus(st).label)}`}
+            aria-label={`${a.nama}: ${metaStatus(st).label}`}
             aria-pressed={aktif === undefined ? undefined : dipilih}
             onClick={() => onPilih(a.id)}
             onKeyDown={(e) => {
@@ -136,7 +137,9 @@ export function PetaHati({ hasil, aktif, onPilih, berlabel = false, lebar = 220,
         );
       })}
     </svg>
-  ); if (!berlabel) return gambar; return (
+  );
+  if (!berlabel) return gambar;
+  return (
     <div className={s.petaBungkus} style={{ maxWidth: Math.max(lebar, 240) }}>
       {gambar}
       <ul className={s.legenda}>
@@ -148,7 +151,7 @@ export function PetaHati({ hasil, aktif, onPilih, berlabel = false, lebar = 220,
               <span className={s.legendaHuruf} style={{ background: w.isi, color: w.teks }} aria-hidden="true">
                 {a.kode}
               </span>
-              <span className={s.legendaNama}>{tr(a.nama)}</span>
+              <span className={s.legendaNama}>{a.nama}</span>
             </li>
           );
         })}
@@ -168,7 +171,7 @@ export function SkalaSkor({ aspek, skor }) {
     <div
       className={s.skala}
       role="img"
-      aria-label={tr("Skor {aspek} {skor} dari 10. Aman di bawah {perhatian}, Perlu Diperhatikan {perhatian} sampai di bawah {waspada}, Perlu Perhatian Lebih mulai {waspada}.", { aspek: tr(aspek.nama), skor, perhatian, waspada })}
+      aria-label={`Skor ${aspek.nama} ${skor} dari 10. Aman di bawah ${perhatian}, Perlu Diperhatikan ${perhatian} sampai di bawah ${waspada}, Perlu Perhatian Lebih mulai ${waspada}.`}
     >
       <div className={s.batang} aria-hidden="true">
         <span style={{ width: `${perhatian * 10}%`, background: "var(--sp-hijau-batang)" }} />
@@ -182,7 +185,7 @@ export function SkalaSkor({ aspek, skor }) {
         <span style={{ left: "100%" }}>10</span>
       </div>
       <div className={s.penanda} style={{ left: `${posisi}%` }} aria-hidden="true">
-        <span>{tr("Skor")} {skor}</span>
+        <span>Skor {skor}</span>
       </div>
     </div>
   );

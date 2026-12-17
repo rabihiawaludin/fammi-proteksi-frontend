@@ -4,7 +4,6 @@ import { inisial } from "../alat";
 import { ANAK_2B } from "../bersama/heart";
 import { BELUM_BUDDY_2B, BUDDY_2B, DUKUNGAN_RAKA } from "../bersama/dukungan";
 import { HARI_INI } from "./profilAnakData";
-import { tr } from "../i18n/bahasa.js";
 
 const NAMA_ANAK = DUKUNGAN_RAKA.anak;
 const PANGGILAN = NAMA_ANAK.split(" ")[0];
@@ -44,8 +43,8 @@ function susunKelompok(buddy) {
     return {
       ...k,
       orang: [
-        { nama: buddy, inisial: inisial(buddy), peran: tr("Teman pendamping"), ket: `Ditetapkan ${HARI_INI}.`, buddy: true },
-        { ...lama, peran: tr("Teman dekat"), ket: `Teman pendamping sampai ${HARI_INI}.`, buddy: false },
+        { nama: buddy, inisial: inisial(buddy), peran: "Teman pendamping", ket: `Ditetapkan ${HARI_INI}.`, buddy: true },
+        { ...lama, peran: "Teman dekat", ket: `Teman pendamping sampai ${HARI_INI}.`, buddy: false },
         ...k.orang.filter((o) => !o.buddy && o.nama !== buddy),
       ],
     };
@@ -54,7 +53,7 @@ function susunKelompok(buddy) {
 
 /** Baris kedua kartu orang: peran dan keterangan, tanpa mengulang yang sudah tampil sebagai label. */
 function keterangan(o) {
-  return [o.buddy ? null : tr(o.peran), o.utama ? null : tr(o.ket)].filter(Boolean).join(" · ");
+  return [o.buddy ? null : o.peran, o.utama ? null : o.ket].filter(Boolean).join(" · ");
 }
 
 /**
@@ -79,7 +78,7 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
               {
                 nama: buddy,
                 inisial: inisial(buddy),
-                peran: tr("Teman pendamping"),
+                peran: "Teman pendamping",
                 ket: `Ditetapkan ${HARI_INI}.`,
                 buddy: true,
               },
@@ -130,17 +129,17 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
           <Ikon nama="kelompok" size={19} />
         </span>
         <span className="pmteks">
-          <b>{tr("Peta dukungan")}</b>
+          <b>Peta dukungan</b>
           <span>
-            {tr("Teman pendamping")} {buddy || tr("belum ditetapkan")}
-            {calonLive ? "" : ` · ${tr("Paling dipercaya")} ${PALING_DIPERCAYA}`}
+            Teman pendamping {buddy || "belum ditetapkan"}
+            {calonLive ? "" : ` · Paling dipercaya ${PALING_DIPERCAYA}`}
           </span>
         </span>
         <Ikon nama="kanan" size={18} className="pmpanah" />
       </button>
 
       {laci && (
-        <Laci label={tr("Peta dukungan {nama}", { nama: panggilan })} labelTutup={tr("Tutup peta dukungan")} lebar={560} className="lacidk" onTutup={() => setLaci(false)}>
+        <Laci label={`Peta dukungan ${panggilan}`} labelTutup="Tutup peta dukungan" lebar={560} className="lacidk" onTutup={() => setLaci(false)}>
           <div ref={isiRef} tabIndex={-1} className="dkisi">
             {tampilan === "peta" ? (
               <>
@@ -150,16 +149,16 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                       <Ikon nama="kelompok" size={22} />
                     </div>
                   }
-                  judul={tr("Peta dukungan {nama}", { nama: panggilan })}
-                  sub={livePeta ? tr(petaLive.diperbarui) || tr("Teman pendamping {nama}", { nama: buddy || tr("belum ada") }) : tr(DUKUNGAN_RAKA.diperbarui)}
+                  judul={`Peta dukungan ${panggilan}`}
+                  sub={livePeta ? petaLive.diperbarui || `Teman pendamping ${buddy || "belum ada"}` : DUKUNGAN_RAKA.diperbarui}
                   onTutup={() => setLaci(false)}
                 />
 
                 {kelompok.map((k) => (
                   <div key={k.id} className={`dkkel ${k.id}`}>
-                    <h3 className="dkjudul">{tr(k.label)}</h3>
+                    <h3 className="dkjudul">{k.label}</h3>
                     {!(k.orang || []).length ? (
-                      <p className="dkket">{tr("Belum ada data di kelompok ini.")}</p>
+                      <p className="dkket">Belum ada data di kelompok ini.</p>
                     ) : (
                       <ul className="dkorang">
                         {k.orang.map((o) => (
@@ -170,8 +169,8 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                             <div className="dkteks">
                               <span className="dknama">
                                 <b>{o.nama}</b>
-                                {o.buddy && <span className="dktag buddy">{tr("Teman pendamping")}</span>}
-                                {o.utama && <span className="dktag utama">{tr("Paling dipercaya")}</span>}
+                                {o.buddy && <span className="dktag buddy">Teman pendamping</span>}
+                                {o.utama && <span className="dktag utama">Paling dipercaya</span>}
                               </span>
                               <span className="dkket">{keterangan(o)}</span>
                             </div>
@@ -186,30 +185,30 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                   <div className="dktempatgrup">
                     <span className="dktempatlabel aman">
                       <Ikon nama="perisaiCentang" size={15} />
-                      {tr("Tempat aman")}
+                      Tempat aman
                     </span>
                     {tempatAman.length > 0 ? (
                       <ul className="dkcips">
                         {tempatAman.map((t) => (
                           <li key={t} className="dkcip aman">
-                            {tr(t)}
+                            {t}
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="dkket">{tr("Belum diisi sekolah.")}</p>
+                      <p className="dkket">Belum diisi sekolah.</p>
                     )}
                   </div>
                   {titikRawan.length > 0 && (
                     <div className="dktempatgrup">
                       <span className="dktempatlabel rawan">
                         <Ikon nama="peringatan" size={15} />
-                        {tr("Titik rawan")}
+                        Titik rawan
                       </span>
                       <ul className="dkcips">
                         {titikRawan.map((t) => (
                           <li key={t} className="dkcip rawan">
-                            {tr(t)}
+                            {t}
                           </li>
                         ))}
                       </ul>
@@ -220,7 +219,7 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                 <div className="dacts">
                   <button type="button" className="ghost" onClick={mulaiGanti}>
                     <Ikon nama="tugaskan" size={16} />
-                    {tr("Ganti teman pendamping")}
+                    Ganti teman pendamping
                   </button>
                 </div>
               </>
@@ -232,16 +231,17 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                       <Ikon nama="kelompok" size={22} />
                     </div>
                   }
-                  judul={tr("Ganti teman pendamping")}
-                  sub={tr("Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain.")}
-                  onTutup={() => setLaci(false)} />
+                  judul="Ganti teman pendamping"
+                  sub="Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain."
+                  onTutup={() => setLaci(false)}
+                />
                 <fieldset className="dkcalon">
-                  <legend className="sr">{tr("Calon teman pendamping")}</legend>
+                  <legend className="sr">Calon teman pendamping</legend>
                   {daftarCalon.map((a) => {
                     let tanda = null;
-                    if (a.nama === buddy) tanda = tr("Pendamping sekarang");
-                    else if (!calonLive && TEMAN_RAKA.has(a.nama)) tanda = tr("Teman dekat {nama}", { nama: panggilan });
-                    else if (!calonLive && CALON_ANAK_LAIN.has(a.nama)) tanda = tr("Diusulkan untuk {nama}", { nama: CALON_ANAK_LAIN.get(a.nama) });
+                    if (a.nama === buddy) tanda = "Pendamping sekarang";
+                    else if (!calonLive && TEMAN_RAKA.has(a.nama)) tanda = `Teman dekat ${panggilan}`;
+                    else if (!calonLive && CALON_ANAK_LAIN.has(a.nama)) tanda = `Diusulkan untuk ${CALON_ANAK_LAIN.get(a.nama)}`;
                     return (
                       <label key={a.nama} className={`dkopsi${pilihan === a.nama ? " on" : ""}`}>
                         <input
@@ -249,7 +249,8 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                           name="buddy-anak"
                           value={a.nama}
                           checked={pilihan === a.nama}
-                          onChange={() => setPilihan(a.nama)} />
+                          onChange={() => setPilihan(a.nama)}
+                        />
                         <span className="av">{a.inisial}</span>
                         <span className="dkopsinama">{a.nama}</span>
                         {tanda && <span className="dkopsitanda">{tanda}</span>}
@@ -257,13 +258,13 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                     );
                   })}
                 </fieldset>
-                <p className="reco info">{tr("Bicarakan dulu dengan")} {panggilan} {tr("dan calon pendampingnya.")}</p>
+                <p className="reco info">Bicarakan dulu dengan {panggilan} dan calon pendampingnya.</p>
                 <div className="dacts">
                   <button type="button" className="ghost" onClick={() => setTampilan("peta")}>
-                    {tr("Batal")}
+                    Batal
                   </button>
                   <button type="button" className="btnp" onClick={simpan}>
-                    {tr("Simpan pendamping")}
+                    Simpan pendamping
                   </button>
                 </div>
               </>

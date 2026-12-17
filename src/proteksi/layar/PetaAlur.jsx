@@ -4,7 +4,6 @@ import { Ikon, KepalaKartu } from "../komponen";
 import { cariLayar } from "../layarProteksi";
 import { ALUR, langkahBaku } from "../bersama/alur";
 import css from "./PetaAlur.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /*
  * Panduan (2026-11-25, "less is more"): dua alur dijelaskan dengan bahasa sehari-hari. Tiap langkah
@@ -162,13 +161,9 @@ const KOLOM_SLA = [
 /** Nama aksesibel tombol Buka: langkahnya, lalu tujuannya bila berbeda dari nama langkah. */
 function labelBuka(l) {
   let tujuan = cariLayar(l.layar)?.label ?? "";
-  if (l.aksi?.jenis === "lapor") tujuan = tr("formulir lapor kejadian");
-  else if (l.aksi?.jenis === "tahap") {
-    tujuan = tr("daftar {langkah} di {layar}", { langkah: tr(l.label), layar: tr(tujuan) });
-  } else if (tujuan) tujuan = tr(tujuan);
-  return tujuan && tujuan.toLowerCase() !== tr(l.label).toLowerCase()
-    ? tr("Buka {langkah}, {tujuan}", { langkah: tr(l.label), tujuan })
-    : tr("Buka {langkah}", { langkah: tr(l.label) });
+  if (l.aksi?.jenis === "lapor") tujuan = "formulir lapor kejadian";
+  else if (l.aksi?.jenis === "tahap") tujuan = `daftar ${l.label.toLowerCase()} di ${tujuan}`;
+  return tujuan && tujuan.toLowerCase() !== l.label.toLowerCase() ? `Buka ${l.label}, ${tujuan}` : `Buka ${l.label}`;
 }
 
 /** Satu langkah: baris yang bisa diketuk untuk membuka siapa, kapan, hasil, dan tombol Buka. */
@@ -185,27 +180,28 @@ function Langkah({ l, no }) {
           {no}
         </span>
         <span className="jalurTeks">
-          <span className="jalurLabel">{tr(l.label)}</span>
-          <span className="jalurRingkas">{tr(l.ket)}</span>
+          <span className="jalurLabel">{l.label}</span>
+          <span className="jalurRingkas">{l.ket}</span>
         </span>
         <Ikon nama="turun" size={18} className="jalurPanah" />
       </button>
       <div className="jalurRinci" id={idIsi} hidden={!buka}>
         <dl className="jalurFakta">
           <div>
-            <dt>{tr("Siapa")}</dt>
-            <dd>{tr(isi.siapa)}</dd>
+            <dt>Siapa</dt>
+            <dd>{isi.siapa}</dd>
           </div>
           <div>
-            <dt>{tr("Kapan")}</dt>
-            <dd>{tr(isi.kapan)}</dd>
+            <dt>Kapan</dt>
+            <dd>{isi.kapan}</dd>
           </div>
           <div>
-            <dt>{tr("Hasil")}</dt>
-            <dd>{tr(isi.hasil)}</dd>
+            <dt>Hasil</dt>
+            <dd>{isi.hasil}</dd>
           </div>
         </dl>
-        <button type="button" className="ghost sm jalurBuka" aria-label={labelBuka(l)} onClick={() => pindah(l.layar, l.aksi)}> {tr("Buka")}
+        <button type="button" className="ghost sm jalurBuka" aria-label={labelBuka(l)} onClick={() => pindah(l.layar, l.aksi)}>
+          Buka
           <Ikon nama="kanan" size={16} />
         </button>
       </div>
@@ -232,9 +228,9 @@ function Jalur({ alur }) {
         </span>
         <div>
           <h2 className="jalurJudul" id={idJudul}>
-            {tr(def.nama)}
+            {def.nama}
           </h2>
-          <p className="jalurKet">{tr(KET_JALUR[alur])}</p>
+          <p className="jalurKet">{KET_JALUR[alur]}</p>
         </div>
       </div>
       <ol className="jalurLangkah">
@@ -256,9 +252,9 @@ export default function PetaAlur() {
     <div className={`isi ${css.layar}`}>
       <section className="titlerow">
         <div>
-          <p className="eyebrow">{tr("Panduan untuk semua peran")}</p>
-          <h1 className="h1">{tr("Cara sekolah menjaga anak")}</h1>
-          <p className="lead">{tr("Ketuk langkah untuk melihat siapa yang mengerjakan dan kapan.")}</p>
+          <p className="eyebrow">Panduan untuk semua peran</p>
+          <h1 className="h1">Cara sekolah menjaga anak</h1>
+          <p className="lead">Ketuk langkah untuk melihat siapa yang mengerjakan dan kapan.</p>
         </div>
       </section>
 
@@ -268,7 +264,7 @@ export default function PetaAlur() {
       </div>
 
       <section className="card tcard" data-bagian="jembatan">
-        <KepalaKartu ikon="sebelah" judul={tr("Dua alur saling terhubung")} />
+        <KepalaKartu ikon="sebelah" judul="Dua alur saling terhubung" />
         <ul className="jembatan">
           {JEMBATAN.map((j) => (
             <li key={j.id} className={`jembatanKartu ${j.arah === "turun" ? "jembatanTurun" : "jembatanNaik"}`}>
@@ -276,22 +272,22 @@ export default function PetaAlur() {
                 <Ikon nama="sebelah" size={18} />
               </span>
               <div className="jembatanIsi">
-                <h3 className="jembatanJudul">{tr(j.judul)}</h3>
+                <h3 className="jembatanJudul">{j.judul}</h3>
                 <p className="jembatanRute">
-                  <span>{tr(j.dari.label)}</span>
+                  <span>{j.dari.label}</span>
                   <Ikon nama="sebelah" size={13} />
-                  <span className="sr"> {tr("ke")} </span>
-                  <span>{tr(j.ke.label)}</span>
+                  <span className="sr"> ke </span>
+                  <span>{j.ke.label}</span>
                 </p>
-                <p className="jembatanTeks">{tr(j.isi)}</p>
+                <p className="jembatanTeks">{j.isi}</p>
               </div>
               <button
                 type="button"
                 className="ghost sm jembatanBuka"
-                aria-label={tr(j.buka.aria)}
+                aria-label={j.buka.aria}
                 onClick={() => pindah(j.buka.layar, j.buka.aksi)}
               >
-                {tr(j.buka.label)}
+                {j.buka.label}
               </button>
             </li>
           ))}
@@ -300,22 +296,22 @@ export default function PetaAlur() {
 
       <section className="card tcard" data-bagian="sla">
         <div className="tophead">
-          <KepalaKartu ikon="jam" judul={tr("Batas waktu per tingkat")} />
-          <span className="mut kecil">{tr("Usulan awal, bisa diatur tiap sekolah · hari kerja Senin sampai Jumat")}</span>
+          <KepalaKartu ikon="jam" judul="Batas waktu per tingkat" />
+          <span className="mut kecil">Usulan awal, bisa diatur tiap sekolah · hari kerja Senin sampai Jumat</span>
         </div>
         <ul className="tingkatDaftar">
           {SLA.map((r) => (
             <li key={r.tingkat} className="tingkatBaris">
-              <span className={`pill sm ${r.pil} tingkatPil`}>{tr(r.tingkat)}</span>
-              <span className="tingkatContoh">{tr(r.contoh)}</span>
+              <span className={`pill sm ${r.pil} tingkatPil`}>{r.tingkat}</span>
+              <span className="tingkatContoh">{r.contoh}</span>
               <span className="tingkatWaktu">
-                {tr("Ditanggapi dalam")} <b>{tr(r.respon)}</b>
+                Ditanggapi dalam <b>{r.respon}</b>
               </span>
             </li>
           ))}
         </ul>
         <p className="slaCatatan">
-          {tr("Dihitung sejak laporan masuk; bila terlambat, kasus diteruskan ke wali kelas, Guru BK, lalu Kepala Sekolah.")}
+          Dihitung sejak laporan masuk; bila terlambat, kasus diteruskan ke wali kelas, Guru BK, lalu Kepala Sekolah.
         </p>
         <button
           type="button"
@@ -324,17 +320,17 @@ export default function PetaAlur() {
           aria-controls={idTabel}
           onClick={() => setTabelBuka((v) => !v)}
         >
-          {tabelBuka ? tr("Tutup rincian batas waktu") : tr("Lihat rincian batas waktu")}
+          {tabelBuka ? "Tutup rincian batas waktu" : "Lihat rincian batas waktu"}
           <Ikon nama="turun" size={16} className={tabelBuka ? "putarAtas" : undefined} />
         </button>
         <div className="tbox slaKotak" id={idTabel} hidden={!tabelBuka}>
           <table className="tbl slaTabel">
             <thead>
               <tr>
-                <th scope="col">{tr("Tingkat")}</th>
+                <th scope="col">Tingkat</th>
                 {KOLOM_SLA.map((k) => (
                   <th key={k.id} scope="col">
-                    {tr(k.label)}
+                    {k.label}
                   </th>
                 ))}
               </tr>
@@ -343,11 +339,11 @@ export default function PetaAlur() {
               {SLA.map((r) => (
                 <tr key={r.tingkat}>
                   <th scope="row">
-                    <span className={`pill sm ${r.pil}`}>{tr(r.tingkat)}</span>
+                    <span className={`pill sm ${r.pil}`}>{r.tingkat}</span>
                   </th>
                   {KOLOM_SLA.map((k) => (
-                    <td key={k.id} data-label={tr(k.label)} className={k.waktu ? "slaWaktu" : undefined}>
-                      {tr(r[k.id])}
+                    <td key={k.id} data-label={k.label} className={k.waktu ? "slaWaktu" : undefined}>
+                      {r[k.id]}
                     </td>
                   ))}
                 </tr>

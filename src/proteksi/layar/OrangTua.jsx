@@ -41,8 +41,6 @@ import {
   laporanBaru as buatLaporan,
   rutinOrtu,
 } from "./orangTuaData";
-import { tr } from "../i18n/bahasa.js";
-import SwitchBahasa from "../i18n/SwitchBahasa.jsx";
 
 /** Video Fammi untuk orang tua: inti skrining HEART. */
 const VIDEO_ORTU = "hDmkFaquRso";
@@ -138,7 +136,7 @@ export default function OrangTua() {
     );
   }, [family.data?.anak, user?.anak]);
   const live = !modeDemo;
-  const namaOrtu = live && user?.name ? user.name : tr("Ibu Dewi");
+  const namaOrtu = live && user?.name ? user.name : "Ibu Dewi";
   const namaAnak = anakApi?.nama || ANAK.nama;
   const namaPendek = namaAnak.split(/\s+/).filter(Boolean)[0] || namaAnak;
   const kelasAnak = anakApi?.kelas || ANAK.kelas;
@@ -164,7 +162,7 @@ export default function OrangTua() {
         },
         tanggal: "—",
         periode: null,
-        ringkas: tr("Belum ada hasil screening HEART untuk {nama}.", { nama: nama.split(/\s+/)[0] || "anak" }),
+        ringkas: `Belum ada hasil screening HEART untuk ${nama.split(/\s+/)[0] || "anak"}.`,
         aspek: Object.fromEntries(
           Object.keys(LAPORAN_RAKA.aspek || {}).map((id) => [
             id,
@@ -350,7 +348,7 @@ export default function OrangTua() {
       oleh: butir.oleh || "ortu",
     });
     if (!selesai) {
-      tampilkanToast(tr("Tanda selesai dibatalkan."));
+      tampilkanToast("Tanda selesai dibatalkan.");
       return;
     }
     // Checklist = misi personal Ibu di gim Sekolah Proteksi: centang pertama tiap minggu memberi keping.
@@ -358,8 +356,8 @@ export default function OrangTua() {
     kirimGim({ jenis: "pribadiSelesai", id: butir.id, aspek: butir.aspek, sisa });
     tampilkanToast(
       sisa === 0 && !gim.bonusPribadi
-        ? tr("Semua checklist selesai. Bonus +5 keping di Sekolah PROTEKSI.")
-        : tr("Tercatat. {nama} ikut diberi tahu.", { nama: namaWalas }),
+        ? "Semua checklist selesai. Bonus +5 keping di Sekolah PROTEKSI."
+        : `Tercatat. ${namaWalas} ikut diberi tahu.`,
     );
     beriTahu({
       peran: "walas",
@@ -425,10 +423,10 @@ export default function OrangTua() {
         setLaporanBaru((d) => [laporan, ...d]);
         if (sumber !== "mode cerita anak") kirimGim({ jenis: "laporTerkirim" });
         if (typeof family.muatUlang === "function") family.muatUlang({ diam: true });
-        tampilkanToast(tr("Terkirim. Kode {kode}", { kode: laporan.kode }));
+        tampilkanToast(`Terkirim. Kode ${laporan.kode}`);
         return laporan;
       } catch (err) {
-        tampilkanToast(err.message || tr("Gagal kirim laporan"));
+        tampilkanToast(err.message || "Gagal kirim laporan");
         throw err;
       }
     }
@@ -451,7 +449,7 @@ export default function OrangTua() {
         sumber === "mode cerita anak"
           ? `${namaAnak} lewat mode cerita anak · aplikasi orang tua`
           : tanpaNama
-            ? tr("Orang tua tanpa nama · Lapor Aman")
+            ? "Orang tua tanpa nama · Lapor Aman"
             : `${namaOrtu} (orang tua) · Lapor Aman`,
     });
     if (sumber !== "mode cerita anak") kirimGim({ jenis: "laporTerkirim" });
@@ -477,7 +475,7 @@ export default function OrangTua() {
       sumber: "mode cerita anak",
       peran: orang.peran,
       judulNotif: `Cerita anak lewat aplikasi orang tua · ${kejadian.tingkat}`,
-      isiNotif: `${namaAnak}: "${tr(kejadian.label)}". Ingin bercerita ke ${orang.sapaan}. Menunggu dicek.`,
+      isiNotif: `${namaAnak}: "${kejadian.label}". Ingin bercerita ke ${orang.sapaan}. Menunggu dicek.`,
     });
   }
 
@@ -499,15 +497,15 @@ export default function OrangTua() {
         });
         selesaikanHeartOrtu();
         if (typeof family.muatUlang === "function") family.muatUlang();
-        tampilkanToast(tr("Screening tersimpan."));
+        tampilkanToast("Screening tersimpan.");
         return;
       } catch (err) {
         if (err.status === 409) {
           selesaikanHeartOrtu();
-          tampilkanToast(tr("Screening sudah tersimpan sebelumnya."));
+          tampilkanToast("Screening sudah tersimpan sebelumnya.");
           return;
         }
-        tampilkanToast(err.message || tr("Gagal menyimpan screening"));
+        tampilkanToast(err.message || "Gagal menyimpan screening");
         return;
       }
     }
@@ -522,7 +520,7 @@ export default function OrangTua() {
       isi: `${n} pernyataan terjawab. Hasil sementara bisa dibaca di aplikasi.`,
       tujuan: { layar: "anak", aksi: { jenis: "gulir", id: "hasil" } },
     });
-    tampilkanToast(tr("Screening tersimpan."));
+    tampilkanToast("Screening tersimpan.");
   }
 
   function jawabPantau(idAspek, jawaban, catatan = "") {
@@ -537,13 +535,13 @@ export default function OrangTua() {
         .then((res) => {
           setPantauLive((p) => ({ ...(p || {}), [idAspek]: res.riwayat || [] }));
           setCekLive((c) => ({ ...c, [idAspek]: true }));
-          tampilkanToast(tr("Tercatat. {walas} dan {bk} ikut melihat perkembangannya.", { walas: namaWalas, bk: namaBk }));
+          tampilkanToast(`Tercatat. ${namaWalas} dan ${namaBk} ikut melihat perkembangannya.`);
         })
-        .catch((err) => tampilkanToast(err.message || tr("Gagal menyimpan cek mingguan")));
+        .catch((err) => tampilkanToast(err.message || "Gagal menyimpan cek mingguan"));
       return;
     }
     jawabPantauRaka(idAspek, jawaban);
-    tampilkanToast(tr("Tercatat. {walas} dan {bk} ikut melihat perkembangannya.", { walas: namaWalas, bk: namaBk }));
+    tampilkanToast(`Tercatat. ${namaWalas} dan ${namaBk} ikut melihat perkembangannya.`);
     beriTahu({
       peran: "walas",
       ikon: "grafik",
@@ -596,13 +594,13 @@ export default function OrangTua() {
               kasus_id: m.kasus_id,
             },
           ]);
-          tampilkanToast(tr("Balasan terkirim ke {nama}.", { nama: namaBk }));
+          tampilkanToast(`Balasan terkirim ke ${namaBk}.`);
         })
-        .catch((err) => tampilkanToast(err.message || tr("Gagal mengirim balasan")));
+        .catch((err) => tampilkanToast(err.message || "Gagal mengirim balasan"));
       return;
     }
     setPesan((d) => [...d, { saya: true, dari: PENGIRIM_BALASAN, teks }]);
-    tampilkanToast(tr("Balasan terkirim ke {nama}.", { nama: namaBk }));
+    tampilkanToast(`Balasan terkirim ke ${namaBk}.`);
   }
 
   const bertab = HALAMAN_BERTAB.includes(halaman);
@@ -611,10 +609,10 @@ export default function OrangTua() {
   return (
     <div className={css.layar}>
       <h1 className="sr" data-judul-layar>
-        {tr("Aplikasi orang tua")}
+        Aplikasi orang tua
       </h1>
       <div className="hp-panggung">
-        <section ref={ponselRef} className="hp-phone" aria-label={tr("Aplikasi orang tua")}>
+        <section ref={ponselRef} className="hp-phone" aria-label="Aplikasi orang tua">
           <div className="hp-bg" aria-hidden="true" />
           <div ref={gulirRef} className={kelas("hp-scr", bertab && "hp-bertab")}>
             {TAB_IDS.includes(halaman) && (
@@ -665,7 +663,7 @@ export default function OrangTua() {
             )}
             {halaman === "aspek" && (
               <>
-                <BilahKembali judul={cariAspek(aspek)?.nama || tr("Hasil HEART")} onKembali={() => buka("heart")} />
+                <BilahKembali judul={cariAspek(aspek)?.nama || "Hasil HEART"} onKembali={() => buka("heart")} />
                 <DetailAspek
                   aspekId={aspek}
                   onPilihAspek={pilihAspek}
@@ -683,12 +681,13 @@ export default function OrangTua() {
             )}
             {halaman === "pendamping" && (
               <>
-                <BilahKembali judul={tr("Yang mendampingi {nama}", { nama: namaPendek })} onKembali={() => buka("heart")} />
+                <BilahKembali judul={`Yang mendampingi ${namaPendek}`} onKembali={() => buka("heart")} />
                 {live ? (
                   <div className="hp-pad">
-                    <section className="hp-card" aria-label={tr("Yang mendampingi {nama}", { nama: namaPendek })}>
+                    <section className="hp-card" aria-label={`Yang mendampingi ${namaPendek}`}>
                       <p className="hp-cd">
-                        {tr("Peta dukungan dari sekolah belum terbuka di aplikasi orang tua. Cek hasil HEART atau tanya wali kelas lewat laporan bila perlu.")}
+                        Peta dukungan dari sekolah belum terbuka di aplikasi orang tua. Cek hasil HEART atau tanya wali
+                        kelas lewat laporan bila perlu.
                       </p>
                     </section>
                   </div>
@@ -801,11 +800,11 @@ export default function OrangTua() {
 
           {infoSkrining && (
             <DialogVideo
-              judul={tr("Screening {nama} sudah diisi", { nama: namaPendek })}
-              isi={tr("Screening berikutnya dibuka tim Fammi. Sekarang, baca hasilnya dan praktikkan sarannya.")}
+              judul={`Screening ${namaPendek} sudah diisi`}
+              isi="Screening berikutnya dibuka tim Fammi. Sekarang, baca hasilnya dan praktikkan sarannya."
               idVideo={VIDEO_ORTU}
-              labelVideo={tr("Video Fammi: apa itu screening HEART")}
-              aksi={tr("Baca saran untuk {nama}", { nama: namaPendek })}
+              labelVideo="Video Fammi: apa itu screening HEART"
+              aksi={`Baca saran untuk ${namaPendek}`}
               onAksi={() => {
                 setInfoSkrining(false);
                 bukaAspek(ASPEK_UTAMA);
@@ -818,18 +817,14 @@ export default function OrangTua() {
           {heartOrtu.popup && !heartOrtu.selesai && halaman === "beranda" && !notifBuka && (
             <DialogVideo
               ikon="hati"
-              judul={tr("Isi Screening HEART {nama}", { nama: namaPendek })}
-              isi={tr("{n} pernyataan, {lama}. Hasilnya membantu Ibu dan sekolah mendampingi {nama}.", {
-                n: instrumen.butir.length || SCREENING_ORTU.length,
-                lama: tr(LAMA_SCREENING),
-                nama: namaPendek,
-              })}
+              judul={`Isi Screening HEART ${namaPendek}`}
+              isi={`${(instrumen.butir.length || SCREENING_ORTU.length)} pernyataan, ${LAMA_SCREENING}. Hasilnya membantu Ibu dan sekolah mendampingi ${namaPendek}.`}
               aksi="Mulai screening"
               onAksi={() => {
                 tutupPopupHeart();
                 mulaiAlur("screening");
               }}
-              kedua={{ label: tr("Nanti saja"), onClick: tutupPopupHeart }}
+              kedua={{ label: "Nanti saja", onClick: tutupPopupHeart }}
               onTutup={tutupPopupHeart}
             />
           )}
@@ -849,7 +844,7 @@ export default function OrangTua() {
             {toast && (
               <div key={toast.n} className={`hp-toast ${dasar.toastMasuk}`}>
                 <Ikon nama="sukses" size={18} warna="var(--sp-toast-ikon)" />
-                <span>{tr(toast.teks)}</span>
+                <span>{toast.teks}</span>
               </div>
             )}
           </div>
@@ -865,18 +860,18 @@ function BilahAtas({ halaman, belumDibaca, notifBuka, loncengRef, onLonceng, nam
   const inisial = (namaOrtu || "D").replace(/^Ibu\s+/i, "").charAt(0).toUpperCase() || "D";
   const judul =
     halaman === "beranda"
-      ? tr("Halo, {nama}", { nama: namaOrtu })
+      ? `Halo, ${namaOrtu}`
       : halaman === "heart"
-        ? tr("Hasil HEART {nama}", { nama: namaPendek || "anak" })
+        ? `Hasil HEART ${namaPendek || "anak"}`
         : halaman === "checklist"
-          ? tr("Checklist {nama}", { nama: namaPendek || "anak" })
-          : tr(JUDUL_TAB[halaman]);
+          ? `Checklist ${namaPendek || "anak"}`
+          : JUDUL_TAB[halaman];
   return (
     <header className={kelas("hp-appbar", beranda && "hp-appberanda")}>
       <div className="hp-fleks">
         {beranda ? (
           <p className="hp-appsub">
-            {tr("Sekolah Proteksi ·")} {namaAnak}{tr(", kelas")} {kelasAnak}
+            Sekolah Proteksi · {namaAnak}, kelas {kelasAnak}
           </p>
         ) : null}
         <h2 className="hp-appjudul" tabIndex={-1} data-fokus>
@@ -890,11 +885,7 @@ function BilahAtas({ halaman, belumDibaca, notifBuka, loncengRef, onLonceng, nam
           className="hp-lonceng"
           aria-expanded={notifBuka}
           aria-controls={notifBuka ? "hp-notif" : undefined}
-          aria-label={
-            belumDibaca
-              ? tr("Notifikasi {nama}, {n} belum dibaca", { nama: namaOrtu, n: belumDibaca })
-              : tr("Notifikasi {nama}", { nama: namaOrtu })
-          }
+          aria-label={belumDibaca ? `Notifikasi ${namaOrtu}, ${belumDibaca} belum dibaca` : `Notifikasi ${namaOrtu}`}
           onClick={onLonceng}
         >
           <Ikon nama="lonceng" size={22} />
@@ -904,7 +895,6 @@ function BilahAtas({ halaman, belumDibaca, notifBuka, loncengRef, onLonceng, nam
             </span>
           )}
         </button>
-        <SwitchBahasa />
         {bisaKeluar ? <MenuAkun inisial={inisial} username={username} /> : null}
       </div>
     </header>
@@ -947,7 +937,7 @@ function PanelNotifikasi({ daftar, belumDibaca, onBuka, onBacaSemua, onTutup }) 
   return (
     <>
       {/* Tanpa animasi masuk: animasi opacity bawaan berakhir di 1 dan akan menimpa redupnya lapisan. */}
-      <button type="button" className="hp-nlapis" aria-label={tr("Tutup notifikasi")} tabIndex={-1} onClick={onTutup} />
+      <button type="button" className="hp-nlapis" aria-label="Tutup notifikasi" tabIndex={-1} onClick={onTutup} />
       <div
         id="hp-notif"
         ref={panelRef}
@@ -960,20 +950,20 @@ function PanelNotifikasi({ daftar, belumDibaca, onBuka, onBacaSemua, onTutup }) 
       >
         <div className="hp-nhead">
           <h2 id="hp-notif-judul" className="hp-ntitle">
-            {tr("Notifikasi")}
+            Notifikasi
           </h2>
-          <span className="hp-cm">{belumDibaca ? tr("{n} belum dibaca", { n: belumDibaca }) : tr("Semua sudah dibaca")}</span>
+          <span className="hp-cm">{belumDibaca ? `${belumDibaca} belum dibaca` : "Semua sudah dibaca"}</span>
           {belumDibaca > 0 && (
             <button type="button" className="hp-nsemua" onClick={onBacaSemua}>
-              {tr("Tandai dibaca")}
+              Tandai dibaca
             </button>
           )}
-          <button type="button" className="hp-ntutup" aria-label={tr("Tutup notifikasi")} onClick={onTutup}>
+          <button type="button" className="hp-ntutup" aria-label="Tutup notifikasi" onClick={onTutup}>
             <Ikon nama="tutup" size={18} />
           </button>
         </div>
         {daftar.length === 0 ? (
-          <p className="hp-nkosong">{tr("Belum ada notifikasi.")}</p>
+          <p className="hp-nkosong">Belum ada notifikasi.</p>
         ) : (
           <ul className="hp-nlist">
             {daftar.map((n) => (
@@ -983,11 +973,11 @@ function PanelNotifikasi({ daftar, belumDibaca, onBuka, onBacaSemua, onTutup }) 
                     <Ikon nama={n.ikon} size={16} />
                   </span>
                   <span className="hp-nteks">
-                    <b>{tr(n.judul)}</b>
-                    <span>{tr(n.isi)}</span>
+                    <b>{n.judul}</b>
+                    <span>{n.isi}</span>
                     <span className="hp-nwaktu">
-                      {tr(n.waktu)}
-                      {n.dibaca ? "" : tr(" · belum dibaca")}
+                      {n.waktu}
+                      {n.dibaca ? "" : " · belum dibaca"}
                     </span>
                   </span>
                   {!n.dibaca && <span className="hp-ntitik" aria-hidden="true" />}

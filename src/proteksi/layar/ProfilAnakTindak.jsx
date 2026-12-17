@@ -13,7 +13,6 @@ import { PANTAU_RAKA, perkembangan } from "../bersama/pantau";
 import { namaBk } from "../bersama/persona";
 import { apiAktif, apiKasusList, apiPantau } from "../api/client";
 import { mapKasusDariApi } from "../api/mapData";
-import { tr } from "../i18n/bahasa.js";
 
 const NAMA_DEMO = LAPORAN_RAKA.anak.nama;
 
@@ -46,9 +45,9 @@ function kelompokkan(butir, laporan = LAPORAN_RAKA) {
     butir: butir.filter((c) => !c.kasus && c.aspek === a.id),
   }));
   const umum = butir.filter((c) => !c.kasus && !c.aspek);
-  if (umum.length) grup.push({ id: "semua", judul: tr("Semua aspek"), butir: umum });
+  if (umum.length) grup.push({ id: "semua", judul: "Semua aspek", butir: umum });
   for (const kasus of [...new Set(butir.filter((c) => c.kasus).map((c) => c.kasus))]) {
-    grup.push({ id: kasus, judul: tr("Dari kasus {kasus}", { kasus }), kasus, butir: butir.filter((c) => c.kasus === kasus) });
+    grup.push({ id: kasus, judul: `Dari kasus ${kasus}`, kasus, butir: butir.filter((c) => c.kasus === kasus) });
   }
   return grup;
 }
@@ -57,7 +56,7 @@ function kelompokkan(butir, laporan = LAPORAN_RAKA) {
 function ringkasPemilik(butir) {
   const hitung = new Map();
   for (const c of butir) hitung.set(c.oleh || "walas", (hitung.get(c.oleh || "walas") ?? 0) + 1);
-  return [...hitung].map(([oleh, n]) => `${tr(labelPemilik(oleh))} ${n}`).join(", ");
+  return [...hitung].map(([oleh, n]) => `${labelPemilik(oleh)} ${n}`).join(", ");
 }
 
 /**
@@ -83,7 +82,7 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
   const [kasusLive, setKasusLive] = useState(null);
   const [pantauLive, setPantauLive] = useState({});
   const live = !modeDemo;
-  const namaSaya = live && user?.name ? user.name : ORANG[peran]?.nama ?? tr("Wali kelas");
+  const namaSaya = live && user?.name ? user.name : ORANG[peran]?.nama ?? "Wali kelas";
   const nama = namaAnak || NAMA_DEMO;
   const labelBk = live ? namaBk(stafSekolah) : orangPemilik("bk");
   const evaluasi = live ? EVALUASI_LIVE : EVALUASI;
@@ -182,10 +181,10 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
     ubahCentang(c.id, nilai);
     setDicentangDiSini((lama) => new Set(lama).add(c.id));
     if (!nilai) {
-      toast(tr("Centang dibatalkan: {judul}.", { judul: tr(c.judul) }));
+      toast(`Centang dibatalkan: ${c.judul}.`);
       return;
     }
-    toast(tr("Selesai: {judul}. {bk} diberi tahu.", { judul: tr(c.judul), bk: tr(labelBk) }));
+    toast(`Selesai: ${c.judul}. ${labelBk} diberi tahu.`);
     beriTahu({
       peran: "bk",
       ikon: "ceklis",
@@ -197,15 +196,15 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
   }
 
   return (
-    <section className="card tcard tl" data-bagian="tindak" aria-label={tr("Yang perlu dilakukan untuk {nama}", { nama })}>
+    <section className="card tcard tl" data-bagian="tindak" aria-label={`Yang perlu dilakukan untuk ${nama}`}>
       <div className="tophead">
-        <KepalaKartu ikon="ceklis" judul={tr("Yang perlu dilakukan")} />
+        <KepalaKartu ikon="ceklis" judul="Yang perlu dilakukan" />
         <div className="tlprog">
           <span className="tlbatang" aria-hidden="true">
             <span style={{ width: `${persen}%` }} />
           </span>
           <span>
-            <b>{jumlahSelesai}</b> {tr("dari")} {butir.length} {tr("selesai")}
+            <b>{jumlahSelesai}</b> dari {butir.length} selesai
           </span>
         </div>
       </div>
@@ -213,16 +212,16 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
       {live ? (kasusLive ? <KasusAktif kasus={kasusLive} /> : null) : <KasusAktif />}
 
       {pantauIds.length > 0 && (
-        <div className="tldelta" aria-label={tr("Perkembangan sejak screening dari cek mingguan orang tua")}>
-          <span className="tlsub">{tr("Sejak screening")}</span>
+        <div className="tldelta" aria-label="Perkembangan sejak screening dari cek mingguan orang tua">
+          <span className="tlsub">Sejak screening</span>
           {pantauIds.map((id) => {
             const aspek = cariAspek(id);
             if (!aspek) return null;
             const p = perkembangan(id, pantauPakai[id]);
             return (
               <span key={id} className={`tldchip ${p.arah}`}>
-                {tr("{aspek} {awal} ke {akhir}", { aspek: tr(aspek.nama), awal: p.awal, akhir: p.akhir })}
-                <b>{p.arah === "membaik" ? tr("membaik {n}", { n: p.selisih }) : p.arah === "tetap" ? tr("tetap") : tr("naik {n}", { n: -p.selisih })}</b>
+                {`${aspek.nama} ${p.awal} ke ${p.akhir}`}
+                <b>{p.arah === "membaik" ? `membaik ${p.selisih}` : p.arah === "tetap" ? "tetap" : `naik ${-p.selisih}`}</b>
               </span>
             );
           })}
@@ -230,11 +229,11 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
       )}
 
       <div className="tlblok">
-        <h3 className="tlsub">{punyaTugas ? tr("Tugas Anda") : tr("Belum selesai")}</h3>
+        <h3 className="tlsub">{punyaTugas ? "Tugas Anda" : "Belum selesai"}</h3>
         {butir.length === 0 ? (
           <p className="tlkosong">
             <Ikon nama="info" size={16} />
-            {tr("Belum ada tindak lanjut untuk anak ini.")}
+            Belum ada tindak lanjut untuk anak ini.
           </p>
         ) : tampil.length ? (
           <ul className="tldaftar">
@@ -245,7 +244,7 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
         ) : (
           <p className="tlkosong">
             <Ikon nama="centang" size={16} />
-            {punyaTugas ? tr("Semua tugas Anda untuk anak ini sudah selesai.") : tr("Semua tindak lanjut sudah selesai.")}
+            {punyaTugas ? "Semua tugas Anda untuk anak ini sudah selesai." : "Semua tindak lanjut sudah selesai."}
           </p>
         )}
       </div>
@@ -254,12 +253,12 @@ export default function ProfilAnakTindak({ namaAnak = NAMA_DEMO, laporan = LAPOR
         <div className="tlbawahteks">
           <p className="tlevaluasi">
             <Ikon nama="jam" size={15} />
-            {tr(evaluasi.ket)}: <b>{tr(evaluasi.tanggal)}</b>
+            {evaluasi.ket}: <b>{evaluasi.tanggal}</b>
           </p>
-          {lainBelum.length > 0 && <p className="tllainbelum">{tr("Tugas orang lain belum selesai:")} {ringkasPemilik(lainBelum)}.</p>}
+          {lainBelum.length > 0 && <p className="tllainbelum">Tugas orang lain belum selesai: {ringkasPemilik(lainBelum)}.</p>}
         </div>
         <button type="button" className="ghost sm" aria-haspopup="dialog" onClick={() => setLaci(true)}>
-          {tr("Lihat semua tindak lanjut (")}{butir.length})
+          Lihat semua tindak lanjut ({butir.length})
           <Ikon nama="kanan" size={16} />
         </button>
       </div>
@@ -299,7 +298,7 @@ function LaciSemua({ nama, grup, selesai, milikSaya, onUbah, onTutup, live, stud
       },
     ]);
     setTambah(false);
-    toast(tr("Tindak lanjut ditambahkan ke checklist {pemilik}.", { pemilik: tr(labelPemilik(butir.oleh)) }));
+    toast(`Tindak lanjut ditambahkan ke checklist ${labelPemilik(butir.oleh).toLowerCase()}.`);
     // Live: lonceng ortu dari server (ChecklistApiController). Demo: state lokal.
     if (!live && butir.oleh === "ortu") {
       beriTahu({
@@ -313,49 +312,50 @@ function LaciSemua({ nama, grup, selesai, milikSaya, onUbah, onTutup, live, stud
     }
   }
   return (
-    <Laci label={tr("Semua tindak lanjut {nama}", { nama })} labelTutup={tr("Tutup tindak lanjut")} lebar={600} className="lacitl" onTutup={onTutup}>
+    <Laci label={`Semua tindak lanjut ${nama}`} labelTutup="Tutup tindak lanjut" lebar={600} className="lacitl" onTutup={onTutup}>
       <KepalaLaci
         awal={
           <div className="tile p">
             <Ikon nama="ceklis" size={22} />
           </div>
         }
-        judul={tr("Semua tindak lanjut")}
-        sub={tr("{nama} · centang butir bertanda Tugas Anda", { nama })}
+        judul="Semua tindak lanjut"
+        sub={`${nama} · centang butir bertanda Tugas Anda`}
         onTutup={onTutup}
       />
       <div className="tlinfo">
         <p>
-          <b>{tr("Tujuan 4 minggu:")}</b> {tujuan}
+          <b>Tujuan 4 minggu:</b> {tujuan}
         </p>
-        <p className="tlsumber">{tr("Butir dari rekomendasi Fammi / sekolah. Sekolah boleh menambah sendiri.")}</p>
+        <p className="tlsumber">Butir dari rekomendasi Fammi / sekolah. Sekolah boleh menambah sendiri.</p>
         <p className="tlevaluasi">
           <Ikon nama="jam" size={15} />
-          {tr(evaluasi.ket)}: <b>{tr(evaluasi.tanggal)}</b>
+          {evaluasi.ket}: <b>{evaluasi.tanggal}</b>
         </p>
       </div>
 
       {pantauIds.length > 0 && (
         <div className="tlpantau">
-          <h3 className="tlkjudul">{tr("Perkembangan dari cek mingguan orang tua")}</h3>
+          <h3 className="tlkjudul">Perkembangan dari cek mingguan orang tua</h3>
           {pantauIds.map((id) => {
             const aspek = cariAspek(id);
-            const tanya = tr(PANTAU_RAKA[id]?.tanya) || (aspek ? tr("Bagaimana {aspek} minggu ini?", { aspek: tr(aspek.nama).toLowerCase() }) : tr("Cek mingguan"));
+            const tanya = PANTAU_RAKA[id]?.tanya || (aspek ? `Bagaimana ${aspek.nama.toLowerCase()} minggu ini?` : "Cek mingguan");
             return <KartuPantau key={id} idAspek={id} tanya={tanya} riwayat={pantauPakai[id]} />;
           })}
         </div>
       )}
 
       {tambah ? (
-        <FormTindakLanjut anak={nama} aspekAwal="relasi" oleh={penambah} onTambah={simpanTambahan} onBatal={() => setTambah(false)} /> ) : (
+        <FormTindakLanjut anak={nama} aspekAwal="relasi" oleh={penambah} onTambah={simpanTambahan} onBatal={() => setTambah(false)} />
+      ) : (
         <button type="button" className="ghost tltambah" onClick={() => setTambah(true)}>
           <Ikon nama="tambah" size={16} />
-          {tr("Tambah tindak lanjut sendiri")}
+          Tambah tindak lanjut sendiri
         </button>
       )}
 
       {grup.length === 0 ? (
-        <p className="tlkosong">{tr("Belum ada butir tindak lanjut.")}</p>
+        <p className="tlkosong">Belum ada butir tindak lanjut.</p>
       ) : (
         grup.map((g) => {
           const beres = g.butir.filter(selesai).length;
@@ -371,11 +371,11 @@ function LaciSemua({ nama, grup, selesai, milikSaya, onUbah, onTutup, live, stud
                     <Ikon nama={g.kasus ? "tiket" : "hati"} size={14} />
                   </span>
                 )}
-                <h3 className="tlkjudul">{tr(g.judul)}</h3>
+                <h3 className="tlkjudul">{g.judul}</h3>
                 {g.status && <PilStatus status={g.status} kecil />}
                 {g.kasus && (
                   <button type="button" className="tlkbuka" onClick={() => pindah("kasus", { jenis: "kasus", id: g.kasus })}>
-                    {tr("Buka kasus")}
+                    Buka kasus
                     <Ikon nama="kanan" size={14} />
                   </button>
                 )}
@@ -404,7 +404,7 @@ function Butir({ c, selesai, bisa, ringkas = false, live = false, onUbah }) {
   const idMeta = `anak-butir-${ringkas ? "r" : "s"}-${c.id}`;
   const aspek = c.aspek ? cariAspek(c.aspek) : null;
   const alurLabel = LABEL_ALUR[c.alur] || "Tindak lanjut";
-  const rincian = (ringkas ? [aspek?.nama, c.waktu, c.ket] : [orangPemilik(c.oleh, live), c.waktu, c.ket]).filter(Boolean).map((x) => tr(x)).join(" · ");
+  const rincian = (ringkas ? [aspek?.nama, c.waktu, c.ket] : [orangPemilik(c.oleh, live), c.waktu, c.ket]).filter(Boolean).join(" · ");
   return (
     <li className={`tlbutir${selesai ? " beres" : ""}${bisa ? "" : " kunci"}`}>
       <label className="tllabel">
@@ -413,17 +413,18 @@ function Butir({ c, selesai, bisa, ringkas = false, live = false, onUbah }) {
           checked={Boolean(selesai)}
           disabled={!bisa}
           aria-describedby={idMeta}
-          onChange={(e) => onUbah(c, e.target.checked)} />
-        <span className="tljudul">{tr(c.judul)}</span>
+          onChange={(e) => onUbah(c, e.target.checked)}
+        />
+        <span className="tljudul">{c.judul}</span>
       </label>
-      {c.sumber ? <span className="tltambahan">{tr("Ditambah {nama}", { nama: c.sumber })}</span> : null}
-      <span className={`tlalur ${c.alur || "cegah"}`} title={aspek ? `${tr(alurLabel)} ${tr(aspek.nama)}` : tr(alurLabel)}>
-        {tr(alurLabel)}
+      {c.sumber ? <span className="tltambahan">{`Ditambah ${c.sumber}`}</span> : null}
+      <span className={`tlalur ${c.alur || "cegah"}`} title={aspek ? `${alurLabel} ${aspek.nama}` : alurLabel}>
+        {alurLabel}
       </span>
       <p id={idMeta} className="tlmeta">
         {!ringkas && (
           <>
-            <span className={bisa ? "tlsaya" : "tllain"}>{bisa ? tr("Tugas Anda") : tr("Tugas {siapa}", { siapa: tr(labelPemilik(c.oleh)) })}</span>
+            <span className={bisa ? "tlsaya" : "tllain"}>{bisa ? "Tugas Anda" : `Tugas ${labelPemilik(c.oleh)}`}</span>
             {" · "}
           </>
         )}

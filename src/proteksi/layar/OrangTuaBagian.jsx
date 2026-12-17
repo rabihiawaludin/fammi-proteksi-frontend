@@ -4,7 +4,6 @@ import { cariAspek } from "../bersama/heart";
 import { PEMILIK } from "../bersama/tindakLanjut";
 import { awalKecil, kelas } from "./OrangTuaAlat";
 import { LANGKAH_KEJADIAN } from "./orangTuaData";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Potongan kecil yang dipakai beberapa halaman aplikasi orang tua: bilah kembali, catatan
@@ -18,15 +17,15 @@ import { tr } from "../i18n/bahasa.js";
 export function BilahKembali({ judul, onKembali, aksi }) {
   return (
     <header className="hp-bar">
-      <button type="button" className="hp-back" aria-label={tr("Kembali")} onClick={onKembali}>
+      <button type="button" className="hp-back" aria-label="Kembali" onClick={onKembali}>
         <Ikon nama="kembali" size={24} />
       </button>
       <h2 className="hp-bart" tabIndex={-1} data-fokus>
-        {tr(judul)}
+        {judul}
       </h2>
       {aksi ? (
         <button type="button" className="hp-baract" onClick={aksi.onClick}>
-          {tr(aksi.label)}
+          {aksi.label}
         </button>
       ) : null}
     </header>
@@ -46,11 +45,11 @@ export function MenuBaris({ ikon, d, nada = "p", judul, ket, status, lencana, on
           <Ikon nama={ikon} d={d} size={22} />
         </span>
         <span className="hp-fleks">
-          <b className="hp-menujudul">{tr(judul)}</b>
+          <b className="hp-menujudul">{judul}</b>
           {ket ? (
             <span className={kelas("hp-menuket", status && `hp-st-${status}`)}>
               {status ? <span className="hp-sorotdot" aria-hidden="true" /> : null}
-              {tr(ket)}
+              {ket}
             </span>
           ) : null}
         </span>
@@ -75,8 +74,8 @@ export function Lipat({ judul, ket, children, terbuka = false, dalam = false }) 
     <details className={kelas("hp-lipat", dalam && "hp-dalam")} open={terbuka || undefined}>
       <summary>
         <span className="hp-fleks">
-          <b className="hp-ct">{tr(judul)}</b>
-          {ket ? <span className="hp-cm">{tr(ket)}</span> : null}
+          <b className="hp-ct">{judul}</b>
+          {ket ? <span className="hp-cm">{ket}</span> : null}
         </span>
         <Ikon nama="kanan" size={20} className="hp-lipatpanah" />
       </summary>
@@ -102,11 +101,11 @@ export function Kemajuan({ n, m, label }) {
     <div
       className="hp-kemajuan"
       role="progressbar"
-      aria-label={tr(label)}
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={m}
       aria-valuenow={n}
-      aria-valuetext={tr("{n} dari {m} selesai", { n, m })}
+      aria-valuetext={`${n} dari ${m} selesai`}
     >
       <span style={{ width: `${persen}%` }} />
     </div>
@@ -125,7 +124,8 @@ const TEKS_STATUS = { done: "Selesai", now: "Sedang berjalan", next: "Belum" };
  * tutup). `tahap` = id langkah yang sedang berjalan, `langkah` = { idLangkah: { waktu?, ket? } }.
  */
 export function LangkahLaporan({ tahap, langkah }) {
-  const nSekarang = LANGKAH_KEJADIAN.findIndex((l) => l.id === tahap); return (
+  const nSekarang = LANGKAH_KEJADIAN.findIndex((l) => l.id === tahap);
+  return (
     <ol className="hp-langkah">
       {LANGKAH_KEJADIAN.map((l, i) => {
         const status = statusLangkah(i, nSekarang);
@@ -137,16 +137,16 @@ export function LangkahLaporan({ tahap, langkah }) {
             </span>
             <div className="hp-lkisi">
               <p className="hp-lkjudul">
-                <span className="sr">{tr(TEKS_STATUS[status])}: </span>
-                <b>{tr(l.label)}</b>
+                <span className="sr">{TEKS_STATUS[status]}: </span>
+                <b>{l.label}</b>
                 {status === "now" ? (
                   <span className="hp-lkkini" aria-hidden="true">
-                    {tr("Sekarang")}
+                    Sekarang
                   </span>
                 ) : null}
-                {isi.waktu ? <span className="hp-lkwaktu">{tr(isi.waktu)}</span> : null}
+                {isi.waktu ? <span className="hp-lkwaktu">{isi.waktu}</span> : null}
               </p>
-              {isi.ket ? <p className="hp-lkket">{tr(isi.ket)}</p> : null}
+              {isi.ket ? <p className="hp-lkket">{isi.ket}</p> : null}
             </div>
           </li>
         );
@@ -160,15 +160,12 @@ export function LangkahLaporan({ tahap, langkah }) {
  * ada di pil status kartu, jadi ruas ini cukup gambar (dibacakan lewat label).
  */
 export function MiniLangkah({ tahap }) {
-  const nSekarang = LANGKAH_KEJADIAN.findIndex((l) => l.id === tahap); return (
+  const nSekarang = LANGKAH_KEJADIAN.findIndex((l) => l.id === tahap);
+  return (
     <div
       className="hp-mini"
       role="img"
-      aria-label={tr("Langkah {n} dari {m}: {label}", {
-        n: nSekarang + 1,
-        m: LANGKAH_KEJADIAN.length,
-        label: tr(LANGKAH_KEJADIAN[nSekarang]?.label),
-      })}
+      aria-label={`Langkah ${nSekarang + 1} dari ${LANGKAH_KEJADIAN.length}: ${LANGKAH_KEJADIAN[nSekarang]?.label}`}
     >
       {LANGKAH_KEJADIAN.map((l, i) => (
         <span key={l.id} className={`hp-${statusLangkah(i, nSekarang)}`} />
@@ -197,42 +194,46 @@ export function BarisTugas({ butir, selesai, bisaCentang, onCentang, onBukaAspek
           type="checkbox"
           className="hp-tgcek"
           checked={selesai}
-          onChange={(e) => onCentang(butir, e.target.checked)} />
+          onChange={(e) => onCentang(butir, e.target.checked)}
+        />
         <div className="hp-tgisi">
           <label htmlFor={id} className="hp-tgjudul">
-            {tr(butir.judul)}
+            {butir.judul}
           </label>
-          {butir.sumber ? <span className="hp-sumber">{tr("Ditambah {nama}", { nama: butir.sumber })}</span> : null}
+          {butir.sumber ? <span className="hp-sumber">{`Ditambah ${butir.sumber}`}</span> : null}
           <div className="hp-tgmeta">
-            <span>{tr(meta)}</span>
+            <span>{meta}</span>
             {aspek && onBukaAspek ? (
               <button
                 type="button"
                 className="hp-tautan hp-kecil"
-                aria-label={tr("Lihat caranya di saran {aspek}", { aspek: tr(aspek.nama) })}
+                aria-label={`Lihat caranya di saran ${aspek.nama}`}
                 onClick={() => onBukaAspek(aspek.id)}
               >
-                {tr(aspek.nama)}
+                {aspek.nama}
                 <Ikon nama="kanan" size={16} />
               </button>
             ) : null}
           </div>
         </div>
       </li>
-    ); } return (
+    );
+  }
+
+  return (
     <li className={kelas("hp-tugas", "hp-baca", selesai && "hp-selesai")}>
       <span className="hp-tgstatus" aria-hidden="true">
         {selesai ? <Ikon nama="centang" size={14} /> : null}
       </span>
       <div className="hp-tgisi">
         <p className="hp-tgjudul">
-          <span className="sr">{selesai ? tr("Selesai: ") : tr("Belum selesai: ")}</span>
-          {tr(butir.judul)}
+          <span className="sr">{selesai ? "Selesai: " : "Belum selesai: "}</span>
+          {butir.judul}
         </p>
-        {butir.sumber ? <span className="hp-sumber">{tr("Ditambah {nama}", { nama: butir.sumber })}</span> : null}
+        {butir.sumber ? <span className="hp-sumber">{`Ditambah ${butir.sumber}`}</span> : null}
         <div className="hp-tgmeta">
           <span>
-            {pemilik.orang}, {awalKecil(tr(pemilik.label))} · {tr(butir.waktu)}
+            {pemilik.orang}, {awalKecil(pemilik.label)} · {butir.waktu}
           </span>
         </div>
       </div>

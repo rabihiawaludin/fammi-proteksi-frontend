@@ -25,7 +25,6 @@ import {
 } from "../api/client";
 import { mapLaporanDariApi } from "../api/mapData";
 import css from "./ProfilAnak.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /** Peta dukungan dari data live (bukan persona Raka). */
 function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
@@ -34,13 +33,13 @@ function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
   if (ortu) {
     kelompok.push({
       id: "keluarga",
-      label: tr("Keluarga"),
+      label: "Keluarga",
       orang: [
         {
           nama: ortu,
           inisial: inisialDariNama(ortu),
-          peran: tr("Orang tua"),
-          ket: tr("Orang tua {nama}", { nama: panggilan }),
+          peran: "Orang tua",
+          ket: `Orang tua ${panggilan}`,
           utama: true,
         },
       ],
@@ -48,14 +47,14 @@ function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
   }
   kelompok.push({
     id: "teman",
-    label: tr("Teman sebaya"),
+    label: "Teman sebaya",
     orang: buddy
       ? [
           {
             nama: buddy,
             inisial: inisialDariNama(buddy),
-            peran: tr("Teman pendamping"),
-            ket: tr("Ditetapkan wali kelas"),
+            peran: "Teman pendamping",
+            ket: "Ditetapkan wali kelas",
             buddy: true,
           },
         ]
@@ -66,24 +65,24 @@ function petaDukunganLive({ namaAnak, ortu, buddy, wali, bk, kelas }) {
     sekolah.push({
       nama: wali,
       inisial: inisialDariNama(wali),
-      peran: kelas ? tr("Wali kelas {kelas}", { kelas }) : tr("Wali kelas"),
-      ket: tr("Penanggung jawab di kelas"),
+      peran: kelas ? `Wali kelas ${kelas}` : "Wali kelas",
+      ket: "Penanggung jawab di kelas",
     });
   }
   if (bk) {
     sekolah.push({
       nama: bk,
       inisial: inisialDariNama(bk),
-      peran: tr("Guru BK"),
-      ket: tr("Pendampingan di sekolah"),
+      peran: "Guru BK",
+      ket: "Pendampingan di sekolah",
     });
   }
   if (sekolah.length) {
-    kelompok.push({ id: "sekolah", label: tr("Orang dewasa di sekolah"), orang: sekolah });
+    kelompok.push({ id: "sekolah", label: "Orang dewasa di sekolah", orang: sekolah });
   }
   return {
     anak: namaAnak,
-    diperbarui: tr("Disusun dari data sekolah"),
+    diperbarui: "Disusun dari data sekolah",
     kelompok,
     // Tempat aman belum punya API: jangan isi data contoh di live.
     tempatAman: [],
@@ -137,10 +136,10 @@ export default function ProfilAnak() {
   const [penanda, setPenanda] = useState({});
   const [aspekObs, setAspekObs] = useState("");
   const akarRef = useRef(null);
-  const namaSaya = !modeDemo && user?.name ? user.name : ORANG[peran]?.nama ?? tr("Wali kelas");
-  const labelBk = live ? namaBk(stafSekolah) : tr("Bu Laras");
+  const namaSaya = !modeDemo && user?.name ? user.name : ORANG[peran]?.nama ?? "Wali kelas";
+  const labelBk = live ? namaBk(stafSekolah) : "Bu Laras";
   const peranWa =
-    peran === "bk" ? tr("Guru BK") : peran === "kepsek" ? tr("Kepala Sekolah") : "wali kelas";
+    peran === "bk" ? "Guru BK" : peran === "kepsek" ? "Kepala Sekolah" : "wali kelas";
   const ANAK = laporan?.anak;
   const studentIdAksi = aksi?.studentId || aksi?.student_id || null;
   const namaAksi = aksi?.nama || null;
@@ -148,7 +147,7 @@ export default function ProfilAnak() {
   const namaWalasAsli = live ? ANAK?.wali || null : null;
   const pesanWa = live
     ? pesanWalasKeOrtu({
-        namaOrtu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : tr("Orang tua"),
+        namaOrtu: ANAK?.ortu && ANAK.ortu !== "Orang tua" ? ANAK.ortu : "Orang tua",
         namaWalas: namaSaya,
         kelas: ANAK?.kelas || "",
         namaAnak: ANAK?.nama || "anak",
@@ -213,8 +212,8 @@ export default function ProfilAnak() {
             ortu: ortuAnak,
             usia: "",
           },
-          sumber: tr("Hasil Screening HEART"),
-          disusun: tr("Hasil screening bukan diagnosis."),
+          sumber: "Hasil Screening HEART",
+          disusun: "Hasil screening bukan diagnosis.",
           ringkas: `${namaAnak.split(/\s+/)[0] || namaAnak} sudah ikut Screening HEART.`,
           aspek: Object.fromEntries(
             HEART.map((a) => [a.id, { skor: 0, status: "baik", indikator: [], pendukung: [], saran: [] }]),
@@ -296,8 +295,8 @@ export default function ProfilAnak() {
   }
 
   function hubungiOrtu() {
-    tambahRiwayat({ jenis: "kontak", t: `Menghubungi ${ANAK.ortu}`, x: tr("Lewat WhatsApp dari laporan anak.") });
-    toast(tr("WhatsApp terbuka. Pilih kontak {nama}, lalu lanjutkan pesannya.", { nama: ANAK.ortu }));
+    tambahRiwayat({ jenis: "kontak", t: `Menghubungi ${ANAK.ortu}`, x: "Lewat WhatsApp dari laporan anak." });
+    toast(`WhatsApp terbuka. Pilih kontak ${ANAK.ortu}, lalu lanjutkan pesannya.`);
   }
 
   function gantiBuddy(nama) {
@@ -305,11 +304,11 @@ export default function ProfilAnak() {
     const namaAnak = ANAK?.nama || "Anak";
     tambahRiwayat({
       jenis: "tindak",
-      t: tr("Teman pendamping diganti"),
+      t: "Teman pendamping diganti",
       x: `${nama} menggantikan ${buddy || "pendamping sebelumnya"} sebagai teman pendamping ${namaAnak.split(/\s+/)[0]}.`,
     });
     setBuddy(nama);
-    toast(tr("Teman pendamping sekarang {nama}, tercatat di riwayat.", { nama }));
+    toast(`Teman pendamping sekarang ${nama}, tercatat di riwayat.`);
 
     if (!live) return;
     const calon = calonBuddy.find((c) => c.nama === nama);
@@ -318,8 +317,8 @@ export default function ProfilAnak() {
       student_id: laporan?.studentId || null,
       buddy: nama,
       buddy_student_id: calon?.studentId || null,
-      alasan: tr("Diganti dari laporan anak"),
-    }).catch(() => toast(tr("Pendamping belum tersimpan. Coba lagi.")));
+      alasan: "Diganti dari laporan anak",
+    }).catch(() => toast("Pendamping belum tersimpan. Coba lagi."));
   }
 
   function bukaObs() {
@@ -336,7 +335,7 @@ export default function ProfilAnak() {
     const namaAnak = ANAK?.nama || "Anak";
     tambahRiwayat({ jenis: "obs", t: `Pengamatan ${namaSaya}${namaAspek ? ` · ${namaAspek}` : ""}`, x: teks });
     setLaciObs(false);
-    toast(tr("Pengamatan {nama} tersimpan di riwayat.", { nama: namaAnak.split(/\s+/)[0] || namaAnak }));
+    toast(`Pengamatan ${namaAnak.split(/\s+/)[0] || namaAnak} tersimpan di riwayat.`);
 
     if (!live) return;
     apiBuatPengamatan({
@@ -346,7 +345,7 @@ export default function ProfilAnak() {
       aspek: aspekObs ? [aspekObs] : [],
       membaik: Boolean(penanda.Membaik),
       bk: false,
-    }).catch(() => toast(tr("Pengamatan belum tersimpan. Coba lagi.")));
+    }).catch(() => toast("Pengamatan belum tersimpan. Coba lagi."));
   }
 
   const riwayat = useMemo(() => {
@@ -358,7 +357,7 @@ export default function ProfilAnak() {
     return (
       <div className={`isi ${css.layar}`}>
         <AlurBar alur="cegah" aktif="tindak" />
-        <MuatLayar judul={tr("Laporan anak")} lead={tr("Memuat hasil HEART...")} baris={4} />
+        <MuatLayar judul="Laporan anak" lead="Memuat hasil HEART..." baris={4} />
       </div>
     );
   }
@@ -369,20 +368,24 @@ export default function ProfilAnak() {
         <AlurBar alur="cegah" aktif="tindak" />
         <section className="titlerow" aria-live="polite">
           <div>
-            <p className="eyebrow">{tr("Laporan anak")}</p>
+            <p className="eyebrow">Laporan anak</p>
             <h1 className="h1" data-judul-layar="">
-              {tr("Belum ada hasil screening")}
+              Belum ada hasil screening
             </h1>
             <p className="lead">
-              {tr("Tidak ada anak di kelas Anda yang punya hasil screening. Cek kelas binaan akun wali kelas, atau buka Ruang wali kelas.")}
+              Tidak ada anak di kelas Anda yang punya hasil screening. Cek kelas binaan akun
+              wali kelas, atau buka Ruang wali kelas.
             </p>
             <button type="button" className="btnp" onClick={() => pindah("kelas")}>
-              {tr("Buka Ruang wali kelas")}
+              Buka Ruang wali kelas
             </button>
           </div>
         </section>
       </div>
-    ); } return (
+    );
+  }
+
+  return (
     <div ref={akarRef} className={`isi ${css.layar}`}>
       <AlurBar alur="cegah" aktif={langkah} />
 
@@ -391,13 +394,13 @@ export default function ProfilAnak() {
           {ANAK.inisial}
         </span>
         <div className="idnisi">
-          <nav aria-label={tr("Lokasi halaman")}>
+          <nav aria-label="Lokasi halaman">
             <p className="idnjejak">
               <button type="button" onClick={() => pindah("kelas")}>
-                {tr("Ruang wali kelas")} {ANAK.kelas}
+                Ruang wali kelas {ANAK.kelas}
               </button>
               <Ikon nama="kanan" size={14} />
-              <span aria-current="page">{tr("Laporan anak")}</span>
+              <span aria-current="page">Laporan anak</span>
             </p>
           </nav>
           <div className="idnjudul">
@@ -407,7 +410,7 @@ export default function ProfilAnak() {
             <PilStatus status={laporan.status} />
           </div>
           <p className="idnmeta">
-            {[tr(ANAK.usia), ANAK.kelas ? tr("Kelas {kelas}", { kelas: ANAK.kelas }) : null, ANAK.wali ? tr("Wali kelas {nama}", { nama: ANAK.wali }) : null, ANAK.ortu ? tr("Orang tua {nama}", { nama: ANAK.ortu }) : null]
+            {[ANAK.usia, ANAK.kelas ? `Kelas ${ANAK.kelas}` : null, ANAK.wali ? `Wali kelas ${ANAK.wali}` : null, ANAK.ortu ? `Orang tua ${ANAK.ortu}` : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -421,23 +424,24 @@ export default function ProfilAnak() {
             onClick={hubungiOrtu}
           >
             <Ikon nama="obrolan" size={17} warna="var(--sp-hijau-batang)" />
-            {tr("Hubungi orang tua")}
+            Hubungi orang tua
           </a>
           <button type="button" className="btnp" onClick={bukaObs}>
             <Ikon nama="pena" size={17} />
-            {tr("Catat pengamatan")}
+            Catat pengamatan
           </button>
         </div>
         <p className="idnrahasia">
           <Ikon nama="gembok" size={14} />
-          {tr("Rahasia: hanya wali kelas")} {ANAK.kelas}{tr(", Guru BK, dan Kepala Sekolah, setiap akses tercatat. Hasil screening bukan diagnosis.")}
+          Rahasia: hanya wali kelas {ANAK.kelas}, Guru BK, dan Kepala Sekolah, setiap akses tercatat. Hasil screening
+          bukan diagnosis.
         </p>
       </div>
 
       <ProfilAnakTindak namaAnak={ANAK.nama} laporan={laporan} />
       <LaporanHeart aspek={aspek || aspekAwalDari(laporan)} onPilih={setAspek} laporan={laporan} />
 
-      <section className="card pmkartu" aria-label={tr("Data lain {nama}", { nama: ANAK.nama.split(/\s+/)[0] })}>
+      <section className="card pmkartu" aria-label={`Data lain ${ANAK.nama.split(/\s+/)[0]}`}>
         <ul className="pmdaftar">
           <ProfilAnakDukungan
             buddy={buddy}
@@ -451,20 +455,20 @@ export default function ProfilAnak() {
       </section>
 
       {laciObs && (
-        <Laci label={tr("Catat pengamatan {nama}", { nama: ANAK.nama.split(/\s+/)[0] })} labelTutup={tr("Tutup catatan")} lebar={520} className="laciobs" onTutup={() => setLaciObs(false)}>
+        <Laci label={`Catat pengamatan ${ANAK.nama.split(/\s+/)[0]}`} labelTutup="Tutup catatan" lebar={520} className="laciobs" onTutup={() => setLaciObs(false)}>
           <KepalaLaci
             awal={
               <div className="tile p">
                 <Ikon nama="pena" size={22} />
               </div>
             }
-            judul={tr("Catat pengamatan")}
+            judul="Catat pengamatan"
             sub={`${ANAK.nama}`}
             onTutup={() => setLaciObs(false)}
           />
           <div className="fld">
             <span className="flabel" id="anak-obs-tanda">
-              {tr("Yang terlihat")}
+              Yang terlihat
             </span>
             <div className="chips" role="group" aria-labelledby="anak-obs-tanda">
               {PENANDA.map((g) => {
@@ -485,36 +489,37 @@ export default function ProfilAnak() {
           </div>
           <div className="fld">
             <label className="flabel" htmlFor="anak-obs-aspek">
-              {tr("Aspek HEART terkait")}
+              Aspek HEART terkait
             </label>
             <select id="anak-obs-aspek" className="inp" value={aspekObs} onChange={(e) => setAspekObs(e.target.value)}>
-              <option value="">{tr("Tidak spesifik")}</option>
+              <option value="">Tidak spesifik</option>
               {HEART.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.kode} · {tr(a.nama)}
+                  {a.kode} · {a.nama}
                 </option>
               ))}
             </select>
           </div>
           <div className="fld">
             <label className="flabel" htmlFor="anak-obs">
-              {tr("Catatan")}
+              Catatan
             </label>
             <textarea
               id="anak-obs"
               className="inp"
               rows={5}
-              placeholder={tr("Tulis yang Anda lihat sendiri. Contoh: istirahat kedua bermain bola dengan Alif, tidak ke kantin.")}
+              placeholder="Tulis yang Anda lihat sendiri. Contoh: istirahat kedua bermain bola dengan Alif, tidak ke kantin."
               value={teksObs}
-              onChange={(e) => setTeksObs(e.target.value)} />
+              onChange={(e) => setTeksObs(e.target.value)}
+            />
           </div>
-          <p className="reco info">{tr("Catatan masuk riwayat anak dan dibaca Guru BK saat evaluasi.")}</p>
+          <p className="reco info">Catatan masuk riwayat anak dan dibaca Guru BK saat evaluasi.</p>
           <div className="dacts">
             <button type="button" className="ghost" onClick={() => setLaciObs(false)}>
-              {tr("Batal")}
+              Batal
             </button>
             <button type="button" className="btnp" onClick={simpanObs}>
-              {tr("Simpan catatan")}
+              Simpan catatan
             </button>
           </div>
         </Laci>

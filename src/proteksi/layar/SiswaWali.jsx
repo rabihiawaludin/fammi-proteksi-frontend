@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { tr } from "../i18n/bahasa.js";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaLaci, Laci, MuatLayar, Segmen } from "../komponen";
 import { HurufHeart, PilStatus } from "../bersama/HeartKecil";
@@ -64,66 +63,72 @@ export default function SiswaWali() {
   const daftar = useMemo(() => data?.data || [], [data]);
   const n = useMemo(() => ringkasSiswa(daftar), [daftar]);
   const tampil = useMemo(() => saringSiswa(daftar, { status, cari }), [daftar, status, cari]);
-  const kelas = [...new Set(daftar.map((s) => s.kelas).filter(Boolean))].join(", "); const bolehSiswa = Boolean(data?.boleh_siswa); if (muat) return <MuatLayar eyebrow={tr("Siswa")} judul={tr("Mengambil daftar siswa")} baris={6} />; return (
+  const kelas = [...new Set(daftar.map((s) => s.kelas).filter(Boolean))].join(", ");
+  const bolehSiswa = Boolean(data?.boleh_siswa);
+
+  if (muat) return <MuatLayar eyebrow="Siswa" judul="Mengambil daftar siswa" baris={6} />;
+
+  return (
     <div className={`isi ${css.layar}`}>
       <section className="titlerow">
         <div>
-          <p className="eyebrow">{kelas ? tr("Wali kelas {kelas}", { kelas }) : tr("Wali kelas")}</p>
+          <p className="eyebrow">{kelas ? `Wali kelas ${kelas}` : "Wali kelas"}</p>
           <h1 className="h1" data-judul-layar="">
-            {tr("Siswa")}
+            Siswa
           </h1>
           <p className="lead">
             {bolehSiswa
-              ? tr("Kirim kabar hasil screening dan akun aplikasi ke orang tua atau siswa lewat WhatsApp.")
-              : tr("Kirim kabar hasil screening dan akun aplikasi ke orang tua lewat WhatsApp.")}
+              ? "Kirim kabar hasil screening dan akun aplikasi ke orang tua atau siswa lewat WhatsApp."
+              : "Kirim kabar hasil screening dan akun aplikasi ke orang tua lewat WhatsApp."}
           </p>
         </div>
       </section>
 
       {gagal ? (
         <p className="reco bad" role="alert">
-          {tr("Daftar siswa gagal dimuat. Muat ulang halaman.")}
+          Daftar siswa gagal dimuat. Muat ulang halaman.
         </p>
       ) : (
         <>
-          <section className="swAngka" aria-label={tr("Ringkasan kelas")}>
-            <Angka label={tr("Perlu Perhatian Lebih")} nilai={n.waspada} nada="bad" />
-            <Angka label={tr("Perlu Diperhatikan")} nilai={n.perhatian} nada="warn" />
-            <Angka label={tr("Belum ikut screening")} nilai={n.belum} nada="gray" />
-            <Angka label={tr("Total siswa")} nilai={n.total} />
+          <section className="swAngka" aria-label="Ringkasan kelas">
+            <Angka label="Perlu Perhatian Lebih" nilai={n.waspada} nada="bad" />
+            <Angka label="Perlu Diperhatikan" nilai={n.perhatian} nada="warn" />
+            <Angka label="Belum ikut screening" nilai={n.belum} nada="gray" />
+            <Angka label="Total siswa" nilai={n.total} />
           </section>
 
           <section className="card tcard" aria-labelledby="sw-daftar">
             <div className="swAlat">
               <h2 id="sw-daftar" className="swJudul">
-                {tr("Daftar siswa")}
+                Daftar siswa
               </h2>
               <label className="swCari">
                 <Ikon nama="cari" size={16} />
-                <span className="sr">{tr("Cari nama siswa atau orang tua")}</span>
+                <span className="sr">Cari nama siswa atau orang tua</span>
                 <input
                   type="search"
                   className="inp"
-                  placeholder={tr("Cari nama siswa atau orang tua")}
+                  placeholder="Cari nama siswa atau orang tua"
                   value={cari}
-                  onChange={(e) => setCari(e.target.value)} />
+                  onChange={(e) => setCari(e.target.value)}
+                />
               </label>
             </div>
-            <Segmen label={tr("Saring status")} pilihan={FILTER_STATUS} nilai={status} onPilih={setStatus} className="swSeg" />
+            <Segmen label="Saring status" pilihan={FILTER_STATUS} nilai={status} onPilih={setStatus} className="swSeg" />
 
             {daftar.length === 0 ? (
-              <p className="swKosong">{tr("Belum ada siswa di kelas Anda. Data siswa masuk lewat import sekolah.")}</p>
+              <p className="swKosong">Belum ada siswa di kelas Anda. Data siswa masuk lewat import sekolah.</p>
             ) : tampil.length === 0 ? (
-              <p className="swKosong">{tr("Tidak ada siswa yang cocok. Ganti saringan atau kata pencarian.")}</p>
+              <p className="swKosong">Tidak ada siswa yang cocok. Ganti saringan atau kata pencarian.</p>
             ) : (
               <div className="tbox">
                 <table className="tbl swTabel">
                   <thead>
                     <tr>
-                      <th scope="col">{tr("No")}</th>
-                      <th scope="col">{tr("Nama siswa")}</th>
-                      <th scope="col">{tr("Kondisi HEART")}</th>
-                      <th scope="col">{tr("Kirim via WhatsApp")}</th>
+                      <th scope="col">No</th>
+                      <th scope="col">Nama siswa</th>
+                      <th scope="col">Kondisi HEART</th>
+                      <th scope="col">Kirim via WhatsApp</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -132,7 +137,7 @@ export default function SiswaWali() {
                         <td className="swNo">{i + 1}</td>
                         <td>
                           <span className="swNama">{s.nama}</span>
-                          <span className="swOrtu">{s.ortu?.nama ? tr("Orang tua: {nama}", { nama: s.ortu.nama }) : tr("Orang tua belum terhubung")}</span>
+                          <span className="swOrtu">{s.ortu?.nama ? `Orang tua: ${s.ortu.nama}` : "Orang tua belum terhubung"}</span>
                         </td>
                         <td>
                           <span className="swHeart">
@@ -144,12 +149,12 @@ export default function SiswaWali() {
                           <span className="swAksi">
                             <button type="button" className="ghost sm" onClick={() => setLaci({ siswa: s, tujuan: "ortu" })}>
                               <Ikon nama="obrolan" size={16} />
-                              {tr("Orang tua")}
+                              Orang tua
                             </button>
                             {bolehSiswa ? (
                               <button type="button" className="ghost sm" onClick={() => setLaci({ siswa: s, tujuan: "siswa" })}>
                                 <Ikon nama="obrolan" size={16} />
-                                {tr("Siswa")}
+                                Siswa
                               </button>
                             ) : null}
                           </span>
@@ -175,7 +180,9 @@ export default function SiswaWali() {
           live={live}
           namaWalas={user?.name}
           toast={toast}
-          onTutup={() => setLaci(null)} /> ) : null}
+          onTutup={() => setLaci(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -200,7 +207,7 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
   const teks = isi[tujuan];
   const asing = kodeAsing(teks);
   const berubah = teks !== template[tujuan].isi;
-  const penerima = tujuan === "siswa" ? siswa.nama : siswa.ortu?.nama || tr("orang tua {nama}", { nama: siswa.nama });
+  const penerima = tujuan === "siswa" ? siswa.nama : siswa.ortu?.nama || `orang tua ${siswa.nama}`;
 
   function ubah(nilai) {
     setIsi((x) => ({ ...x, [tujuan]: nilai }));
@@ -223,16 +230,16 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
     if (asing.length) return;
     if (!live) {
       setTemplate((t) => ({ ...t, [tujuan]: { isi: teks, bawaan: false } }));
-      toast(tr("Pesan tersimpan untuk siswa lain juga."));
+      toast("Pesan tersimpan untuk siswa lain juga.");
       return;
     }
     setSimpan(true);
     try {
       const res = await apiSimpanTemplateWa(tujuan, teks);
       setTemplate((t) => ({ ...t, [tujuan]: { ...t[tujuan], isi: res.isi, bawaan: false } }));
-      toast(tr("Pesan tersimpan untuk siswa lain juga."));
+      toast("Pesan tersimpan untuk siswa lain juga.");
     } catch (err) {
-      toast(err.message || tr("Pesan belum tersimpan. Coba lagi."));
+      toast(err.message || "Pesan belum tersimpan. Coba lagi.");
     } finally {
       setSimpan(false);
     }
@@ -244,13 +251,13 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
       try {
         await apiHapusTemplateWa(tujuan);
       } catch (err) {
-        toast(err.message || tr("Pesan bawaan belum bisa dipulihkan. Coba lagi."));
+        toast(err.message || "Pesan bawaan belum bisa dipulihkan. Coba lagi.");
         return;
       }
     }
     setTemplate((t) => ({ ...t, [tujuan]: { ...t[tujuan], isi: bawaan, bawaan: true } }));
     ubah(bawaan);
-    toast(tr("Pesan dikembalikan ke bawaan Fammi."));
+    toast("Pesan dikembalikan ke bawaan Fammi.");
   }
 
   async function kirimPesan() {
@@ -272,31 +279,31 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
         jendela.opener = null;
         jendela.location.href = res.url;
       }
-      if (res.sandi_baru) toast(tr("Sandi baru dibuat dan ikut di pesan. Sandi lama tidak berlaku lagi."));
+      if (res.sandi_baru) toast("Sandi baru dibuat dan ikut di pesan. Sandi lama tidak berlaku lagi.");
     } catch (err) {
       jendela?.close();
-      toast(err.message || tr("Pesan belum bisa dibuat. Coba lagi."));
+      toast(err.message || "Pesan belum bisa dibuat. Coba lagi.");
     } finally {
       setKirim(false);
     }
   }
 
   return (
-    <Laci label={tr("Kirim via WhatsApp")} labelTutup={tr("Tutup pesan")} onTutup={onTutup} lebar={560}>
+    <Laci label="Kirim via WhatsApp" labelTutup="Tutup pesan" onTutup={onTutup} lebar={560}>
       <KepalaLaci
         awal={
           <span className="tile ok hdr" aria-hidden="true">
             <Ikon nama="obrolan" size={16} />
           </span>
         }
-        judul={tr("Kirim via WhatsApp")}
-        sub={tr("Untuk {nama}. Pilih kontaknya di WhatsApp, teks sudah terisi.", { nama: penerima })}
+        judul="Kirim via WhatsApp"
+        sub={`Untuk ${penerima}. Pilih kontaknya di WhatsApp, teks sudah terisi.`}
         onTutup={onTutup}
       />
       <div className={`${css.layar} swLaci`}>
         {bolehSiswa ? (
           <Segmen
-            label={tr("Kirim ke")}
+            label="Kirim ke"
             pilihan={[
               { id: "ortu", label: LABEL_TUJUAN.ortu },
               { id: "siswa", label: LABEL_TUJUAN.siswa },
@@ -311,7 +318,7 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
 
         <div className="fld">
           <label className="flabel" htmlFor="sw-isi">
-            {tujuan === "siswa" ? tr("Pesan untuk siswa") : tr("Pesan untuk orang tua")}
+            {`Pesan untuk ${LABEL_TUJUAN[tujuan].toLowerCase()}`}
           </label>
           <textarea
             id="sw-isi"
@@ -319,21 +326,23 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
             className="inp swIsi"
             rows={14}
             value={teks}
-            onChange={(e) => ubah(e.target.value)} aria-describedby="sw-aturan" />
+            onChange={(e) => ubah(e.target.value)}
+            aria-describedby="sw-aturan"
+          />
           <p id="sw-aturan" className="reco info swAturan">
             <Ikon nama="peringatan" size={16} />
-            {tr("Jangan ubah kata di dalam kurung siku [ ]. Kata itu diisi otomatis untuk tiap siswa.")}
+            Jangan ubah kata di dalam kurung siku [ ]. Kata itu diisi otomatis untuk tiap siswa.
           </p>
           {asing.length ? (
             <p className="reco bad" role="alert">
-              {tr("Kode [{kode}] tidak dikenal. Kembalikan kode yang di dalam kurung siku.", { kode: asing.join("], [") })}
+              {`Kode [${asing.join("], [")}] tidak dikenal. Kembalikan kode yang di dalam kurung siku.`}
             </p>
           ) : null}
         </div>
 
-        <div className="swKode" role="group" aria-label={tr("Sisipkan kode isian")}>
+        <div className="swKode" role="group" aria-label="Sisipkan kode isian">
           {Object.entries(KODE_WA).map(([kode, arti]) => (
-            <button key={kode} type="button" className="swChip" title={tr(arti)} onClick={() => sisipkan(kode)}>
+            <button key={kode} type="button" className="swChip" title={arti} onClick={() => sisipkan(kode)}>
               {`[${kode}]`}
             </button>
           ))}
@@ -341,16 +350,17 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
 
         {teks.includes("[PASSWORD]") ? (
           <p className="swKet">
-            {tr("Bila akun penerima belum pernah mengganti sandi, sandi baru dibuat saat pesan dibuat dan sandi lama tidak berlaku. Akun yang sudah mengganti sandi tidak diubah.")}
+            Bila akun penerima belum pernah mengganti sandi, sandi baru dibuat saat pesan dibuat dan sandi lama tidak berlaku. Akun yang sudah
+            mengganti sandi tidak diubah.
           </p>
         ) : null}
 
         {hasil ? (
           <p className="reco ok swHasil">
-            {hasil.sandi_baru ? tr("Pesan siap dengan sandi baru. ") : tr("Pesan siap. ")}
-            {tr("WhatsApp tidak terbuka?")}{" "}
+            {hasil.sandi_baru ? "Pesan siap dengan sandi baru. " : "Pesan siap. "}
+            WhatsApp tidak terbuka?{" "}
             <a href={hasil.url} target="_blank" rel="noreferrer">
-              {tr("Buka WhatsApp")}
+              Buka WhatsApp
             </a>
           </p>
         ) : null}
@@ -358,17 +368,17 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
         <div className="swTombol">
           {!template[tujuan].bawaan ? (
             <button type="button" className="ghost sm" onClick={kembalikan}>
-              {tr("Kembalikan bawaan")}
+              Kembalikan bawaan
             </button>
           ) : null}
           <span className="swSela" />
           <button type="button" className="ghost" onClick={simpanPesan} disabled={simpan || !berubah || asing.length > 0}>
             <Ikon nama="unduh" size={16} />
-            {simpan ? tr("Menyimpan...") : tr("Simpan pesan")}
+            {simpan ? "Menyimpan..." : "Simpan pesan"}
           </button>
           <button type="button" className={`btnp${asing.length ? " off" : ""}`} onClick={kirimPesan} disabled={kirim || asing.length > 0}>
             <Ikon nama="kirim" size={16} />
-            {kirim ? tr("Menyiapkan...") : tr("Kirim via WhatsApp")}
+            {kirim ? "Menyiapkan..." : "Kirim via WhatsApp"}
           </button>
         </div>
       </div>

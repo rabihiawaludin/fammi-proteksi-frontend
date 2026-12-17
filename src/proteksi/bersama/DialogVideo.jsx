@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Ikon } from "../komponen";
 import s from "./dialogVideo.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Dialog di dalam aplikasi ponsel: skrining sudah diisi dan dikunci (dibuka ulang hanya oleh tim
@@ -24,7 +23,7 @@ export default function DialogVideo({ judul, isi, idVideo, labelVideo, aksi, onA
 
   return (
     <>
-      <button type="button" className={s.lapis} aria-label={tr("Tutup")} tabIndex={-1} onClick={onTutup} />
+      <button type="button" className={s.lapis} aria-label="Tutup" tabIndex={-1} onClick={onTutup} />
       <div
         ref={ref}
         className={s.dialog}
@@ -41,13 +40,13 @@ export default function DialogVideo({ judul, isi, idVideo, labelVideo, aksi, onA
             <Ikon nama={ikon} size={20} />
           </span>
           <h2 id="dv-judul" className={s.judul}>
-            {tr(judul)}
+            {judul}
           </h2>
-          <button type="button" className={s.tutup} aria-label={tr("Tutup")} onClick={onTutup}>
+          <button type="button" className={s.tutup} aria-label="Tutup" onClick={onTutup}>
             <Ikon nama="tutup" size={18} />
           </button>
         </div>
-        <p className={s.isi}>{tr(isi)}</p>
+        <p className={s.isi}>{isi}</p>
         {idVideo ? (
           <>
             <div className={s.video}>
@@ -63,12 +62,12 @@ export default function DialogVideo({ judul, isi, idVideo, labelVideo, aksi, onA
           </>
         ) : null}
         <button type="button" className={s.aksi} onClick={onAksi}>
-          {tr(aksi)}
+          {aksi}
           <Ikon nama="kanan" size={18} />
         </button>
         {kedua ? (
           <button type="button" className={s.kedua} onClick={kedua.onClick}>
-            {tr(kedua.label)}
+            {kedua.label}
           </button>
         ) : null}
       </div>

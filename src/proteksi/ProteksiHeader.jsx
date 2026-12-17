@@ -1,6 +1,4 @@
 import { useRef, useState } from "react";
-import { tr } from "./i18n/bahasa.js";
-import SwitchBahasa from "./i18n/SwitchBahasa.jsx";
 import { useProteksi } from "./konteks";
 import { Ikon } from "./komponen";
 import { cariLayar, LAYAR, layarMerek, ORANG, PANDUAN_DI_AKUN, PERAN, TAB, tabUntuk } from "./layarProteksi";
@@ -31,7 +29,7 @@ export default function ProteksiHeader() {
   const gerakanApi = useGerakanApi({ enabled: !modeDemo });
   const gerakan =
     (!modeDemo && ringkasDariGerakanApi(gerakanApi.data)) ||
-    (modeDemo ? ringkasGerakan(keluarga) : { skin: "redup", status: { label: tr("Memuat"), nada: "o" } });
+    (modeDemo ? ringkasGerakan(keluarga) : { skin: "redup", status: { label: "Memuat", nada: "o" } });
   const [buka, setBuka] = useState(null);
   const loncengRef = useRef(null);
   const peranRef = useRef(null);
@@ -41,7 +39,7 @@ export default function ProteksiHeader() {
     : {
         inisial: inisialDari(user?.name),
         nama: user?.name || orangDemo.nama,
-        peran: tr(user?.role_label || orangDemo.peran),
+        peran: user?.role_label || orangDemo.peran,
       };
   const tabAktif = cariLayar(layar)?.tab;
   // Live: hanya angka dari layar Kasus (setHitungKasus). Jangan jatuh ke hitungan contoh.
@@ -71,7 +69,7 @@ export default function ProteksiHeader() {
 
   return (
     <>
-      {buka && <button type="button" className="backdrop" aria-label={tr("Tutup menu")} tabIndex={-1} onClick={() => tutup(false)} />}
+      {buka && <button type="button" className="backdrop" aria-label="Tutup menu" tabIndex={-1} onClick={() => tutup(false)} />}
       <header
         className="header"
         onKeyDown={(e) => {
@@ -89,16 +87,13 @@ export default function ProteksiHeader() {
             type="button"
             className={`hmerek s-${gerakan.skin}`}
             onClick={() => pilih(tujuanMerek)}
-            aria-label={tr("Sekolah PROTEKSI, {status}. Buka {tujuan}", {
-              status: tr(gerakan.status.label),
-              tujuan: tujuanMerek === "pemetaan" ? tr("Hasil HEART") : tr("Gerakan"),
-            })}
-            title={tr("Sekolah PROTEKSI: {status}", { status: tr(gerakan.status.label) })}
+            aria-label={`Sekolah PROTEKSI, ${gerakan.status.label}. Buka ${tujuanMerek === "pemetaan" ? "Hasil HEART" : "Gerakan"}`}
+            title={`Sekolah PROTEKSI: ${gerakan.status.label}`}
           >
             <PerisaiSekolah skin={gerakan.skin} ukuran={30} />
-            <span className="brand">{tr("Sekolah Proteksi")}</span>
+            <span className="brand">Sekolah Proteksi</span>
           </button>
-          <nav className="htabs" aria-label={tr("Menu Sekolah Proteksi")}>
+          <nav className="htabs" aria-label="Menu Sekolah Proteksi">
             {tabs.map((t) => {
               const aktif = t.id === tabAktif;
               return (
@@ -109,9 +104,9 @@ export default function ProteksiHeader() {
                   aria-current={aktif ? "page" : undefined}
                   onClick={() => pilih(t.layar)}
                 >
-                  {tr(t.label)}
+                  {t.label}
                   {t.hitung && jumlahKasus ? (
-                    <span className="cnt" aria-label={tr("{n} kasus aktif", { n: jumlahKasus })}>
+                    <span className="cnt" aria-label={`${jumlahKasus} kasus aktif`}>
                       {jumlahKasus}
                     </span>
                   ) : null}
@@ -122,7 +117,6 @@ export default function ProteksiHeader() {
         </div>
 
         <div className="hkanan">
-          <SwitchBahasa />
           <div className="hpos">
             <button
               ref={loncengRef}
@@ -130,8 +124,9 @@ export default function ProteksiHeader() {
               className="hikon"
               aria-expanded={buka === "lonceng"}
               aria-controls={buka === "lonceng" ? "sp-notif" : undefined}
-              aria-label={belumDibaca ? tr("Notifikasi, {n} belum dibaca", { n: belumDibaca }) : tr("Notifikasi")}
-              onClick={() => setBuka(buka === "lonceng" ? null : "lonceng")} >
+              aria-label={belumDibaca ? `Notifikasi, ${belumDibaca} belum dibaca` : "Notifikasi"}
+              onClick={() => setBuka(buka === "lonceng" ? null : "lonceng")}
+            >
               <Ikon nama="lonceng" size={20} />
               {belumDibaca > 0 && (
                 <span className="hbadge" aria-hidden="true">
@@ -140,18 +135,18 @@ export default function ProteksiHeader() {
               )}
             </button>
             {buka === "lonceng" && (
-              <div id="sp-notif" className={`npanel ${dasar.menuMasuk}`} role="dialog" aria-label={tr("Notifikasi {nama}", { nama: orang.nama })}>
+              <div id="sp-notif" className={`npanel ${dasar.menuMasuk}`} role="dialog" aria-label={`Notifikasi ${orang.nama}`}>
                 <div className="nhead">
-                  <b>{tr("Notifikasi")}</b>
+                  <b>Notifikasi</b>
                   <span className="mut">{orang.nama}</span>
                   {belumDibaca > 0 && (
                     <button type="button" className="nsemua" onClick={() => bacaSemua(peran)}>
-                      {tr("Tandai semua dibaca")}
+                      Tandai semua dibaca
                     </button>
                   )}
                 </div>
                 {milikSaya.length === 0 ? (
-                  <p className="nkosong">{tr("Belum ada notifikasi.")}</p>
+                  <p className="nkosong">Belum ada notifikasi.</p>
                 ) : (
                   <ul className="nlist">
                     {milikSaya.map((n) => (
@@ -161,11 +156,11 @@ export default function ProteksiHeader() {
                             <Ikon nama={n.ikon} size={16} />
                           </span>
                           <span className="nteks">
-                            <b>{tr(n.judul)}</b>
-                            <span>{tr(n.isi)}</span>
-                            <span className="nwaktu">{tr(n.waktu)}</span>
+                            <b>{n.judul}</b>
+                            <span>{n.isi}</span>
+                            <span className="nwaktu">{n.waktu}</span>
                           </span>
-                          {!n.dibaca && <span className="ntitik" aria-label={tr("Belum dibaca")} />}
+                          {!n.dibaca && <span className="ntitik" aria-label="Belum dibaca" />}
                         </button>
                       </li>
                     ))}
@@ -182,18 +177,19 @@ export default function ProteksiHeader() {
               className="hbtn peran"
               aria-expanded={modeDemo ? buka === "peran" : buka === "akun"}
               aria-controls={modeDemo && buka === "peran" ? "sp-peran" : buka === "akun" ? "sp-akun" : undefined}
-              aria-label={modeDemo ? tr("Ganti sudut pandang, sekarang {peran}", { peran: tr(orang.peran) }) : tr("Akun {nama}", { nama: orang.nama })}
-              onClick={() => setBuka(buka ? null : modeDemo ? "peran" : "akun")} >
+              aria-label={modeDemo ? `Ganti sudut pandang, sekarang ${orang.peran}` : `Akun ${orang.nama}`}
+              onClick={() => setBuka(buka ? null : modeDemo ? "peran" : "akun")}
+            >
               <span className="av">{orang.inisial}</span>
               <span className="who">
                 <b>{orang.nama}</b>
-                <span>{tr(orang.peran)}</span>
+                <span>{orang.peran}</span>
               </span>
               <Ikon nama="turun" size={20} />
             </button>
             {modeDemo && buka === "peran" && (
-              <nav id="sp-peran" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 284 }} aria-label={tr("Lihat sebagai")}>
-                <span className="ddl">{tr("Lihat sebagai")}</span>
+              <nav id="sp-peran" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 284 }} aria-label="Lihat sebagai">
+                <span className="ddl">Lihat sebagai</span>
                 {PERAN.map((p) => {
                   const aktif = p.id === peran;
                   return (
@@ -204,15 +200,15 @@ export default function ProteksiHeader() {
                       aria-current={aktif ? "true" : undefined}
                       onClick={() => pilih(p.layar)}
                     >
-                      {tr(p.label)}
-                      <span className="sub">{tr(p.sub)}</span>
+                      {p.label}
+                      <span className="sub">{p.sub}</span>
                     </button>
                   );
                 })}
               </nav>
             )}
             {!modeDemo && buka === "akun" && (
-              <nav id="sp-akun" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 240 }} aria-label={tr("Akun")}>
+              <nav id="sp-akun" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 240 }} aria-label="Akun">
                 <span className="ddl">{user?.username || authUser?.username}</span>
                 {PANDUAN_DI_AKUN.includes(peran) && (
                   <button
@@ -221,7 +217,7 @@ export default function ProteksiHeader() {
                     aria-current={layar === "alur" ? "page" : undefined}
                     onClick={() => pilih("alur")}
                   >
-                    {tr("Panduan")}
+                    Panduan
                   </button>
                 )}
                 <button
@@ -232,10 +228,10 @@ export default function ProteksiHeader() {
                     bukaGantiSandi();
                   }}
                 >
-                  {tr("Ganti passcode")}
+                  Ganti passcode
                 </button>
                 <button type="button" className="navitem" onClick={() => logout()}>
-                  {tr("Keluar")}
+                  Keluar
                 </button>
               </nav>
             )}
@@ -244,7 +240,7 @@ export default function ProteksiHeader() {
           {layar !== "orangtua" && layar !== "remaja" && bolehLapor(peran) && (
             <button type="button" className="hbtn lapor" onClick={() => pilih("kasus", { jenis: "lapor" })}>
               <Ikon nama="lapor" size={17} />
-              {tr("Lapor kejadian")}
+              Lapor kejadian
             </button>
           )}
         </div>

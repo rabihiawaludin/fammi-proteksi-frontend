@@ -17,7 +17,6 @@ import {
   RIWAYAT_LAPORAN,
   STATUS_TAHAP,
 } from "./orangTuaData";
-import { localeTanggal, tr } from "../i18n/bahasa.js";
 
 const JUMLAH_LANGKAH = NAMA_LANGKAH.length;
 
@@ -49,27 +48,20 @@ export function LaporAman({
   useFokusBerganti(akarRef, terkirim ? "terkirim" : langkah, "[data-fokus-langkah]");
 
   const jenisTerpilih = JENIS_KEJADIAN.find((j) => j.label === isian.jenis);
-  // Id tingkat tetap Indonesia supaya API dan janji tanggapan tidak rusak saat bahasa Inggris.
   const tingkat = isian.bahaya === 2 ? "Darurat" : jenisTerpilih ? jenisTerpilih.tingkat : "Sedang";
   const bisaLanjut = langkah === 1 ? Boolean(isian.jenis) : true;
   const ceritaRingkas = isian.cerita.trim();
   // "Pilih tanggal" tampil sebagai tanggalnya, mis. "12 Nov"; tanpa tanggal dianggap hari ini.
-  const kapanTampil =
-    isian.kapan !== "Pilih tanggal"
-      ? tr(isian.kapan)
-      : isian.tanggal
-        ? new Date(`${isian.tanggal}T00:00:00`).toLocaleDateString(localeTanggal(), { day: "numeric", month: "short" })
-        : tr("Hari ini");
   const kapan =
     isian.kapan !== "Pilih tanggal"
-      ? isian.kapan || "Hari ini"
+      ? isian.kapan
       : isian.tanggal
-        ? new Date(`${isian.tanggal}T00:00:00`).toLocaleDateString(localeTanggal(), { day: "numeric", month: "short" })
+        ? new Date(`${isian.tanggal}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" })
         : "Hari ini";
   const ringkasan =
-    `${tr(isian.jenis || "Kejadian")} · ${tr(isian.anak)} · ${tr(isian.tempat).toLowerCase()}, ${tr(String(kapanTampil)).toLowerCase()}. ` +
-    (ceritaRingkas ? `"${ceritaRingkas}"` : tr("Tanpa cerita tambahan.")) +
-    (isian.tanpaNama ? tr(" Dikirim tanpa nama.") : tr(" Atas nama {nama}.", { nama: namaOrtu }));
+    `${isian.jenis || "Kejadian"} · ${isian.anak} · ${isian.tempat.toLowerCase()}, ${kapan.toLowerCase()}. ` +
+    (ceritaRingkas ? `"${ceritaRingkas}"` : "Tanpa cerita tambahan.") +
+    (isian.tanpaNama ? " Dikirim tanpa nama." : ` Atas nama ${namaOrtu}.`);
 
   function ubahIsian(perubahan) {
     setIsian((lama) => ({ ...lama, ...perubahan }));
@@ -78,7 +70,7 @@ export function LaporAman({
   async function lanjut() {
     if (kirimSedang) return;
     if (langkah === 1 && !isian.jenis) {
-      tampilkanToast(tr("Pilih dulu apa yang terjadi"));
+      tampilkanToast("Pilih dulu apa yang terjadi");
       return;
     }
     if (langkah < JUMLAH_LANGKAH) {
@@ -122,7 +114,7 @@ export function LaporAman({
 
   return (
     <div ref={akarRef}>
-      <BilahKembali judul={tr("Lapor Aman")} onKembali={kembali} />
+      <BilahKembali judul="Lapor Aman" onKembali={kembali} />
       {terkirim ? (
         <div className="hp-pad hp-alur">
           <div className="hp-big">
@@ -130,40 +122,40 @@ export function LaporAman({
               <Ikon nama="centang" size={36} />
             </span>
             <h3 className="hp-h" tabIndex={-1} data-fokus-langkah>
-              {tr("Laporan diterima")}
+              Laporan diterima
             </h3>
-            <p className="hp-cd">{tr("Terima kasih. Ibu sudah melakukan hal yang benar.")}</p>
+            <p className="hp-cd">Terima kasih. Ibu sudah melakukan hal yang benar.</p>
           </div>
           <section className="hp-card hp-tengah">
-            <p className="hp-cm">{tr("Kode lacak")}</p>
+            <p className="hp-cm">Kode lacak</p>
             <p className="hp-code">{terkirim.kode}</p>
-            <p className="hp-cm">{tr("Simpan kode ini bila Ibu melapor tanpa nama.")}</p>
+            <p className="hp-cm">Simpan kode ini bila Ibu melapor tanpa nama.</p>
           </section>
-          <section className="hp-card hp-rekognisi" aria-label={tr("Lencana Orang Tua yang Bersuara")}>
-            <p className="hp-cm">{tr("Lencana Orang Tua yang Bersuara")}</p>
-            <p className="hp-cd">{tr("Hanya Ibu yang bisa melihat lencana ini. Setelah Guru BK membaca laporan, Ibu mendapat keping dan XP untuk karakter Ibu di Sekolah Proteksi.")}</p>
+          <section className="hp-card hp-rekognisi" aria-label="Lencana Orang Tua yang Bersuara">
+            <p className="hp-cm">Lencana Orang Tua yang Bersuara</p>
+            <p className="hp-cd">Hanya Ibu yang bisa melihat lencana ini. Setelah Guru BK membaca laporan, Ibu mendapat keping dan XP untuk karakter Ibu di Sekolah Proteksi.</p>
           </section>
           <section className="hp-card" aria-labelledby="ortu-l-lanjut">
             <h3 id="ortu-l-lanjut" className="hp-ct">
-              {tr("Selanjutnya")}
+              Selanjutnya
             </h3>
-            <p className="hp-cd">{tr("Sekolah menanggapi")} {tr(JANJI_RESPON[terkirim.tingkat])}{tr(". Pantau di Laporanku.")}</p>
+            <p className="hp-cd">Sekolah menanggapi {JANJI_RESPON[terkirim.tingkat]}. Pantau di Laporanku.</p>
             <MiniLangkah tahap={terkirim.tahap} />
           </section>
           <button type="button" className="hp-btnp" onClick={() => onBukaTab("laporanku")}>
-            {tr("Lihat di Laporanku")}
+            Lihat di Laporanku
           </button>
           <button type="button" className="hp-ghost" onClick={() => onBukaTab("beranda")}>
-            {tr("Kembali ke Beranda")}
+            Kembali ke Beranda
           </button>
         </div>
       ) : (
         <div className="hp-pad hp-alur">
           <div className="hp-qhead">
             <span>
-              {tr("Langkah")} {langkah} {tr("dari")} {JUMLAH_LANGKAH}
+              Langkah {langkah} dari {JUMLAH_LANGKAH}
             </span>
-            <span>{tr(NAMA_LANGKAH[langkah - 1])}</span>
+            <span>{NAMA_LANGKAH[langkah - 1]}</span>
           </div>
           <div className="hp-prog" aria-hidden="true">
             <span style={{ width: `${Math.round((langkah / JUMLAH_LANGKAH) * 100)}%` }} />
@@ -172,9 +164,9 @@ export function LaporAman({
           {langkah === 1 && (
             <>
               <h3 className="hp-qtext" tabIndex={-1} data-fokus-langkah>
-                {tr("Apa yang terjadi?")}
+                Apa yang terjadi?
               </h3>
-              <div className="hp-cats" role="group" aria-label={tr("Jenis kejadian")}>
+              <div className="hp-cats" role="group" aria-label="Jenis kejadian">
                 {JENIS_KEJADIAN.map((j) => {
                   const dipilih = isian.jenis === j.label;
                   return (
@@ -188,14 +180,14 @@ export function LaporAman({
                       <span className={kelas("hp-ic", dipilih ? "hp-p" : "hp-r")}>
                         <Ikon nama={j.nama} d={j.d} size={22} />
                       </span>
-                      {tr(j.label)}
+                      {j.label}
                     </button>
                   );
                 })}
               </div>
-              <p className="hp-fl">{tr("Apakah anak dalam bahaya sekarang?")}</p>
+              <p className="hp-fl">Apakah anak dalam bahaya sekarang?</p>
               <GrupChip
-                label={tr("Anak dalam bahaya sekarang")}
+                label="Anak dalam bahaya sekarang"
                 tataLetak="hp-seg3"
                 pilihan={PILIHAN_BAHAYA}
                 terpilih={isian.bahaya}
@@ -204,7 +196,8 @@ export function LaporAman({
               />
               {isian.bahaya === 2 && (
                 <Catatan nada="bad" ikon="peringatan">
-                  {tr("Amankan anak dulu dan minta bantuan guru piket atau orang dewasa terdekat. Laporan ini langsung diterima Kepala Sekolah.")}
+                  Amankan anak dulu dan minta bantuan guru piket atau orang dewasa terdekat. Laporan ini langsung
+                  diterima Kepala Sekolah.
                 </Catatan>
               )}
             </>
@@ -213,19 +206,19 @@ export function LaporAman({
           {langkah === 2 && (
             <>
               <h3 className="hp-qtext" tabIndex={-1} data-fokus-langkah>
-                {tr("Ceritakan yang Ibu ketahui")}
+                Ceritakan yang Ibu ketahui
               </h3>
-              <p className="hp-fl">{tr("Anak yang mengalami")}</p>
+              <p className="hp-fl">Anak yang mengalami</p>
               <GrupChip
-                label={tr("Anak yang mengalami")}
+                label="Anak yang mengalami"
                 tataLetak={daftarAnak.length > 2 ? "hp-chips" : "hp-seg2"}
                 pilihan={daftarAnak}
                 terpilih={Math.max(0, daftarAnak.indexOf(isian.anak))}
                 onPilih={(i) => ubahIsian({ anak: daftarAnak[i] })}
               />
-              <p className="hp-fl">{tr("Kapan")}</p>
+              <p className="hp-fl">Kapan</p>
               <GrupChip
-                label={tr("Kapan terjadi")}
+                label="Kapan terjadi"
                 tataLetak="hp-chips"
                 pilihan={PILIHAN_KAPAN}
                 terpilih={PILIHAN_KAPAN.indexOf(isian.kapan)}
@@ -236,34 +229,35 @@ export function LaporAman({
                   nilai={isian.tanggal}
                   onPilih={(t) => ubahIsian({ tanggal: t })}
                   maks={isoHariIni()}
-                  label={tr("Tanggal kejadian")}
+                  label="Tanggal kejadian"
                 />
               )}
-              <p className="hp-fl">{tr("Di mana")}</p>
+              <p className="hp-fl">Di mana</p>
               <GrupChip
-                label={tr("Tempat kejadian")}
+                label="Tempat kejadian"
                 tataLetak="hp-chips"
                 pilihan={PILIHAN_TEMPAT}
                 terpilih={PILIHAN_TEMPAT.indexOf(isian.tempat)}
                 onPilih={(i) => ubahIsian({ tempat: PILIHAN_TEMPAT[i] })}
               />
               <label className="hp-fl" htmlFor="ortu-cerita">
-                {tr("Cerita singkat")}
+                Cerita singkat
               </label>
               <textarea
                 id="ortu-cerita"
                 className="hp-inp"
                 rows={4}
-                placeholder={tr("Tulis kata-kata anak apa adanya. Contoh: Aku didorong kakak kelas pas antre jajan.")}
+                placeholder="Tulis kata-kata anak apa adanya. Contoh: Aku didorong kakak kelas pas antre jajan."
                 value={isian.cerita}
                 onChange={(e) => ubahIsian({ cerita: e.target.value })}
               />
               <button
                 type="button"
                 className="hp-ghost"
-                onClick={() => tampilkanToast(tr("Rekaman suara atau foto bisa dilampirkan. Berkas hanya dibuka tim penanganan."))} >
+                onClick={() => tampilkanToast("Rekaman suara atau foto bisa dilampirkan. Berkas hanya dibuka tim penanganan.")}
+              >
                 <Ikon nama="mik" size={20} />
-                {tr("Tambah rekaman suara atau foto")}
+                Tambah rekaman suara atau foto
               </button>
             </>
           )}
@@ -271,7 +265,7 @@ export function LaporAman({
           {langkah === 3 && (
             <>
               <h3 className="hp-qtext" tabIndex={-1} data-fokus-langkah>
-                {tr("Kirim dengan nama atau tanpa nama?")}
+                Kirim dengan nama atau tanpa nama?
               </h3>
               <button
                 type="button"
@@ -281,8 +275,8 @@ export function LaporAman({
               >
                 <span className="hp-rdot" />
                 <span>
-                  <b>{tr("Tampilkan nama saya ke tim penanganan")}</b>
-                  <span className="hp-t">{tr("Disarankan. Sekolah bisa langsung mengabari perkembangan.")}</span>
+                  <b>Tampilkan nama saya ke tim penanganan</b>
+                  <span className="hp-t">Disarankan. Sekolah bisa langsung mengabari perkembangan.</span>
                 </span>
               </button>
               <button
@@ -293,17 +287,17 @@ export function LaporAman({
               >
                 <span className="hp-rdot" />
                 <span>
-                  <b>{tr("Kirim tanpa nama")}</b>
-                  <span className="hp-t">{tr("Ibu tetap bisa memantau lewat kode lacak.")}</span>
+                  <b>Kirim tanpa nama</b>
+                  <span className="hp-t">Ibu tetap bisa memantau lewat kode lacak.</span>
                 </span>
               </button>
               <section className="hp-card">
-                <h4 className="hp-ct">{tr("Ringkasan laporan")}</h4>
+                <h4 className="hp-ct">Ringkasan laporan</h4>
                 <p className="hp-cd">{ringkasan}</p>
-                <p className="hp-cm">{tr("Sekolah menanggapi")} {tr(JANJI_RESPON[tingkat])}.</p>
+                <p className="hp-cm">Sekolah menanggapi {JANJI_RESPON[tingkat]}.</p>
               </section>
               <Catatan nada="info" ikon="gembok">
-                {tr("Laporan hanya dibaca tim penanganan sekolah. Pihak yang dilaporkan tidak diberi tahu siapa pelapornya.")}
+                Laporan hanya dibaca tim penanganan sekolah. Pihak yang dilaporkan tidak diberi tahu siapa pelapornya.
               </Catatan>
             </>
           )}
@@ -319,9 +313,13 @@ export function LaporAman({
             {kirimSedang ? (
               <>
                 <span className="hp-spin" aria-hidden="true" />
-                {tr("Mengirim…")}
+                Mengirim…
               </>
-            ) : langkah === JUMLAH_LANGKAH ? ( tr("Kirim laporan") ) : ( tr("Lanjut") )}
+            ) : langkah === JUMLAH_LANGKAH ? (
+              "Kirim laporan"
+            ) : (
+              "Lanjut"
+            )}
           </button>
         </div>
       )}
@@ -351,14 +349,14 @@ export function Laporanku({
   const selesaiLive = live ? laporanBaru.filter((l) => l.tahap === "selesai") : [];
   const tampilPesan = !live || bisaPesan;
   const judulPesan = live
-    ? tr("Pesan dari sekolah{kode}", { kode: kodePesan ? ` · ${kodePesan}` : "" })
-    : tr("Pesan dari sekolah · {kode}", { kode: KS015.kode });
+    ? `Pesan dari sekolah${kodePesan ? ` · ${kodePesan}` : ""}`
+    : `Pesan dari sekolah · ${KS015.kode}`;
   const tampilSkeleton = live && memuat && aktif.length === 0;
 
   function kirimBalasan() {
     const teks = balasan.trim();
     if (!teks) {
-      tampilkanToast(tr("Tulis balasannya dulu"));
+      tampilkanToast("Tulis balasannya dulu");
       return;
     }
     onBalas(teks);
@@ -369,11 +367,11 @@ export function Laporanku({
     <div className="hp-pad">
       <button type="button" className="hp-ghost hp-merah" onClick={onLapor}>
         <Ikon nama="perisaiCentang" size={20} />
-        {tr("Buat laporan baru")}
+        Buat laporan baru
       </button>
 
       {tampilSkeleton ? (
-        <div className="hp-skeldaftar" aria-busy="true" aria-label={tr("Memuat laporan")}>
+        <div className="hp-skeldaftar" aria-busy="true" aria-label="Memuat laporan">
           {[0, 1, 2].map((i) => (
             <div key={i} className="hp-card hp-skel" aria-hidden="true">
               <span className="hp-skelbatang" />
@@ -388,7 +386,7 @@ export function Laporanku({
           ))}
           {!live && <KartuLaporan laporan={KS015} />}
           {live && aktif.length === 0 && (
-            <p className="hp-cd">{tr("Belum ada laporan aktif. Buat laporan baru bila anak tidak aman.")}</p>
+            <p className="hp-cd">Belum ada laporan aktif. Buat laporan baru bila anak tidak aman.</p>
           )}
         </>
       )}
@@ -400,8 +398,9 @@ export function Laporanku({
           </h3>
           <div className="hp-msgs">
             {pesan.length === 0 ? (
-              <p className="hp-cd">{tr("Belum ada pesan. Tulis bila ingin menyapa sekolah.")}</p>
-            ) : ( pesan.map((m, i) => (
+              <p className="hp-cd">Belum ada pesan. Tulis bila ingin menyapa sekolah.</p>
+            ) : (
+              pesan.map((m, i) => (
                 <div key={m.id || i} className={kelas("hp-msg", m.saya ? "hp-out" : "hp-in")}>
                   <b>{m.dari}</b>
                   {m.teks}
@@ -411,19 +410,19 @@ export function Laporanku({
           </div>
           <div className="hp-reply">
             <label htmlFor="ortu-balasan" className="sr">
-              {tr("Balas pesan")}
+              Balas pesan
             </label>
             <input
               id="ortu-balasan"
               className="hp-inp"
-              placeholder={tr("Balas pesan")}
+              placeholder="Balas pesan"
               value={balasan}
               onChange={(e) => setBalasan(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") kirimBalasan();
               }}
             />
-            <button type="button" className="hp-send" aria-label={tr("Kirim balasan")} onClick={kirimBalasan}>
+            <button type="button" className="hp-send" aria-label="Kirim balasan" onClick={kirimBalasan}>
               <Ikon nama="kirim" size={22} />
             </button>
           </div>
@@ -431,17 +430,17 @@ export function Laporanku({
       )}
 
       {!live && (
-        <Lipat judul={tr("Riwayat kejadian {nama}", { nama: namaPendek })} ket={tr("{n} laporan sudah selesai", { n: RIWAYAT_LAPORAN.length })}>
+        <Lipat judul={`Riwayat kejadian ${namaPendek}`} ket={`${RIWAYAT_LAPORAN.length} laporan sudah selesai`}>
           <ul className="hp-riwayat">
             {RIWAYAT_LAPORAN.map((r) => (
               <li key={r.kode}>
                 <div className="hp-fleks">
-                  <p className="hp-rwjudul">{tr(r.judul)}</p>
+                  <p className="hp-rwjudul">{r.judul}</p>
                   <p className="hp-cm">
-                    {r.kode} · {tr(r.tanggal)}, {tr(r.oleh)}
+                    {r.kode} · {r.tanggal}, {r.oleh}
                   </p>
                 </div>
-                <span className="pill sm ok">{tr("Selesai")} {tr(r.selesai)}</span>
+                <span className="pill sm ok">Selesai {r.selesai}</span>
               </li>
             ))}
           </ul>
@@ -449,15 +448,15 @@ export function Laporanku({
       )}
 
       {live && selesaiLive.length > 0 && (
-        <Lipat judul={tr("Riwayat kejadian {nama}", { nama: namaPendek })} ket={tr("{n} laporan sudah selesai", { n: selesaiLive.length })}>
+        <Lipat judul={`Riwayat kejadian ${namaPendek}`} ket={`${selesaiLive.length} laporan sudah selesai`}>
           <ul className="hp-riwayat">
             {selesaiLive.map((r) => (
               <li key={r.kode || r.id}>
                 <div className="hp-fleks">
-                  <p className="hp-rwjudul">{tr(r.judul || r.topik || r.kode)}</p>
+                  <p className="hp-rwjudul">{r.judul || r.topik || r.kode}</p>
                   <p className="hp-cm">{r.kode}</p>
                 </div>
-                <span className="pill sm ok">{tr("Selesai")}</span>
+                <span className="pill sm ok">Selesai</span>
               </li>
             ))}
           </ul>
@@ -479,27 +478,27 @@ function KartuLaporan({ laporan }) {
       <div className="hp-row hp-atas">
         <div className="hp-fleks">
           <h3 id={idJudul} className="hp-ct">
-            {tr(laporan.judul)}
+            {laporan.judul}
           </h3>
           <p className="hp-cm">
-            {laporan.kode} · {tr(laporan.dikirim)}
+            {laporan.kode} · {laporan.dikirim}
           </p>
         </div>
-        <span className={`pill sm ${laporan.tahap === "triage" ? "warn" : "mid"}`}>{tr(STATUS_TAHAP[laporan.tahap] || tahap?.label)}</span>
+        <span className={`pill sm ${laporan.tahap === "triage" ? "warn" : "mid"}`}>{STATUS_TAHAP[laporan.tahap] || tahap?.label}</span>
       </div>
       {laporan.sla?.judul ? (
         <div className="hp-sla">
           <Ikon nama="jam" size={18} />
-          <b>{tr(laporan.sla.judul)}</b>
+          <b>{laporan.sla.judul}</b>
         </div>
       ) : null}
       <MiniLangkah tahap={laporan.tahap || "triage"} />
       {laporan.penangan?.length ? (
         <p className="hp-cd">
-          {tr("Ditangani")} {laporan.penangan.map((p) => `${p.nama} (${tr(p.peran)})`).join(tr(" dan "))}.
+          Ditangani {laporan.penangan.map((p) => `${p.nama} (${p.peran})`).join(" dan ")}.
         </p>
       ) : null}
-      <Lipat dalam judul={tr("Lihat semua langkah")}>
+      <Lipat dalam judul="Lihat semua langkah">
         <LangkahLaporan tahap={laporan.tahap || "triage"} langkah={laporan.langkah || {}} />
       </Lipat>
     </section>
@@ -523,7 +522,7 @@ function GrupChip({ label, tataLetak, pilihan, terpilih, onPilih, indeksMerah = 
             aria-pressed={dipilih}
             onClick={() => onPilih(i)}
           >
-            {tr(teks)}
+            {teks}
           </button>
         );
       })}

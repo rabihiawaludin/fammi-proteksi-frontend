@@ -115,14 +115,6 @@ export async function apiGantiPassword({ password_lama, password, password_confi
   });
 }
 
-/** Simpan preferensi bahasa UI ke akun yang sedang login. */
-export async function apiSimpanBahasa(bahasa) {
-  return apiFetch("/api/v1/auth/bahasa", {
-    method: "PATCH",
-    json: { bahasa },
-  });
-}
-
 export async function apiDashboardSummary(schoolId) {
   const q = schoolId ? `?school_id=${schoolId}` : "";
   return apiFetch(`/api/v1/dashboard/summary${q}`);

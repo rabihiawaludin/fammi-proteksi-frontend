@@ -4,7 +4,6 @@ import { AdeganKantin } from "./AdeganGim";
 import { Bayangan, Penjaga, Perisai, PerisaiSekolah } from "./GambarGim";
 import RuangTempat, { KabutRuang } from "./RuangTempat";
 import { TUR } from "./gimData";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Walkthrough "Kenapa ikut gerakan Sekolah PROTEKSI" (masukan pemilik produk 2026-12-02): terbuka
@@ -18,12 +17,12 @@ export default function GimTur({ profil, kata, onSelesai }) {
   const l = langkah[i];
   const akhir = i === langkah.length - 1;
   return (
-    <div className="gp-tur" role="dialog" aria-modal="true" aria-label={tr("Kenapa ikut Sekolah PROTEKSI")}>
+    <div className="gp-tur" role="dialog" aria-modal="true" aria-label="Kenapa ikut Sekolah PROTEKSI">
       <header className="gp-turkepala">
-        <span className="gp-label">{tr("Kenapa ikut Sekolah PROTEKSI · {n} dari {m}", { n: i + 1, m: langkah.length })}</span>
+        <span className="gp-label">{`Kenapa ikut Sekolah PROTEKSI · ${i + 1} dari ${langkah.length}`}</span>
         {!akhir && (
           <button type="button" className="gp-turlewati" onClick={onSelesai}>
-            {tr("Lewati")}
+            Lewati
           </button>
         )}
       </header>
@@ -32,16 +31,16 @@ export default function GimTur({ profil, kata, onSelesai }) {
           <Ilustrasi id={l.gambar} />
         </div>
         <div className="gp-turteks" key={`t${l.id}`}>
-          <h2 className="gp-judulbesar kiri">{tr(l.judul)}</h2>
-          <p className="gp-paragraf kiri">{tr(l.isi)}</p>
+          <h2 className="gp-judulbesar kiri">{l.judul}</h2>
+          <p className="gp-paragraf kiri">{l.isi}</p>
           {l.manfaat && (
             <div className="gp-manfaat">
               <span className="gp-manfaatikon" aria-hidden="true">
                 <Ikon nama="bintang" size={18} />
               </span>
               <span className="gp-teks">
-                <span className="gp-label">{tr("Manfaat di dunia nyata")}</span>
-                <b>{tr(l.manfaat)}</b>
+                <span className="gp-label">Manfaat di dunia nyata</span>
+                <b>{l.manfaat}</b>
               </span>
             </div>
           )}
@@ -74,11 +73,11 @@ export default function GimTur({ profil, kata, onSelesai }) {
         <div className="gp-duatombol">
           {i > 0 && (
             <button type="button" className="gp-tombol lembut" onClick={() => setI(i - 1)}>
-              {tr("Kembali")}
+              Kembali
             </button>
           )}
           <button type="button" className="gp-tombol" onClick={() => (akhir ? onSelesai() : setI(i + 1))}>
-            {akhir ? tr("Mulai") : tr("Lanjut")}
+            {akhir ? "Mulai" : "Lanjut"}
           </button>
         </div>
       </footer>
@@ -99,7 +98,7 @@ function Ilustrasi({ id }) {
         {["Kantin", "Lorong", "Toilet", "Grup kelas"].map((t, n) => (
           <span key={t} className="gp-turtempat" style={{ "--i": n }}>
             <Bayangan id={["sepi", "diam", "gelap", "rahasia"][n]} ukuran={20} kecil />
-            {tr(t)}
+            {t}
           </span>
         ))}
       </div>
@@ -133,17 +132,19 @@ function Ilustrasi({ id }) {
       <div className="gp-turpanggung ungu">
         <span className="gp-turskin">
           <PerisaiSekolah skin="nyala" ukuran={88} />
-          <b>{tr("80% siswa")}</b>
+          <b>80% siswa</b>
         </span>
         <span className="gp-turplus" aria-hidden="true">
           <Ikon nama="tambah" size={20} />
         </span>
         <span className="gp-turskin">
           <PerisaiSekolah skin="keluarga" ukuran={104} />
-          <b>{tr("80% orang tua")}</b>
+          <b>80% orang tua</b>
         </span>
       </div>
-    ); } return (
+    );
+  }
+  return (
     <div className="gp-turpanggung emas">
       <PerisaiSekolah skin="keluarga" ukuran={132} />
     </div>

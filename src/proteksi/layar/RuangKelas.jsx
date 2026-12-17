@@ -43,7 +43,6 @@ import {
 import { namaBk } from "../bersama/persona";
 import { salamHariIni } from "../bersama/tanggal";
 import css from "./RuangKelas.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 function mapPengamatanApi(rows) {
   return (rows || []).map((p) => ({
@@ -86,7 +85,7 @@ function alasanStatusAnak(a) {
   const label = metaStatus(a.status || "baik").label;
   if (a.status === "baik" || a.status === "belum") return label;
   const aspek = HEART.filter((x) => a.heart && a.heart[x.id] && a.heart[x.id] !== "baik")
-    .map((x) => `${tr(x.nama)}: ${tr(metaStatus(a.heart[x.id]).label)}`)
+    .map((x) => `${x.nama}: ${metaStatus(a.heart[x.id]).label}`)
     .slice(0, 1);
   return aspek[0] || label;
 }
@@ -115,23 +114,13 @@ const IKON_PASANGAN = "M9.01 14H2v2h7.01v3L13 15l-3.99-4v3zm5.98-1v-3H22V8h-7.01
 
 /** Label tombol ubin peta kelas untuk pembaca layar: status, aspek yang tidak Baik, dan aksinya. */
 function labelUbin(a, kirim, namaLaporan) {
-  if (namaLaporan && a.nama === namaLaporan) {
-    return tr("{nama}, {status}. Buka laporan HEART lengkap", { nama: a.nama, status: tr(metaStatus(a.status).label) });
-  }
+  if (namaLaporan && a.nama === namaLaporan) return `${a.nama}, ${metaStatus(a.status).label}. Buka laporan HEART lengkap`;
   if (!a.heart) {
-    if (!kirim) return tr("{nama}, {status}. Isi screening", { nama: a.nama, status: tr(BELUM.label) });
-    return kirim.kasus
-      ? tr("{nama}, formulir terkirim, laporan {kasus}. Buka ringkasan", { nama: a.nama, kasus: kirim.kasus })
-      : tr("{nama}, formulir terkirim. Buka ringkasan", { nama: a.nama });
+    if (!kirim) return `${a.nama}, ${BELUM.label}. Isi screening`;
+    return `${a.nama}, formulir terkirim${kirim.kasus ? `, laporan ${kirim.kasus}` : ""}. Buka ringkasan`;
   }
-  const sorot = HEART.filter((x) => a.heart[x.id] !== "baik").map((x) => `${tr(x.nama)} ${tr(metaStatus(a.heart[x.id]).label)}`);
-  return sorot.length
-    ? tr("{nama}, {status}. {sorot}. Buka ringkasan", {
-        nama: a.nama,
-        status: tr(metaStatus(a.status).label),
-        sorot: sorot.join(", "),
-      })
-    : tr("{nama}, {status}. Buka ringkasan", { nama: a.nama, status: tr(metaStatus(a.status).label) });
+  const sorot = HEART.filter((x) => a.heart[x.id] !== "baik").map((x) => `${x.nama} ${metaStatus(a.heart[x.id]).label}`);
+  return `${a.nama}, ${metaStatus(a.status).label}${sorot.length ? `. ${sorot.join(", ")}` : ""}. Buka ringkasan`;
 }
 
 /** Satu baris checklist: kotak centang, judul, anak, penanda alur, waktu, dan aksi singkat. */
@@ -149,30 +138,31 @@ function BarisChecklist({ butir: c, selesai, aksi, onCentang, cariAnak }) {
           className="ckcek"
           checked={selesai}
           aria-describedby={`${idCek}-ket`}
-          onChange={(e) => onCentang(c, e.target.checked)} />
+          onChange={(e) => onCentang(c, e.target.checked)}
+        />
         <span className="ckbox" aria-hidden="true">
           <Ikon nama="centang" size={13} />
         </span>
       </label>
       <label htmlFor={idCek} className="ckjudul">
-        {tr(c.judul)}
+        {c.judul}
       </label>
       <span className="ckmeta" id={`${idCek}-ket`}>
         <span className="ckanak">
           {c.aspek && anak?.heart ? <HurufAspek idAspek={c.aspek} status={anak.heart[c.aspek]} /> : null}
-          <span className="cknama">{c.anak || tr("Kelas")}</span>
+          <span className="cknama">{c.anak || "Kelas"}</span>
         </span>
         <span className="ckalur">
           <PenandaAlur alur={c.alur} />
         </span>
         <span className="ckwaktu">
           <Ikon nama="jam" size={13} />
-          {tr(c.waktu)}
+          {c.waktu}
         </span>
       </span>
       {aksi && !selesai ? (
         <button type="button" className="abtn ckaksi" onClick={aksi.jalankan}>
-          {tr(aksi.label)}
+          {aksi.label}
           <Ikon nama="kanan" size={15} />
         </button>
       ) : null}
@@ -205,9 +195,9 @@ export default function RuangKelas() {
     stafSekolah,
   } = useProteksi();
   const live = !modeDemo;
-  const namaTampil = live && user?.name ? user.name : tr("Bu Rina");
+  const namaTampil = live && user?.name ? user.name : "Bu Rina";
   const salam = salamHariIni();
-  const labelBk = live ? namaBk(stafSekolah) : tr("Bu Laras");
+  const labelBk = live ? namaBk(stafSekolah) : "Bu Laras";
   const heartApi = useHeartSchoolApi({ enabled: live });
   const [siswaKelas, setSiswaKelas] = useState([]);
   const [buddyServer, setBuddyServer] = useState([]);
@@ -323,10 +313,10 @@ export default function RuangKelas() {
 
   const dataKelas = useMemo(
     () => [
-      { id: "baik", label: tr("Aman"), nilai: ringkasKelas.baik || 0, warna: WARNA_STATUS.baik },
-      { id: "perhatian", label: tr("Perlu Diperhatikan"), nilai: ringkasKelas.perhatian || 0, warna: WARNA_STATUS.perhatian },
-      { id: "waspada", label: tr("Perlu Perhatian Lebih"), nilai: ringkasKelas.waspada || 0, warna: WARNA_STATUS.waspada },
-      { id: "belum", label: tr("Belum ikut screening"), nilai: ringkasKelas.belum || 0, warna: WARNA_STATUS.belum },
+      { id: "baik", label: "Aman", nilai: ringkasKelas.baik || 0, warna: WARNA_STATUS.baik },
+      { id: "perhatian", label: "Perlu Diperhatikan", nilai: ringkasKelas.perhatian || 0, warna: WARNA_STATUS.perhatian },
+      { id: "waspada", label: "Perlu Perhatian Lebih", nilai: ringkasKelas.waspada || 0, warna: WARNA_STATUS.waspada },
+      { id: "belum", label: "Belum ikut screening", nilai: ringkasKelas.belum || 0, warna: WARNA_STATUS.belum },
     ],
     [ringkasKelas],
   );
@@ -449,9 +439,9 @@ export default function RuangKelas() {
       <div className={`isi ${css.layar}`}>
         <AlurBar alur="cegah" aktif="checklist" />
         <MuatLayar
-          eyebrow={tr("Ruang wali kelas")}
-          judul={tr("{salam}, {nama}", { salam: tr(salam), nama: namaTampil })}
-          lead={tr("Memuat checklist dan hasil HEART kelas...")}
+          eyebrow="Ruang wali kelas"
+          judul={`${salam}, ${namaTampil}`}
+          lead="Memuat checklist dan hasil HEART kelas..."
           baris={5}
         />
       </div>
@@ -461,10 +451,10 @@ export default function RuangKelas() {
   function centangButir(c, selesai) {
     ubahCentang(c.id, selesai);
     if (!selesai) {
-      toast(tr("Dibuka lagi: {judul}", { judul: tr(c.judul) }));
+      toast(`Dibuka lagi: ${c.judul}`);
       return;
     }
-    toast(tr("Selesai: {judul}. {bk} diberi tahu.", { judul: tr(c.judul), bk: tr(labelBk) }));
+    toast(`Selesai: ${c.judul}. ${labelBk} diberi tahu.`);
     beriTahu({
       peran: "bk",
       ikon: "ceklis",
@@ -477,22 +467,22 @@ export default function RuangKelas() {
 
   function aksiButir(c) {
     if (c.alur === "kejadian" && c.kasus) {
-      return { label: tr("Buka kasus"), jalankan: () => pindah("kasus", { jenis: "kasus", id: c.kasus }) };
+      return { label: "Buka kasus", jalankan: () => pindah("kasus", { jenis: "kasus", id: c.kasus }) };
     }
-    if (c.alur === "skrining") return belumDiisi.length ? { label: tr("Isi screening"), jalankan: () => bukaIsi(belumDiisi[0]) } : null;
+    if (c.alur === "skrining") return belumDiisi.length ? { label: "Isi screening", jalankan: () => bukaIsi(belumDiisi[0]) } : null;
     const khusus = AKSI_KHUSUS[c.id];
-    if (khusus === "buddy") return perluBuddy(c.anak) ? { label: tr("Pilih pendamping"), jalankan: () => bukaBuddy(c.anak) } : null;
+    if (khusus === "buddy") return perluBuddy(c.anak) ? { label: "Pilih pendamping", jalankan: () => bukaBuddy(c.anak) } : null;
     if (khusus === "observasi") {
       const target = live ? anakKelas.find((a) => a.status === "perhatian")?.nama : ANAK_OBSERVASI[0];
-      return target ? { label: tr("Catat pengamatan"), jalankan: () => bukaObs(target) } : null;
+      return target ? { label: "Catat pengamatan", jalankan: () => bukaObs(target) } : null;
     }
     if (c.anak && namaLaporan && c.anak === namaLaporan) {
       return {
-        label: tr("Lihat tindak lanjut"),
+        label: "Lihat tindak lanjut",
         jalankan: () => bukaLaporanAnak(cariAnak(c.anak) || { nama: c.anak }, "tindak"),
       };
     }
-    if (c.anak) return { label: tr("Lihat ringkasan"), jalankan: () => bukaAnak(c.anak) };
+    if (c.anak) return { label: "Lihat ringkasan", jalankan: () => bukaAnak(c.anak) };
     return null;
   }
 
@@ -530,7 +520,7 @@ export default function RuangKelas() {
             : `Screening ${nama} tersimpan. ${labelBk} diberi tahu.`,
         );
       } catch (err) {
-        toast(err?.message || tr("Screening belum tersimpan. Coba lagi."));
+        toast(err?.message || "Screening belum tersimpan. Coba lagi.");
       }
       return;
     }
@@ -539,15 +529,15 @@ export default function RuangKelas() {
     const kasus = tanda
       ? buatLaporan({
           lapor: {
-            jenis: tr("Tanda bahaya dari screening"),
+            jenis: "Tanda bahaya dari screening",
             nama,
             kelas: "2B",
-            lokasi: tr("Sekolah"),
-            kapan: tr("Hari ini"),
+            lokasi: "Sekolah",
+            kapan: "Hari ini",
             cerita: `Jawaban Ya pada pertanyaan keamanan di formulir screening HEART wali kelas untuk ${nama}.`,
             jawaban: [0, 0, 0, 0, 0, 1],
           },
-          sumber: tr("Bu Rina (wali kelas) · screening HEART"),
+          sumber: "Bu Rina (wali kelas) · screening HEART",
           tambahan: { dariSkrining: true },
         })
       : null;
@@ -563,7 +553,7 @@ export default function RuangKelas() {
             ikon: "peringatan",
             nada: "red",
             judul: `Laporan baru ${kasus} dari screening ${depan}`,
-            isi: tr("Jawaban Ya pada pertanyaan keamanan. Menunggu dicek."),
+            isi: "Jawaban Ya pada pertanyaan keamanan. Menunggu dicek.",
             tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: kasus } },
           }
         : {
@@ -571,20 +561,15 @@ export default function RuangKelas() {
             ikon: "skrining",
             nada: "p",
             judul: `Screening HEART ${depan} masuk`,
-            isi: tr("Formulir wali kelas 2B dari Bu Rina, menunggu analisis."),
+            isi: "Formulir wali kelas 2B dari Bu Rina, menunggu analisis.",
             tujuan: { layar: "skrining" },
           },
     );
-    const akhir = sisa.length === 0 ? tr(" Checklist screening selesai.") : "";
+    const akhir = sisa.length === 0 ? " Checklist screening selesai." : "";
     toast(
       tanda
-        ? tr("Screening {nama} terkirim. Ada tanda bahaya: laporan {kasus} dibuat dan diteruskan ke {bk}.{akhir}", {
-            nama,
-            kasus,
-            bk: labelBk,
-            akhir,
-          })
-        : tr("Screening {nama} terkirim. Hasil HEART keluar setelah dianalisis tim ahli Fammi.{akhir}", { nama, akhir }),
+        ? `Screening ${nama} terkirim. Ada tanda bahaya: laporan ${kasus} dibuat dan diteruskan ke ${labelBk}.${akhir}`
+        : `Screening ${nama} terkirim. Hasil HEART keluar setelah dianalisis tim ahli Fammi.${akhir}`,
     );
   }
 
@@ -594,7 +579,7 @@ export default function RuangKelas() {
       anak: data.anak,
       studentId: data.studentId,
       buddy: calon,
-      sejak: live ? tr("Baru saja") : HARI_DEMO.sejak,
+      sejak: live ? "Baru saja" : HARI_DEMO.sejak,
       alasan: data.alasan,
       baru: true,
     };
@@ -604,7 +589,7 @@ export default function RuangKelas() {
       if (butir) ubahCentang(butir.id, true);
     }
     setLaci(null);
-    toast(tr("{calon} jadi teman pendamping {anak}. {bk} diberi tahu.", { calon, anak: namaDepan(data.anak), bk: labelBk }));
+    toast(`${calon} jadi teman pendamping ${namaDepan(data.anak)}. ${labelBk} diberi tahu.`);
 
     if (!live || !apiAktif()) {
       beriTahu({
@@ -640,14 +625,14 @@ export default function RuangKelas() {
           ...lama.filter((x) => x.anak !== data.anak),
         ]);
       })
-      .catch(() => toast(tr("Pendamping belum tersimpan. Coba lagi.")));
+      .catch(() => toast("Pendamping belum tersimpan. Coba lagi."));
   }
 
   // ---- peta kelas ----
   const anakTampil = anakKelas.filter((a) => saring === "semua" || a.status === saring);
   const pilihanSaring = [
-    { id: "semua", label: tr("Semua ({n})", { n: ringkasKelas.total }) },
-    ...SARINGAN.map((id) => ({ id, label: tr("{status} ({n})", { status: tr(metaStatus(id).label), n: ringkasKelas[id] || 0 }) })),
+    { id: "semua", label: `Semua (${ringkasKelas.total})` },
+    ...SARINGAN.map((id) => ({ id, label: `${metaStatus(id).label} (${ringkasKelas[id] || 0})` })),
   ];
 
   function bukaLaporanAnak(anak, gulirId = "hasil") {
@@ -673,7 +658,7 @@ export default function RuangKelas() {
 
   function selesaikanSesi(l, nomor) {
     setSesiSelesai(true);
-    toast(tr("Sesi \"{judul}\" selesai. Ringkasannya dikirim ke orang tua kelas 2B.", { judul: l.judul }));
+    toast(`Sesi "${l.judul}" selesai. Ringkasannya dikirim ke orang tua kelas 2B.`);
     beriTahu({
       peran: "ortu",
       ikon: "buku",
@@ -688,12 +673,12 @@ export default function RuangKelas() {
   function simpanObs(isian) {
     const lokal = {
       id: `baru-${Date.now()}`,
-      tgl: live ? tr("Baru saja") : HARI_DEMO.label,
+      tgl: live ? "Baru saja" : HARI_DEMO.label,
       ...isian,
     };
     setCatatanBaru((l) => [lokal, ...l]);
     setLaci(null);
-    toast(isian.bk ? tr("Catatan untuk {anak} tersimpan. {bk} diberi tahu.", { anak: isian.anak, bk: labelBk }) : tr("Catatan untuk {anak} tersimpan.", { anak: isian.anak }));
+    toast(`Catatan untuk ${isian.anak} tersimpan${isian.bk ? `. ${labelBk} diberi tahu.` : "."}`);
 
     if (!live || !apiAktif()) {
       if (isian.bk) {
@@ -724,7 +709,7 @@ export default function RuangKelas() {
         setCatatanServer((l) => [mapped, ...l.filter((c) => c.apiId !== mapped.apiId)]);
       })
       .catch(() => {
-        toast(tr("Pengamatan belum tersimpan. Coba lagi."));
+        toast("Pengamatan belum tersimpan. Coba lagi.");
       });
   }
 
@@ -736,34 +721,32 @@ export default function RuangKelas() {
     {
       id: "peta",
       ikon: "kelompok",
-      judul: tr("Peta kelas"),
-      ket: tr("{n} anak · {a} Perlu Perhatian Lebih · {b} Perlu Diperhatikan", { n: ringkasKelas.total, a: ringkasKelas.waspada, b: ringkasKelas.perhatian }),
+      judul: "Peta kelas",
+      ket: `${ringkasKelas.total} anak · ${ringkasKelas.waspada} Perlu Perhatian Lebih · ${ringkasKelas.perhatian} Perlu Diperhatikan`,
     },
     {
       id: "buddy",
       d: IKON_PENDAMPING,
-      judul: tr("Pendamping sebaya"),
-      ket: belumBuddy.length
-        ? tr("{n} pasangan · {m} anak menunggu", { n: pasangan.length, m: belumBuddy.length })
-        : tr("{n} pasangan", { n: pasangan.length }),
+      judul: "Pendamping sebaya",
+      ket: `${pasangan.length} pasangan${belumBuddy.length ? ` · ${belumBuddy.length} anak menunggu` : ""}`,
       tanda: belumBuddy.length > 0,
     },
     ...(!live
-      ? [{ id: "kesadaran", ikon: "buku", judul: tr("Kelas kesadaran"), ket: tr("{n} dari {m} sesi selesai", { n: sesiBeres, m: sesi.length }) }]
+      ? [{ id: "kesadaran", ikon: "buku", judul: "Kelas kesadaran", ket: `${sesiBeres} dari ${sesi.length} sesi selesai` }]
       : []),
     {
       id: "observasi",
       ikon: "pena",
-      judul: tr("Catatan pengamatan"),
+      judul: "Catatan pengamatan",
       ket: live
         ? catatanLoading
-          ? tr("Memuat catatan…")
+          ? "Memuat catatan…"
           : catatan.length
-            ? tr("{n} catatan · terbaru {tanggal}", { n: catatan.length, tanggal: catatan[0].tgl })
-            : tr("Belum ada catatan")
+            ? `${catatan.length} catatan · terbaru ${catatan[0].tgl}`
+            : "Belum ada catatan"
         : catatan.length
-          ? tr("{n} catatan · terbaru {tanggal}", { n: catatan.length, tanggal: catatan[0].tgl })
-          : tr("Belum ada catatan"),
+          ? `${catatan.length} catatan · terbaru ${catatan[0].tgl}`
+          : "Belum ada catatan",
     },
   ];
   const rincianAktif = menuRincian.find((m) => m.id === rincian) || null;
@@ -772,13 +755,13 @@ export default function RuangKelas() {
     if (id === "peta") {
       return (
         <>
-          <Segmen label={tr("Saring anak menurut status")} pilihan={pilihanSaring} nilai={saring} onPilih={setSaring} style={{ alignSelf: "flex-start" }} />
+          <Segmen label="Saring anak menurut status" pilihan={pilihanSaring} nilai={saring} onPilih={setSaring} style={{ alignSelf: "flex-start" }} />
           <div className="pklegenda">
             <span className="pkkode">
               {HEART.map((a) => (
                 <span key={a.id}>
                   <b>{a.kode}</b>
-                  {tr(a.nama)}
+                  {a.nama}
                 </span>
               ))}
             </span>
@@ -786,7 +769,7 @@ export default function RuangKelas() {
               {URUT_LEGENDA.map((s) => (
                 <span key={s}>
                   <i className={s} aria-hidden="true" />
-                  {tr(metaStatus(s).label)}
+                  {metaStatus(s).label}
                 </span>
               ))}
             </span>
@@ -807,12 +790,12 @@ export default function RuangKelas() {
                     ) : kirim ? (
                       <span className={`pkchip${kirim.kasus ? " bahaya" : ""}`}>
                         <Ikon nama={kirim.kasus ? "peringatan" : "sukses"} size={13} />
-                        {kirim.kasus ? tr("Laporan {kasus}", { kasus: kirim.kasus }) : tr("Terkirim")}
+                        {kirim.kasus ? `Laporan ${kirim.kasus}` : "Terkirim"}
                       </span>
                     ) : (
                       <span className="pkchip ajak">
                         <Ikon nama="pena" size={13} />
-                        {tr("Isi screening")}
+                        Isi screening
                       </span>
                     )}
                   </button>
@@ -837,14 +820,14 @@ export default function RuangKelas() {
                 <div className="bdbelumteks">
                   <p>
                     <b>{b.anak}</b>
-                    {tr(" belum punya teman pendamping ")}
-                    <span className={`pill sm ${metaStatus(statusAlasan(b.alasan)).nada}`}>{tr(b.alasan)}</span>
+                    {" belum punya teman pendamping "}
+                    <span className={`pill sm ${metaStatus(statusAlasan(b.alasan)).nada}`}>{b.alasan}</span>
                   </p>
-                  <p className="mut">{tr("Calon: {calon}. Paling lambat Jumat 13 Nov.", { calon: b.calon.join(", ") })}</p>
+                  <p className="mut">{`Calon: ${b.calon.join(", ")}. Paling lambat Jumat 13 Nov.`}</p>
                 </div>
                 <button type="button" className="btnp" onClick={() => bukaBuddy(b.anak)}>
                   <Ikon nama="tambah" size={16} />
-                  {tr("Pilih pendamping")}
+                  Pilih pendamping
                 </button>
               </div>
             );
@@ -860,22 +843,22 @@ export default function RuangKelas() {
                       {anak?.inisial}
                     </span>
                     <span className="bdorang">{p.anak}</span>
-                    <Ikon d={IKON_PASANGAN} size={16} className="bdpanah" label={tr("ditemani")} />
+                    <Ikon d={IKON_PASANGAN} size={16} className="bdpanah" label="ditemani" />
                     <span className={`pkav ${buddy?.status}`} aria-hidden="true">
                       {buddy?.inisial}
                     </span>
                     <span className="bdorang">{p.buddy}</span>
                   </span>
                   <span className="bdmeta">
-                    <span className={`pill sm ${metaStatus(statusAlasan(p.alasan)).nada}`}>{tr(p.alasan)}</span>
-                    <span>{tr("sejak {tanggal}", { tanggal: p.sejak })}</span>
-                    {p.baru && <span className="pill sm mid">{tr("Baru")}</span>}
+                    <span className={`pill sm ${metaStatus(statusAlasan(p.alasan)).nada}`}>{p.alasan}</span>
+                    <span>{`sejak ${p.sejak}`}</span>
+                    {p.baru && <span className="pill sm mid">Baru</span>}
                   </span>
                 </li>
               );
             })}
           </ul>
-          <p className="bdcatat">{tr("Pendamping menemani saat kerja kelompok dan istirahat, ditinjau bersama")} {labelBk} {tr("setelah 4 minggu.")}</p>
+          <p className="bdcatat">Pendamping menemani saat kerja kelompok dan istirahat, ditinjau bersama {labelBk} setelah 4 minggu.</p>
         </>
       );
     }
@@ -889,38 +872,39 @@ export default function RuangKelas() {
                 {l.tahap === "done" ? <Ikon nama="centang" size={14} /> : i + 1}
               </span>
               <div className="kzisi">
-                <p className="kzjudul">{tr(l.judul)}</p>
+                <p className="kzjudul">{l.judul}</p>
                 <p className="kzaspek">
-                  {l.keamanan ? tr("Keamanan diri, di luar HEART") : tr("HEART: {aspek}", { aspek: l.aspek.map((x) => tr(cariAspek(x)?.nama)).join(", ") })}
+                  {l.keamanan ? "Keamanan diri, di luar HEART" : `HEART: ${l.aspek.map((x) => cariAspek(x)?.nama).join(", ")}`}
                 </p>
                 {l.tahap === "next" && (
                   <>
-                    <p className="kzket">{tr(l.isi)}</p>
+                    <p className="kzket">{l.isi}</p>
                     <div className="kzaksi">
-                      <button type="button" className="abtn" onClick={() => toast(tr(PESAN_MATERI))}>
+                      <button type="button" className="abtn" onClick={() => toast(PESAN_MATERI)}>
                         <Ikon nama="unduh" size={15} />
-                        {tr("Unduh materi")}
+                        Unduh materi
                       </button>
                       <button type="button" className="abtn" onClick={() => selesaikanSesi(l, i + 1)}>
                         <Ikon nama="centang" size={15} />
-                        {tr("Tandai selesai")}
+                        Tandai selesai
                       </button>
                     </div>
                   </>
                 )}
               </div>
-              <span className={`pill sm ${PIL_TAHAP[l.tahap]}`}>{tr(l.waktu)}</span>
+              <span className={`pill sm ${PIL_TAHAP[l.tahap]}`}>{l.waktu}</span>
             </li>
           ))}
         </ol>
       );
     }
+
     // observasi
     return (
       <>
         <button type="button" className="abtn" style={{ alignSelf: "flex-start" }} onClick={() => bukaObs()}>
           <Ikon nama="tambah" size={16} warna="var(--sp-ungu)" />
-          {tr("Tambah catatan")}
+          Tambah catatan
         </button>
         <ul className="oblist">
           {catatanTampil.map((n) => (
@@ -940,8 +924,8 @@ export default function RuangKelas() {
                       {cariAspek(x)?.nama}
                     </span>
                   ))}
-                  {n.membaik && <span className="pill sm ok">{tr("Membaik")}</span>}
-                  {n.bk && <span className="pill sm mid">{tr("Dibahas dengan Guru BK")}</span>}
+                  {n.membaik && <span className="pill sm ok">Membaik</span>}
+                  {n.bk && <span className="pill sm mid">Dibahas dengan Guru BK</span>}
                 </p>
               </div>
             </li>
@@ -949,53 +933,54 @@ export default function RuangKelas() {
         </ul>
         {catatan.length > 3 && (
           <button type="button" className="obsemua" aria-expanded={semuaCatatan} onClick={() => setSemuaCatatan((v) => !v)}>
-            {semuaCatatan ? tr("Tampilkan 3 terbaru") : tr("Tampilkan semua ({n})", { n: catatan.length })}
+            {semuaCatatan ? "Tampilkan 3 terbaru" : `Tampilkan semua (${catatan.length})`}
           </button>
         )}
         <p className="obprivasi">
           <Ikon nama="gembok" size={14} />
-          {tr("Hanya untuk Anda, Guru BK, dan Kepala Sekolah. Orang tua menerima ringkasan dari Guru BK.")}
+          Hanya untuk Anda, Guru BK, dan Kepala Sekolah. Orang tua menerima ringkasan dari Guru BK.
         </p>
       </>
     );
   }
+
   return (
     <div className={`isi ${css.layar}`}>
       <AlurBar alur="cegah" aktif="checklist" />
 
       <section className="titlerow">
         <div>
-          <p className="eyebrow">{tr("Kelas {kelas} · {n} anak", { kelas: kodeKelas, n: ringkasKelas.total })}</p>
-          <h1 className="h1">{tr(salam)}, {namaTampil}</h1>
-          <p className="lead">{tr("Mulai dari yang perlu segera, lalu centang checklist Anda.")}</p>
+          <p className="eyebrow">{`Kelas ${kodeKelas} · ${ringkasKelas.total} anak`}</p>
+          <h1 className="h1">{salam}, {namaTampil}</h1>
+          <p className="lead">Mulai dari yang perlu segera, lalu centang checklist Anda.</p>
         </div>
         <div className="tbtns">
           <button type="button" className="ghost" onClick={() => bukaObs()}>
             <Ikon nama="pena" size={17} />
-            {tr("Catat pengamatan")}
+            Catat pengamatan
           </button>
           {belumDiisi.length > 0 && (
             <button type="button" className="btnp" onClick={() => bukaIsi(belumDiisi[0])}>
               <Ikon nama="skrining" size={17} />
-              {tr("Isi screening ({n} anak)", { n: belumDiisi.length })}
+              {`Isi screening (${belumDiisi.length} anak)`}
             </button>
           )}
         </div>
       </section>
 
       {/* ---------- 1. perlu segera ---------- */}
-      <section className="card tcard" data-bagian="segera" aria-label={tr("Perlu segera")}>
-        <KepalaKartu ikon="peringatan" nada="red" judul={tr("Perlu segera")} />
+      <section className="card tcard" data-bagian="segera" aria-label="Perlu segera">
+        <KepalaKartu ikon="peringatan" nada="red" judul="Perlu segera" />
         <ul className="sglist">
           {kasusSaya.map((c) => (
             <li key={c.id} className="sgbaris">
               <span className="sgtitik" aria-hidden="true" />
               <div className="sgisi">
-                <p className="sgjudul">{tr(c.judul)}</p>
-                <p className="sgket">{tr("Batas waktu: {waktu}", { waktu: tr(c.waktu) })}</p>
+                <p className="sgjudul">{c.judul}</p>
+                <p className="sgket">{`Batas waktu: ${c.waktu}`}</p>
               </div>
               <button type="button" className="btnp sgaksi" onClick={() => pindah("kasus", { jenis: "kasus", id: c.kasus })}>
-                {tr("Buka kasus")}
+                Buka kasus
               </button>
             </li>
           ))}
@@ -1003,11 +988,11 @@ export default function RuangKelas() {
             <li key={l.kasus} className="sgbaris">
               <span className="sgtitik" aria-hidden="true" />
               <div className="sgisi">
-                <p className="sgjudul">{tr("Laporan {kasus}: tanda bahaya dari screening {nama}", { kasus: l.kasus, nama: namaDepan(l.nama) })}</p>
-                <p className="sgket">{tr("Menunggu dicek")} {tr(labelBk)}.</p>
+                <p className="sgjudul">{`Laporan ${l.kasus}: tanda bahaya dari screening ${namaDepan(l.nama)}`}</p>
+                <p className="sgket">Menunggu dicek {labelBk}.</p>
               </div>
               <button type="button" className="abtn sgaksi" onClick={() => pindah("kasus", { jenis: "kasus", id: l.kasus })}>
-                {tr("Buka laporan")}
+                Buka laporan
                 <Ikon nama="kanan" size={15} />
               </button>
             </li>
@@ -1016,8 +1001,8 @@ export default function RuangKelas() {
             <li className="sgbaris sganakbaris">
               <span className="sgtitik" aria-hidden="true" />
               <div className="sgisi">
-                <p className="sgjudul">{tr("{n} anak berstatus Perlu Perhatian Lebih", { n: anakWaspada.length })}</p>
-                <p className="sgket">{tr("Pantau tiap hari. Ketuk nama untuk melihat ringkasannya.")}</p>
+                <p className="sgjudul">{`${anakWaspada.length} anak berstatus Perlu Perhatian Lebih`}</p>
+                <p className="sgket">Pantau tiap hari. Ketuk nama untuk melihat ringkasannya.</p>
               </div>
               <span className="sganakdaftar">
                 {anakWaspada.map((a) => (
@@ -1026,7 +1011,8 @@ export default function RuangKelas() {
                     type="button"
                     className="sganak"
                     aria-label={labelUbin(a, terkirim[a.nama], namaLaporan)}
-                    onClick={() => klikAnak(a)} >
+                    onClick={() => klikAnak(a)}
+                  >
                     <span className={`pkav ${a.status}`} aria-hidden="true">
                       {a.inisial}
                     </span>
@@ -1039,8 +1025,8 @@ export default function RuangKelas() {
             <li className="sgbaris">
               <span className="sgtitik" aria-hidden="true" />
               <div className="sgisi">
-                <p className="sgjudul">{tr("Tidak ada yang mendesak dari kelas ini")}</p>
-                <p className="sgket">{tr("Checklist dan hasil HEART kelas di bawah.")}</p>
+                <p className="sgjudul">Tidak ada yang mendesak dari kelas ini</p>
+                <p className="sgket">Checklist dan hasil HEART kelas di bawah.</p>
               </div>
             </li>
           )}
@@ -1048,17 +1034,17 @@ export default function RuangKelas() {
       </section>
 
       {/* ---------- grafik kelas: hasil HEART dan kemajuan checklist ---------- */}
-      <section className={`card tcard rkgrafik`} aria-label={tr("Kelas {kelas} sekarang", { kelas: kodeKelas })}>
+      <section className={`card tcard rkgrafik`} aria-label={`Kelas ${kodeKelas} sekarang`}>
         <div className="tophead">
-          <KepalaKartu ikon="grafik" judul={tr("Kelas {kelas} sekarang", { kelas: kodeKelas })} />
+          <KepalaKartu ikon="grafik" judul={`Kelas ${kodeKelas} sekarang`} />
           <button type="button" className="ghost sm" onClick={() => pindah("pemetaan")}>
-            {tr("Lihat hasil HEART kelas")}
+            Lihat hasil HEART kelas
             <Ikon nama="kanan" size={16} />
           </button>
         </div>
         <div className="rkgrafikisi">
           <div className="rkgrafikitem">
-            <Donat data={dataKelas} tengah={ringkasKelas.total} sub={tr("anak")} ukuran={124} tebal={15} />
+            <Donat data={dataKelas} tengah={ringkasKelas.total} sub="anak" ukuran={124} tebal={15} />
             <Legenda data={dataKelas} kolom />
           </div>
           <div className="rkgrafikitem">
@@ -1067,26 +1053,26 @@ export default function RuangKelas() {
               dari={Math.max(1, butirSaya.length)}
               ukuran={124}
               tebal={13}
-              sub={tr("checklist")}
-              label={tr("{n} dari {m} butir checklist selesai", { n: jumlahSelesai, m: butirSaya.length })}
+              sub="checklist"
+              label={`${jumlahSelesai} dari ${butirSaya.length} butir checklist selesai`}
             />
             <span className="rkgrafikteks">
-              <b>{tr("{n} dari {m} butir selesai", { n: jumlahSelesai, m: butirSaya.length })}</b>
-              <span>{tr("Checklist dievaluasi bersama Guru BK tiap 4 minggu.")}</span>
+              <b>{`${jumlahSelesai} dari ${butirSaya.length} butir selesai`}</b>
+              <span>Checklist dievaluasi bersama Guru BK tiap 4 minggu.</span>
             </span>
           </div>
         </div>
       </section>
 
       {/* ---------- 2. checklist ---------- */}
-      <section className="card tcard" data-bagian="checklist" aria-label={tr("Checklist saya")}>
+      <section className="card tcard" data-bagian="checklist" aria-label="Checklist saya">
         <div className="tophead">
-          <KepalaKartu ikon="ceklis" judul={tr("Checklist saya")} />
+          <KepalaKartu ikon="ceklis" judul="Checklist saya" />
           <span className="ckkemajuan">
             <span className="ckbar" aria-hidden="true">
               <span style={{ width: `${Math.round((jumlahSelesai / butirSaya.length) * 100)}%` }} />
             </span>
-            {tr("{n} dari {m} selesai", { n: jumlahSelesai, m: butirSaya.length })}
+            {`${jumlahSelesai} dari ${butirSaya.length} selesai`}
           </span>
         </div>
         {KELOMPOK_CHECKLIST.map((k) => {
@@ -1104,10 +1090,10 @@ export default function RuangKelas() {
                 onClick={() => setGrupTerbuka((g) => ({ ...g, [k.id]: !g[k.id] }))}
               >
                 <Ikon nama="turun" size={16} className="ckpanah" />
-                {tr(k.label)}
+                {k.label}
                 <span className="ckjml">{daftar.length}</span>
               </button>
-              <ul className="cklist" id={idDaftar} hidden={!terbuka} aria-label={tr(k.label)}>
+              <ul className="cklist" id={idDaftar} hidden={!terbuka} aria-label={k.label}>
                 {daftar.map((c) => (
                   <BarisChecklist
                     key={c.id}
@@ -1127,7 +1113,7 @@ export default function RuangKelas() {
       {/* ---------- 3. rincian kelas: menu, isi dibuka lewat klik ---------- */}
       <section className="rkrincian" aria-labelledby="rk-rincian-judul">
         <h2 className="rkjudul" id="rk-rincian-judul">
-          {tr("Kelas {kelas}", { kelas: kodeKelas })}
+          {`Kelas ${kodeKelas}`}
         </h2>
         <ul className="rkmenu">
           {menuRincian.map((m) => {
@@ -1139,14 +1125,15 @@ export default function RuangKelas() {
                   className={`rkubin${aktif ? " on" : ""}`}
                   aria-expanded={aktif}
                   aria-controls="rk-rincian-isi"
-                  onClick={() => setRincian(aktif ? null : m.id)} >
+                  onClick={() => setRincian(aktif ? null : m.id)}
+                >
                   <span className="tile p" aria-hidden="true">
                     <Ikon nama={m.ikon} d={m.d} size={19} />
                   </span>
                   <span className="rkteks">
                     <span className="rknama">
                       {m.judul}
-                      {m.tanda && <span className="rktanda" aria-label={"perlu tindakan"} role="img" />}
+                      {m.tanda && <span className="rktanda" aria-label="perlu tindakan" role="img" />}
                     </span>
                     <span className="rkket">{m.ket}</span>
                   </span>
@@ -1197,7 +1184,7 @@ export default function RuangKelas() {
           onRaka={() => bukaLaporanAnak(cariAnak(laci.nama), "hasil")}
           onLaporan={() => bukaLaporanAnak(cariAnak(laci.nama), "hasil")}
           onTutup={tutupLaci}
-          labelKelas={tr("Kelas {kelas} · {nama}", { kelas: kodeKelas, nama: namaTampil })}
+          labelKelas={`Kelas ${kodeKelas} · ${namaTampil}`}
           modeDemo={!live}
         />
       )}

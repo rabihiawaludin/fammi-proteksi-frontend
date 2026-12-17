@@ -5,7 +5,6 @@ import { PEMILIK } from "./tindakLanjut";
 import Kalender from "./Kalender";
 import { iso, labelTanggal } from "./tanggal";
 import s from "./formTindakLanjut.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 const SIAPA = ["walas", "bk", "ortu", "piket"];
 const KAPAN = ["Hari ini", "Minggu ini", "Pilih tanggal"];
@@ -56,55 +55,56 @@ export default function FormTindakLanjut({ anak, aspekAwal, oleh, onTambah, onBa
     <div className={s.form}>
       <p className={s.judulForm}>
         <Ikon nama="tambah" size={18} />
-        {tr("Tambah tindak lanjut sendiri")}
+        Tambah tindak lanjut sendiri
       </p>
       <label className={s.fld}>
-        <span>{tr("Apa yang dilakukan")}</span>
+        <span>Apa yang dilakukan</span>
         <input
           className={s.inp}
           value={judul}
-          placeholder={tr("Mis. ajak bicara 10 menit tiap Senin pagi")}
-          onChange={(e) => setJudul(e.target.value)} />
+          placeholder="Mis. ajak bicara 10 menit tiap Senin pagi"
+          onChange={(e) => setJudul(e.target.value)}
+        />
       </label>
       <div className={s.dua}>
         <label className={s.fld}>
-          <span>{tr("Untuk aspek")}</span>
+          <span>Untuk aspek</span>
           <select className={s.inp} value={aspek} onChange={(e) => setAspek(e.target.value)}>
             {HEART.map((a) => (
               <option key={a.id} value={a.id}>
-                {tr(a.nama)}
+                {a.nama}
               </option>
             ))}
           </select>
         </label>
         <label className={s.fld}>
-          <span>{tr("Siapa yang mengerjakan")}</span>
+          <span>Siapa yang mengerjakan</span>
           <select className={s.inp} value={siapa} onChange={(e) => setSiapa(e.target.value)}>
             {SIAPA.map((p) => (
               <option key={p} value={p}>
-                {`${tr(PEMILIK[p].label)}${p === "ortu" ? tr(" (masuk aplikasi orang tua)") : ""}`}
+                {`${PEMILIK[p].label}${p === "ortu" ? " (masuk aplikasi orang tua)" : ""}`}
               </option>
             ))}
           </select>
         </label>
       </div>
       <div className={s.fld}>
-        <span>{tr("Kapan")}</span>
-        <div className={s.chips} role="group" aria-label={tr("Kapan dikerjakan")}>
+        <span>Kapan</span>
+        <div className={s.chips} role="group" aria-label="Kapan dikerjakan">
           {pilihanKapan.map((k) => (
             <button key={k} type="button" className={`${s.chip} ${kapanBerlaku === k ? s.on : ""}`} aria-pressed={kapanBerlaku === k} onClick={() => setKapan(k)}>
-              {tr(k)}
+              {k}
             </button>
           ))}
         </div>
       </div>
-      {kapanBerlaku === "Pilih tanggal" && <Kalender nilai={tanggal} onPilih={setTanggal} min={iso()} label={tr("Tanggal tindak lanjut")} />}
+      {kapanBerlaku === "Pilih tanggal" && <Kalender nilai={tanggal} onPilih={setTanggal} min={iso()} label="Tanggal tindak lanjut" />}
       <div className={s.aksi}>
         <button type="button" className={s.batal} onClick={onBatal}>
-          {tr("Batal")}
+          Batal
         </button>
         <button type="button" className={s.simpan} disabled={!bisa} onClick={simpan}>
-          {tr("Tambahkan")}
+          Tambahkan
         </button>
       </div>
     </div>

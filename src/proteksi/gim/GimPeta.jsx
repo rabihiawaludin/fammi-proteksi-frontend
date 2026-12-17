@@ -14,7 +14,6 @@ import {
   tingkatTempat,
   urutanTempat,
 } from "./gimAturan";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Peta satu sekolah dari atas (kanvas 360 x 640): delapan tempat rawan perundungan dihubungkan jalan
@@ -52,7 +51,7 @@ export default function GimPeta({ state, pasangan, namaPasangan: namaPasanganPro
   const kp = pasangan && pasangan.fase === "main" && pasangan.aktif === state.aktif ? ringkasKarakter(pasangan) : null;
   const namaPasangan =
     namaPasanganProp ||
-    (pasangan?.profil === "ortu" ? tr("Ibu") : pasangan ? tr("Kirana") : "");
+    (pasangan?.profil === "ortu" ? "Ibu" : pasangan ? "Kirana" : "");
 
   return (
     <div className="gp-petasekolah" style={{ aspectRatio: `${L} / ${T}` }}>
@@ -101,7 +100,7 @@ export default function GimPeta({ state, pasangan, namaPasangan: namaPasanganPro
             className={`gp-simpul${t ? " terang" : ""}${kini ? " kini" : ""}${p.x < 150 ? " rapatkiri" : p.x > 210 ? " rapatkanan" : ""}`}
             style={{ left: persenX(p.x), top: persenY(p.y) }}
             onClick={() => onTempat(id)}
-            aria-label={tr("{nama}, {tingkat}{kini}", { nama: tr(def.nama), tingkat: tr(namaTingkat(t)), kini: kini ? tr(", tujuan kepingmu") : "" })}
+            aria-label={`${def.nama}, ${namaTingkat(t)}${kini ? ", tujuan kepingmu" : ""}`}
           >
             <span className="gp-simpulgambar">
               <GambarTempat id={id} terang={t >= 1} lebar={48} />
@@ -118,8 +117,8 @@ export default function GimPeta({ state, pasangan, namaPasangan: namaPasanganPro
               )}
             </span>
             <span className="gp-simpullabel">
-              <b>{tr(def.nama)}</b>
-              <span>{kini ? tr("Kurang {n} keping", { n: kemajuan(state, id).sisa }) : t ? tr(namaTingkat(t).replace("Perisai ", "")) : tr("Berkabut")}</span>
+              <b>{def.nama}</b>
+              <span>{kini ? `Kurang ${kemajuan(state, id).sisa} keping` : t ? namaTingkat(t).replace("Perisai ", "") : "Berkabut"}</span>
             </span>
             {kini && k.penjaga && (
               <span className={`gp-pahlawan${kiri ? " kanan" : " kiri"}`} aria-hidden="true">
@@ -141,14 +140,14 @@ export default function GimPeta({ state, pasangan, namaPasangan: namaPasanganPro
         className={`gp-simpul ujung${r.proteksi ? " terang" : ""}`}
         style={{ left: persenX(UJUNG.x), top: persenY(UJUNG.y) }}
         onClick={onUjung}
-        aria-label={r.proteksi ? tr("Sekolah PROTEKSI sudah menyala. Lihat syaratnya") : tr("Sekolah PROTEKSI, {n} dari {m} tempat aman. Lihat syaratnya", { n: r.terang, m: r.total })}
+        aria-label={r.proteksi ? "Sekolah PROTEKSI sudah menyala. Lihat syaratnya" : `Sekolah PROTEKSI, ${r.terang} dari ${r.total} tempat aman. Lihat syaratnya`}
       >
         <span className="gp-simpulgambar">
           <PerisaiSekolah skin={r.skin} bintang={r.bintang} ukuran={60} />
         </span>
         <span className="gp-simpullabel">
-          <b>{tr("Sekolah PROTEKSI")}</b>
-          <span>{r.skin === "keluarga" ? tr("Skin keluarga") : r.proteksi ? tr("Sudah menyala") : r.semuaTerang ? tr("Siswa {n}% dari 80%", { n: Math.floor((r.warga?.siswa || 0) * 100) }) : tr("{n} dari {m} aman", { n: r.terang, m: r.total })}</span>
+          <b>Sekolah PROTEKSI</b>
+          <span>{r.skin === "keluarga" ? "Skin keluarga" : r.proteksi ? "Sudah menyala" : r.semuaTerang ? `Siswa ${Math.floor((r.warga?.siswa || 0) * 100)}% dari 80%` : `${r.terang} dari ${r.total} aman`}</span>
         </span>
       </button>
     </div>
@@ -163,19 +162,19 @@ export function GimKawasan({ state, kata, onBantu, onPulang }) {
   const kw = ringkasKawasan(state);
   const ortu = p.id === "ortu";
   const daftar = [{ id: "kita" }, ...SEKOLAH_SEKITAR];
-  const tagKita = kata?.tagSekolah || (ortu ? tr("Sekolah Kirana") : tr("Sekolahmu"));
-  const kunci = kata?.kawasanKunci || (ortu ? tr("Terbuka setelah sekolah Kirana jadi Sekolah PROTEKSI.") : tr("Terbuka setelah sekolahmu jadi Sekolah PROTEKSI."));
-  const pulang = kata?.pulangSekolah || (ortu ? tr("Kembali ke sekolah Kirana") : tr("Kembali ke sekolahmu"));
+  const tagKita = kata?.tagSekolah || (ortu ? "Sekolah Kirana" : "Sekolahmu");
+  const kunci = kata?.kawasanKunci || (ortu ? "Terbuka setelah sekolah Kirana jadi Sekolah PROTEKSI." : "Terbuka setelah sekolahmu jadi Sekolah PROTEKSI.");
+  const pulang = kata?.pulangSekolah || (ortu ? "Kembali ke sekolah Kirana" : "Kembali ke sekolahmu");
 
   return (
     <div className="gp-isi">
-      <section className="gp-hero kecil" aria-label={tr("Kawasan")}>
+      <section className="gp-hero kecil" aria-label="Kawasan">
         <span className="gp-ikonpeta" aria-hidden="true">
           <Ikon nama="peta" size={22} />
         </span>
         <div className="gp-heroteks">
           <b className="gp-herojudul">{d.kawasan}</b>
-          <span>{tr("{n} dari {m} sekolah jadi Sekolah PROTEKSI", { n: kw.proteksi, m: kw.total })}</span>
+          <span>{`${kw.proteksi} dari ${kw.total} sekolah jadi Sekolah PROTEKSI`}</span>
           <span className="gp-bar kecil" aria-hidden="true">
             <span style={{ width: `${(kw.proteksi / kw.total) * 100}%` }} />
           </span>
@@ -205,16 +204,16 @@ export function GimKawasan({ state, kata, onBantu, onPulang }) {
               </span>
               <span className="gp-teks">
                 <b>{d.sekolah[s.id]}</b>
-                <span>{rs.proteksi ? tr("Sekolah PROTEKSI") : tr("{n} dari {m} tempat aman", { n: rs.terang, m: rs.total })}</span>
+                <span>{rs.proteksi ? "Sekolah PROTEKSI" : `${rs.terang} dari ${rs.total} tempat aman`}</span>
                 <span className="gp-bar kecil" aria-hidden="true">
                   <span style={{ width: `${(rs.terang / rs.total) * 100}%` }} />
                 </span>
               </span>
               {s.id === "kita" && <span className="gp-tag">{tagKita}</span>}
-              {s.id !== "kita" && aktif && <span className="gp-tag ungu">{tr("Dibantu")}</span>}
+              {s.id !== "kita" && aktif && <span className="gp-tag ungu">Dibantu</span>}
               {bisa && (
                 <button type="button" className="gp-tombol kecil" onClick={() => onBantu(s.id)}>
-                  {tr("Bantu")}
+                  Bantu
                 </button>
               )}
             </li>
@@ -226,7 +225,7 @@ export function GimKawasan({ state, kata, onBantu, onPulang }) {
           {pulang}
         </button>
       )}
-      <p className="gp-ket">{ortu ? tr("Nama sekolah di gim ini fiksi, dibuat dari daerah yang Ibu pilih.") : tr("Nama sekolah di gim ini fiksi, dibuat dari daerah yang kamu pilih.")}</p>
+      <p className="gp-ket">{ortu ? "Nama sekolah di gim ini fiksi, dibuat dari daerah yang Ibu pilih." : "Nama sekolah di gim ini fiksi, dibuat dari daerah yang kamu pilih."}</p>
     </div>
   );
 }

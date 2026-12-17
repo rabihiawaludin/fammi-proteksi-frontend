@@ -4,7 +4,6 @@ import { cariAspek } from "../bersama/heart";
 import { BilahKembali } from "./OrangTuaBagian";
 import { kelas, useFokusBerganti } from "./OrangTuaAlat";
 import { ANAK, JAWABAN_SCREENING, LAMA_SCREENING, SCREENING_ORTU } from "./orangTuaData";
-import { tr } from "../i18n/bahasa.js";
 
 /** Cadangan bila API instrumen belum siap. */
 function butirCadangan() {
@@ -65,10 +64,10 @@ export default function OrangTuaScreening({
   if (loading && !butirProp?.length) {
     return (
       <div ref={akarRef}>
-        <BilahKembali judul={tr("Screening HEART")} onKembali={onKeluar} />
+        <BilahKembali judul="Screening HEART" onKembali={onKeluar} />
         <div className="hp-pad hp-alur">
           <p className="hp-cd" data-fokus-langkah tabIndex={-1}>
-            {tr("Menyiapkan pernyataan screening…")}
+            Menyiapkan pernyataan screening…
           </p>
         </div>
       </div>
@@ -78,22 +77,22 @@ export default function OrangTuaScreening({
   if (nomor === jumlah) {
     return (
       <div ref={akarRef}>
-        <BilahKembali judul={tr("Screening HEART")} onKembali={onKeluar} />
+        <BilahKembali judul="Screening HEART" onKembali={onKeluar} />
         <div className="hp-pad hp-alur">
           <div className="hp-big">
             <span className="hp-ic hp-g hp-icbesar">
               <Ikon nama="centang" size={36} />
             </span>
             <h3 className="hp-h" tabIndex={-1} data-fokus-langkah>
-              {tr("Terima kasih, {nama}", { nama: namaOrtu })}
+              {`Terima kasih, ${namaOrtu}`}
             </h3>
-            <p className="hp-cd">{tr("Jawaban screening {nama} sudah tercatat.", { nama: namaPendek })}</p>
+            <p className="hp-cd">{`Jawaban screening ${namaPendek} sudah tercatat.`}</p>
           </div>
           <button type="button" className="hp-btnp" onClick={onLihatHasil}>
-            {tr("Lihat hasil")}
+            Lihat hasil
           </button>
           <button type="button" className="hp-ghost" onClick={onKeluar}>
-            {tr("Ke Beranda")}
+            Ke Beranda
           </button>
         </div>
       </div>
@@ -103,25 +102,21 @@ export default function OrangTuaScreening({
   if (nomor === -1) {
     return (
       <div ref={akarRef}>
-        <BilahKembali judul={tr("Screening HEART")} onKembali={onKeluar} />
+        <BilahKembali judul="Screening HEART" onKembali={onKeluar} />
         <div className="hp-pad hp-alur">
           <div className="hp-big">
             <span className="hp-ic hp-p hp-icbesar">
               <Ikon nama="hati" size={34} />
             </span>
             <h3 className="hp-h" tabIndex={-1} data-fokus-langkah>
-              {tr("Screening HEART {nama}", { nama: namaPendek })}
+              {`Screening HEART ${namaPendek}`}
             </h3>
             <p className="hp-cd">
-              {tr("{n} pernyataan, {lama}. Jawab sesuai keseharian {nama} sebulan terakhir.", {
-                n: jumlah,
-                lama: tr(LAMA_SCREENING),
-                nama: namaPendek,
-              })}
+              {`${jumlah} pernyataan, ${LAMA_SCREENING}. Jawab sesuai keseharian ${namaPendek} sebulan terakhir.`}
             </p>
           </div>
           <button type="button" className="hp-btnp" onClick={() => ke(0)} disabled={!jumlah}>
-            {tr("Mulai")}
+            Mulai
           </button>
         </div>
       </div>
@@ -136,11 +131,11 @@ export default function OrangTuaScreening({
 
   return (
     <div ref={akarRef}>
-      <BilahKembali judul={tr("Screening HEART")} onKembali={kembali} />
+      <BilahKembali judul="Screening HEART" onKembali={kembali} />
       <div className="hp-pad hp-alur">
         <div className="hp-qhead">
-          <span>{tr("{n} dari {m}", { n: nomor + 1, m: jumlah })}</span>
-          <span>{tr(aspek?.nama || butir.aspek)}</span>
+          <span>{`${nomor + 1} dari ${jumlah}`}</span>
+          <span>{aspek?.nama || butir.aspek}</span>
         </div>
         <div className="hp-prog" aria-hidden="true">
           <span style={{ width: `${Math.round(((nomor + 1) / jumlah) * 100)}%` }} />
@@ -148,7 +143,7 @@ export default function OrangTuaScreening({
         <h3 className="hp-qtext hp-pernyataan" tabIndex={-1} data-fokus-langkah key={butir.id}>
           {butir.teks}
         </h3>
-        <div className="hp-jawab" role="group" aria-label={tr("Pilih jawaban")}>
+        <div className="hp-jawab" role="group" aria-label="Pilih jawaban">
           {opsi.map((j) => (
             <button
               key={`${butir.id}-${j.skor}`}
@@ -157,7 +152,7 @@ export default function OrangTuaScreening({
               aria-pressed={jawaban[butir.id] === j.skor}
               onClick={() => jawab(j)}
             >
-              {tr(j.label)}
+              {j.label}
             </button>
           ))}
         </div>

@@ -4,7 +4,6 @@ import { Ikon, KepalaLaci, Laci } from "../komponen";
 import { ALUR } from "../bersama/alur";
 import { CHECKLIST } from "../bersama/tindakLanjut";
 import { IKON_RIWAYAT, KASUS_RAKA } from "./profilAnakData";
-import { tr } from "../i18n/bahasa.js";
 
 const K = KASUS_RAKA;
 
@@ -48,73 +47,76 @@ export function KasusAktif({ kasus = null }) {
         </span>
         <div className="ksbarisisi">
           <p className="ksjudul">
-            <span className={`pill sm ${nada}`}>{tr(tingkat)}</span>
+            <span className={`pill sm ${nada}`}>{tingkat}</span>
             <b>
-              {tr("Kasus")} {kode}: {tr(judul)}
+              Kasus {kode}: {judul}
             </b>
           </p>
-          <p className="ksket">{tr(LABEL_TAHAP[tahap] || tahap)}</p>
+          <p className="ksket">{LABEL_TAHAP[tahap] || tahap}</p>
         </div>
         <button
           type="button"
           className="ghost sm"
           onClick={() => pindah("kasus", { jenis: "kasus", id: kode })}
         >
-          {tr("Buka kasus")}
+          Buka kasus
           <Ikon nama="kanan" size={16} />
         </button>
       </div>
-    ); } return (
+    );
+  }
+
+  return (
     <div className="ksbaris">
       <span className="tile red" aria-hidden="true">
         <Ikon nama="tiket" size={19} />
       </span>
       <div className="ksbarisisi">
         <p className="ksjudul">
-          <span className="pill sm bad">{tr(K.tingkat)}</span>
+          <span className="pill sm bad">{K.tingkat}</span>
           <b>
-            {tr("Kasus")} {K.id}: {tr(K.judul)}
+            Kasus {K.id}: {K.judul}
           </b>
         </p>
         <p className="ksket">
-          {sudah ? tr("{label} sudah tercatat, tepat waktu.", { label: tr(K.sla.label) }) : `${tr(K.sla.label)}: ${tr(K.sla.sisa)} · ${tr(K.sla.batas)}`}
+          {sudah ? `${K.sla.label} sudah tercatat, tepat waktu.` : `${K.sla.label}: ${K.sla.sisa} · ${K.sla.batas}`}
         </p>
       </div>
       <button type="button" className="ghost sm" aria-haspopup="dialog" onClick={() => setLaci(true)}>
-        {tr("Lihat kasus")}
+        Lihat kasus
         <Ikon nama="kanan" size={16} />
       </button>
 
       {laci && (
-        <Laci label={tr("Kasus {id}", { id: K.id })} labelTutup={tr("Tutup kasus")} lebar={560} className="lacikasus" onTutup={() => setLaci(false)}>
+        <Laci label={`Kasus ${K.id}`} labelTutup="Tutup kasus" lebar={560} className="lacikasus" onTutup={() => setLaci(false)}>
           <KepalaLaci
             awal={
               <div className="tile red">
                 <Ikon nama="tiket" size={22} />
               </div>
             }
-            judul={tr("Kasus {id}", { id: K.id })}
-            sub={tr(K.judul)}
+            judul={`Kasus ${K.id}`}
+            sub={K.judul}
             onTutup={() => setLaci(false)}
           />
           <p className="ksjudul">
-            <span className="pill sm bad">{tr(K.tingkat)}</span>
+            <span className="pill sm bad">{K.tingkat}</span>
             <span className="ksket">
-              {tr(K.kategori)} · {tr(K.ket)}
+              {K.kategori} · {K.ket}
             </span>
           </p>
 
           <div className="kswaktu">
             {sudah ? (
               <p>
-                <b>{tr(K.sla.label)} {tr("sudah tercatat, tepat waktu.")}</b>
+                <b>{K.sla.label} sudah tercatat, tepat waktu.</b>
                 <span>{K.sla.sesudah}</span>
               </p>
             ) : (
               <>
                 <p>
                   <b>
-                    {tr(K.sla.label)}: {K.sla.sisa}
+                    {K.sla.label}: {K.sla.sisa}
                   </b>
                   <span>{K.sla.batas}</span>
                 </p>
@@ -125,7 +127,7 @@ export function KasusAktif({ kasus = null }) {
             )}
           </div>
 
-          <ol className="kstahap" aria-label={tr("Posisi kasus di alur kejadian")}>
+          <ol className="kstahap" aria-label="Posisi kasus di alur kejadian">
             {ALUR.kejadian.langkah.map((l, i) => {
               const t = K.tahap[l.id];
               const status = t?.status ?? "nanti";
@@ -136,7 +138,7 @@ export function KasusAktif({ kasus = null }) {
                     {status === "selesai" ? <Ikon nama="centang" size={13} /> : i + 1}
                   </span>
                   <span className="kstteks">
-                    <b>{tr(l.label)}</b>
+                    <b>{l.label}</b>
                     {ket && <span>{ket}</span>}
                   </span>
                 </li>
@@ -147,7 +149,7 @@ export function KasusAktif({ kasus = null }) {
 
           <div className="dacts">
             <button type="button" className="btnp" onClick={() => pindah("kasus", { jenis: "kasus", id: K.id })}>
-              {tr("Buka di layar Kasus")}
+              Buka di layar Kasus
               <Ikon nama="kanan" size={16} />
             </button>
           </div>
@@ -166,8 +168,8 @@ export function RiwayatAnak({ riwayat = [] }) {
   const daftar = Array.isArray(riwayat) ? riwayat : [];
   const terbaru = daftar[0];
   const cuplikan = terbaru
-    ? tr("{n} catatan · Terakhir {tanggal}: {teks}", { n: daftar.length, tanggal: terbaru.d, teks: tr(terbaru.t) })
-    : tr("Belum ada catatan di sesi ini.");
+    ? `${daftar.length} catatan · Terakhir ${terbaru.d}: ${terbaru.t}`
+    : "Belum ada catatan di sesi ini.";
 
   return (
     <li>
@@ -176,26 +178,26 @@ export function RiwayatAnak({ riwayat = [] }) {
           <Ikon nama="riwayat" size={19} />
         </span>
         <span className="pmteks">
-          <b>{tr("Riwayat")}</b>
+          <b>Riwayat</b>
           <span>{cuplikan}</span>
         </span>
         <Ikon nama="kanan" size={18} className="pmpanah" />
       </button>
 
       {laci && (
-        <Laci label={tr("Riwayat anak")} labelTutup={tr("Tutup riwayat")} lebar={560} className="laciriwayat" onTutup={() => setLaci(false)}>
+        <Laci label="Riwayat anak" labelTutup="Tutup riwayat" lebar={560} className="laciriwayat" onTutup={() => setLaci(false)}>
           <KepalaLaci
             awal={
               <div className="tile p">
                 <Ikon nama="riwayat" size={22} />
               </div>
             }
-            judul={tr("Riwayat")}
-            sub={daftar.length ? tr("{n} catatan, terbaru di atas.", { n: daftar.length }) : tr("Belum ada catatan.")}
+            judul="Riwayat"
+            sub={daftar.length ? `${daftar.length} catatan, terbaru di atas.` : "Belum ada catatan."}
             onTutup={() => setLaci(false)}
           />
           {daftar.length === 0 ? (
-            <p className="tlkosong">{tr("Belum ada catatan pengamatan atau tindak lanjut di sesi ini.")}</p>
+            <p className="tlkosong">Belum ada catatan pengamatan atau tindak lanjut di sesi ini.</p>
           ) : (
             <ol className="rwdaftar">
               {daftar.map((e) => (

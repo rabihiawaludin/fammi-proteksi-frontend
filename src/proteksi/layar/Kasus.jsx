@@ -65,7 +65,6 @@ import {
 import { mapKasusDariApi } from "../api/mapData";
 import { inisialNama, labelPeran } from "../bersama/persona";
 import css from "./Kasus.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 const LEBAR_LACI = 640;
 
@@ -198,7 +197,7 @@ export default function Kasus() {
         })
         .catch(() => {
           if (!hidup || diam) return;
-          toast(tr("Daftar kasus gagal dimuat. Muat ulang halaman."));
+          toast("Daftar kasus gagal dimuat. Muat ulang halaman.");
           setDaftar([]);
         })
         .finally(() => {
@@ -318,7 +317,7 @@ export default function Kasus() {
     id: s.id,
     label: (
       <>
-        {tr(s.label)} <span className="segn">{hitung(s.id)}</span>
+        {s.label} <span className="segn">{hitung(s.id)}</span>
       </>
     ),
   }));
@@ -392,7 +391,7 @@ export default function Kasus() {
     ubahKasus(kasus.id, (x) => {
       const rencana = x.rencana.map((p, j) => (j === i ? [p[0], p[1], p[2], !p[3]] : p));
       if (x.dariApi && x.apiId && apiAktif() && !modeDemo) {
-        apiUbahKasus(x.apiId, { rencana }).catch(() => toast(tr("Rencana belum tersimpan. Coba lagi.")));
+        apiUbahKasus(x.apiId, { rencana }).catch(() => toast("Rencana belum tersimpan. Coba lagi."));
       }
       return { rencana, rencanaBawaan: false };
     });
@@ -401,7 +400,7 @@ export default function Kasus() {
   function tambahCatatan() {
     const isi = catatan.trim();
     if (!isi) {
-      toast(tr("Tulis catatannya dulu"));
+      toast("Tulis catatannya dulu");
       return;
     }
     const siapa = live ? user?.name || aktorBk() : aktorBk();
@@ -434,7 +433,7 @@ export default function Kasus() {
       isi: `${c.judul}. ${aktorBk()} meminta keputusan Kepala Sekolah.`,
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: c.id } },
     });
-    toast(tr("{kode} diteruskan ke Kepala Sekolah.", { kode: c.id }));
+    toast(`${c.id} diteruskan ke Kepala Sekolah.`);
   }
 
   /** Tombol utama laci: menjalankan langkah tahap ini (aturannya di kasusData.js). */
@@ -445,7 +444,7 @@ export default function Kasus() {
     if (c.tahap === "triage") langkah = tetapkanTingkat(c, kini, tingkatKasus, jawabanKasus);
     else if (c.tahap === "tugas") {
       if (!drafKasus.utama) {
-        toast(tr("Pilih penanggung jawab utama dulu"));
+        toast("Pilih penanggung jawab utama dulu");
         return;
       }
       langkah = tugaskan(c, kini, drafKasus);
@@ -455,7 +454,7 @@ export default function Kasus() {
     if (langkah.ubah) ubahKasus(c.id, langkah.ubah, 2);
     if (langkah.notifikasi) beriTahu(langkah.notifikasi);
     if (langkah.centang) langkah.centang.forEach((id) => ubahCentang(id, true));
-    toast(tr(langkah.pesan));
+    toast(langkah.pesan);
 
     // Sinkron ke API bila kasus berasal dari server.
     if (c.dariApi && c.apiId && apiAktif()) {
@@ -483,7 +482,7 @@ export default function Kasus() {
           const mapped = mapKasusDariApi(res);
           setDaftar((semua) => semua.map((x) => (x.id === c.id ? { ...x, ...mapped, detailDimuat: true } : x)));
         })
-        .catch(() => toast(tr("Perubahan belum tersimpan. Cek koneksi lalu coba lagi.")));
+        .catch(() => toast("Perubahan belum tersimpan. Cek koneksi lalu coba lagi."));
     }
   }
 
@@ -502,7 +501,7 @@ export default function Kasus() {
 
   async function kirimLapor() {
     if (!lapor.jenis || kirimLaporSedang) {
-      if (!lapor.jenis) toast(tr("Pilih jenis kejadian dulu"));
+      if (!lapor.jenis) toast("Pilih jenis kejadian dulu");
       return;
     }
 
@@ -540,10 +539,10 @@ export default function Kasus() {
           isi: `${baru.kategori}, kelas ${baru.kelas}. Menunggu dicek.`,
           tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: baru.id } },
         });
-        toast(tr("Laporan {kode} terkirim.", { kode: baru.id }));
+        toast(`Laporan ${baru.id} terkirim.`);
         return;
       } catch (err) {
-        toast(err.message || tr("Laporan belum terkirim. Cek koneksi lalu coba lagi."));
+        toast(err.message || "Laporan belum terkirim. Cek koneksi lalu coba lagi.");
       } finally {
         setKirimLaporSedang(false);
       }
@@ -568,34 +567,37 @@ export default function Kasus() {
       isi: `${baru.kategori}, kelas ${baru.kelas}. Usulan tingkat ${baru.tingkat}, menunggu dicek.`,
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id } },
     });
-    toast(tr("Laporan {kode} masuk, menunggu cek awal.", { kode: id }));
+    toast(`Laporan ${id} masuk, menunggu cek awal.`);
   }
 
   if (memuat) {
     return (
       <div className={`isi ${css.layar}`}>
-        <MuatLayar judul={tr("Kasus")} lead={tr("Memuat daftar kasus...")} baris={5} />
+        <MuatLayar judul="Kasus" lead="Memuat daftar kasus..." baris={5} />
       </div>
-    ); } return (
+    );
+  }
+
+  return (
     <div className={`isi ${css.layar}`}>
       <AlurBar alur="kejadian" aktif={aktifAlur} hitung={hitungAlur} onLangkah={pilihLangkah} />
 
       <section className="titlerow">
         <div>
-          <h1 className="h1">{tr("Kasus")}</h1>
+          <h1 className="h1">Kasus</h1>
           <p className="lead">
-            {tr("Kasus mendesak di atas; klik satu kasus untuk detailnya.")}
+            Kasus mendesak di atas; klik satu kasus untuk detailnya.
           </p>
         </div>
         <div className="tbtns">
           <button type="button" className="ghost" onClick={() => setLaci("aturan")}>
             <Ikon nama="jam" size={18} />
-            {tr("Lihat aturan batas waktu")}
+            Lihat aturan batas waktu
           </button>
           {bolehLapor(peran) && (
             <button type="button" className="btnp" onClick={bukaLapor}>
               <Ikon nama="tambah" size={18} />
-              {tr("Lapor kejadian")}
+              Lapor kejadian
             </button>
           )}
         </div>
@@ -604,9 +606,9 @@ export default function Kasus() {
       <section className="sgsek" aria-labelledby="kasus-segera" data-bagian="segera">
         <div className="sgh">
           <h2 className="sgj" id="kasus-segera">
-            {tr("Perlu tindakan sekarang")} <span className="sgn">{segera.length}</span>
+            Perlu tindakan sekarang <span className="sgn">{segera.length}</span>
           </h2>
-          <span className="jamsla">{tr("Per")} {tr(waktuLengkap(kini))}</span>
+          <span className="jamsla">Per {waktuLengkap(kini)}</span>
         </div>
         {segera.length ? (
           <ul className="sglist">
@@ -615,16 +617,16 @@ export default function Kasus() {
             ))}
           </ul>
         ) : (
-          <p className="reco ok">{tr("Tidak ada kasus mendesak. Semua masih dalam batas waktu.")}</p>
+          <p className="reco ok">Tidak ada kasus mendesak. Semua masih dalam batas waktu.</p>
         )}
       </section>
 
       <section className="card tcard" aria-labelledby="kasus-gambaran">
         <div className="tophead">
           <h2 className="ctitle" id="kasus-gambaran">
-            {tr("Gambaran kasus aktif")}
+            Gambaran kasus aktif
           </h2>
-          <span className="lipk">{tr("Klik baris untuk menyaring daftar")}</span>
+          <span className="lipk">Klik baris untuk menyaring daftar</span>
         </div>
         <GrafikKasus daftar={daftar} onTahap={pilihSaring} terpilih={saring} />
       </section>
@@ -632,9 +634,9 @@ export default function Kasus() {
       <section className="card tcard" data-bagian="antrean" aria-labelledby="kasus-daftar">
         <div className="tophead">
           <h2 className="ctitle" id="kasus-daftar">
-            {tr("Daftar kasus")}
+            Daftar kasus
           </h2>
-          <Segmen label={tr("Saring kasus menurut tahap")} pilihan={pilihanSegmen} nilai={saring} onPilih={pilihSaring} />
+          <Segmen label="Saring kasus menurut tahap" pilihan={pilihanSegmen} nilai={saring} onPilih={pilihSaring} />
         </div>
         {baris.length ? (
           <ul className="klist">
@@ -643,13 +645,13 @@ export default function Kasus() {
             ))}
           </ul>
         ) : (
-          <p className="empty">{tr("Tidak ada kasus di tahap ini.")}</p>
+          <p className="empty">Tidak ada kasus di tahap ini.</p>
         )}
         {tampilSelesai && selesai.length > 0 && (
           <details className="lipat" open={bukaSelesai} onToggle={(e) => setBukaSelesai(e.currentTarget.open)}>
             <summary>
-              <span>{tr("Sudah selesai")}</span>
-              <span className="lipk">{selesai.length} {tr("kasus")}</span>
+              <span>Sudah selesai</span>
+              <span className="lipk">{selesai.length} kasus</span>
               <Ikon nama="kanan" size={16} className="lipv" />
             </summary>
             <ul className="klist">
@@ -662,7 +664,7 @@ export default function Kasus() {
       </section>
 
       {laci === "kasus" && (
-        <Laci label={tr("Detail kasus {id}", { id: kasus.id })} labelTutup={tr("Tutup detail kasus")} lebar={LEBAR_LACI} onTutup={tutupLaci}>
+        <Laci label={`Detail kasus ${kasus.id}`} labelTutup="Tutup detail kasus" lebar={LEBAR_LACI} onTutup={tutupLaci}>
           <DetailKasus
             kasus={kasus}
             kini={kini}
@@ -690,7 +692,7 @@ export default function Kasus() {
         </Laci>
       )}
       {laci === "lapor" && (
-        <Laci label={tr("Lapor kejadian")} labelTutup={tr("Tutup formulir laporan")} lebar={LEBAR_LACI} onTutup={tutupLaci}>
+        <Laci label="Lapor kejadian" labelTutup="Tutup formulir laporan" lebar={LEBAR_LACI} onTutup={tutupLaci}>
           <FormLapor
             lapor={lapor}
             kini={kini}
@@ -707,8 +709,8 @@ export default function Kasus() {
         </Laci>
       )}
       {laci === "aturan" && (
-        <Laci label={tr("Aturan batas waktu")} labelTutup={tr("Tutup aturan batas waktu")} lebar={LEBAR_LACI} onTutup={tutupLaci}>
-          <AturanBatas onAtur={() => toast(tr("Pengaturan acuan sekolah dibuka di jendela terpisah"))} onTutup={tutupLaci} />
+        <Laci label="Aturan batas waktu" labelTutup="Tutup aturan batas waktu" lebar={LEBAR_LACI} onTutup={tutupLaci}>
+          <AturanBatas onAtur={() => toast("Pengaturan acuan sekolah dibuka di jendela terpisah")} onTutup={tutupLaci} />
         </Laci>
       )}
     </div>
@@ -719,9 +721,9 @@ export default function Kasus() {
 function PilTingkat({ tingkat, usul }) {
   const nilai = tingkat || "Sedang";
   return (
-    <span className={`${PIL_TINGKAT[nilai] || "pill sm"}${usul ? " usul" : ""}`} title={usul ? tr("Usulan pelapor, belum ditetapkan") : undefined}>
-      {tr(nilai)}
-      {usul && <span className="sr"> {tr("(usulan)")}</span>}
+    <span className={`${PIL_TINGKAT[nilai] || "pill sm"}${usul ? " usul" : ""}`} title={usul ? "Usulan pelapor, belum ditetapkan" : undefined}>
+      {nilai}
+      {usul && <span className="sr"> (usulan)</span>}
     </span>
   );
 }
@@ -736,14 +738,14 @@ function KartuSegera({ kasus: c, sla, onBuka }) {
       <span className="sgtop">
         <PilTingkat tingkat={tingkatTampil} usul={c.tahap === "triage" || !c.tingkat} />
         <span className="sgid">{c.id}</span>
-        <span className="sgthp">{tr(TAHAP[c.tahap].label)}</span>
+        <span className="sgthp">{TAHAP[c.tahap].label}</span>
       </span>
-      <b className="sgjud">{tr(c.judul)}</b>
+      <b className="sgjud">{c.judul}</b>
       <span className="sgsla">
-        {tr(sla.nama)} · <b className={sla.telat ? "r" : undefined}>{tr(sla.label)}</b>
+        {sla.nama} · <b className={sla.telat ? "r" : undefined}>{sla.label}</b>
       </span>
-      <button type="button" className="btnp sgbtn" aria-label={`${tr(aksi.segera)} ${c.id}`} onClick={() => onBuka(c.id)}>
-        {tr(aksi.segera)}
+      <button type="button" className="btnp sgbtn" aria-label={`${aksi.segera} ${c.id}`} onClick={() => onBuka(c.id)}>
+        {aksi.segera}
         <Ikon nama="kanan" size={16} />
       </button>
     </li>
@@ -759,7 +761,7 @@ function BarisKasus({ kasus: c, sla, onBuka }) {
         <span className="kid">{c.id}</span>
         <span className="kjud">
           {c.terbatas && <Ikon nama="gembok" size={13} warna="var(--sp-tinta-2)" />}
-          <span className="kjt">{tr(c.judul)}</span>
+          <span className="kjt">{c.judul}</span>
         </span>
         <span className="kmeta">
           <span className="ktk">
@@ -769,11 +771,11 @@ function BarisKasus({ kasus: c, sla, onBuka }) {
             <span className="thn" aria-hidden="true">
               {tahap.no ?? <Ikon nama="centang" size={12} />}
             </span>
-            {tr(tahap.label)}
+            {tahap.label}
           </span>
           <span className="ksla">
-            <span className={`${sla.pil} tg`} title={tr(sla.nama)}>
-              {tr(sla.label)}
+            <span className={`${sla.pil} tg`} title={sla.nama}>
+              {sla.label}
             </span>
           </span>
         </span>
@@ -814,7 +816,7 @@ function PilihanJawaban({ pertanyaan, nilai, onPilih }) {
             aria-pressed={aktif}
             onClick={() => onPilih(j)}
           >
-            {tr(label)}
+            {label}
           </button>
         );
       })}
@@ -825,8 +827,9 @@ function PilihanJawaban({ pertanyaan, nilai, onPilih }) {
 /** Alur lima langkah satu kasus: langkah yang sudah lewat bercentang dengan waktunya. */
 function AlurKasus({ kasus: c }) {
   const langkah = ALUR.kejadian.langkah;
-  const aktif = c.tahap === "selesai" ? langkah.length : langkah.findIndex((l) => l.id === c.tahap); return (
-    <ol className="alurk" aria-label={tr("Alur kasus {id}", { id: c.id })}>
+  const aktif = c.tahap === "selesai" ? langkah.length : langkah.findIndex((l) => l.id === c.tahap);
+  return (
+    <ol className="alurk" aria-label={`Alur kasus ${c.id}`}>
       {langkah.map((l, i) => {
         const lewat = i < aktif;
         const sekarang = i === aktif;
@@ -836,10 +839,10 @@ function AlurKasus({ kasus: c }) {
               {lewat ? <Ikon nama="centang" size={13} /> : i + 1}
             </span>
             <span className="akl">
-              {tr(l.label)}
-              {lewat && <span className="sr">{tr(", selesai")}</span>}
+              {l.label}
+              {lewat && <span className="sr">, selesai</span>}
             </span>{" "}
-            <span className="akw">{lewat ? tr(c.waktu?.[l.id] || "") : sekarang ? tr("Sekarang") : ""}</span>
+            <span className="akw">{lewat ? c.waktu?.[l.id] || "" : sekarang ? "Sekarang" : ""}</span>
           </li>
         );
       })}
@@ -855,9 +858,9 @@ function BlokTingkat({ kasus: c, jawaban, tingkat, onTingkat, onJawab }) {
     <section className="blok" aria-labelledby="kasus-tingkat">
       <div className="blokh">
         <h3 className="blokj" id="kasus-tingkat">
-          {tr("Tetapkan tingkat")}
+          Tetapkan tingkat
         </h3>
-        <span className="blokk">{tr("Batas waktu dihitung sejak laporan masuk")}</span>
+        <span className="blokk">Batas waktu dihitung sejak laporan masuk</span>
       </div>
       <div className="tkgrid" role="group" aria-labelledby="kasus-tingkat">
         {TINGKAT.map((t) => {
@@ -866,28 +869,28 @@ function BlokTingkat({ kasus: c, jawaban, tingkat, onTingkat, onJawab }) {
           return (
             <button key={t} type="button" className={`tkb${pilih ? " on" : ""}`} aria-pressed={pilih} onClick={() => onTingkat(t)}>
               <span className="tkh">
-                <span className={PIL_TINGKAT[t]}>{tr(t)}</span>
-                {t === usulan && <span className="tku">{tr("Usulan")}</span>}
+                <span className={PIL_TINGKAT[t]}>{t}</span>
+                {t === usulan && <span className="tku">Usulan</span>}
               </span>{" "}
               <span>
-                {tr("Tanggapan")} <b>{tr(a.responL)}</b>
+                Tanggapan <b>{a.responL}</b>
               </span>{" "}
               <span>
-                {tr("Rencana")} <b>{tr(a.rencanaL)}</b>
+                Rencana <b>{a.rencanaL}</b>
               </span>
             </button>
           );
         })}
       </div>
       <p className="reco info">
-        <b>{tr("Usulan")} {tr(usulan)}.</b> {tr(alasanDari(jawaban))} {tr("Penanggung jawab")} {tr(tingkat)}: {penerima}.
+        <b>Usulan {usulan}.</b> {alasanDari(jawaban)} Penanggung jawab {tingkat}: {penerima}.
       </p>
-      <p className="rule">{tr(jawaban[4] === 2 ? ATURAN_STAF : ATURAN_TEKS[tingkat])}</p>
-      <Lipat judul={tr("Periksa jawaban pelapor")} info={tr("Penilaian awal")}>
+      <p className="rule">{jawaban[4] === 2 ? ATURAN_STAF : ATURAN_TEKS[tingkat]}</p>
+      <Lipat judul="Periksa jawaban pelapor" info="Penilaian awal">
         {PERTANYAAN.map((t, i) => (
           <div key={t} className="qrow">
-            <span>{tr(t)}</span>
-            <PilihanJawaban pertanyaan={tr(t)} nilai={jawaban[i]} onPilih={(j) => onJawab(i, j)} />
+            <span>{t}</span>
+            <PilihanJawaban pertanyaan={t} nilai={jawaban[i]} onPilih={(j) => onJawab(i, j)} />
           </div>
         ))}
       </Lipat>
@@ -924,11 +927,12 @@ function DaftarTugas({ kasus: c, draf, centang, onPeran, staf = [], live = false
                 {o.inisial}
               </span>
               <span className="pjn">
-                <b>{o.nama}</b> {tr(o.peran)}
+                <b>{o.nama}</b> {o.peran}
               </span>
               {form ? (
-                <Segmen label={tr("Peran {nama}", { nama: o.nama })} pilihan={PERAN_TUGAS} nilai={st} onPilih={(p) => onPeran(id, p)} className="pjseg" /> ) : (
-                <span className={st === "utama" ? "pill sm mid" : "pill sm gray"}>{st === "utama" ? tr("Utama") : tr("Pendukung")}</span>
+                <Segmen label={`Peran ${o.nama}`} pilihan={PERAN_TUGAS} nilai={st} onPilih={(p) => onPeran(id, p)} className="pjseg" />
+              ) : (
+                <span className={st === "utama" ? "pill sm mid" : "pill sm gray"}>{st === "utama" ? "Utama" : "Pendukung"}</span>
               )}
             </li>
           );
@@ -939,9 +943,9 @@ function DaftarTugas({ kasus: c, draf, centang, onPeran, staf = [], live = false
           <p key={b.id} className="ckl">
             <Ikon nama="ceklis" size={16} />
             <span>
-              {tr("Checklist")} {PEMILIK[b.oleh]?.orang}: {tr(b.judul.replace(c.id + ": ", ""))} · {tr(b.waktu)}
+              Checklist {PEMILIK[b.oleh]?.orang}: {b.judul.replace(c.id + ": ", "")} · {b.waktu}
             </span>
-            <span className={centang[b.id] ? "pill sm ok" : "pill sm gray"}>{centang[b.id] ? tr("Dicentang") : tr("Belum dicentang")}</span>
+            <span className={centang[b.id] ? "pill sm ok" : "pill sm gray"}>{centang[b.id] ? "Dicentang" : "Belum dicentang"}</span>
           </p>
         ))}
     </>
@@ -951,14 +955,14 @@ function DaftarTugas({ kasus: c, draf, centang, onPeran, staf = [], live = false
 /** Tiga baris batas waktu: tanggapan pertama, rencana penanganan, pemantauan. */
 function BatasWaktu({ kasus: c, kini, tingkat }) {
   return (
-    <div className="slal" role="group" aria-label={tr("Batas waktu")}>
+    <div className="slal" role="group" aria-label="Batas waktu">
       {barisSla(c, kini, tingkat).map((r) => (
         <div key={r.judul} className="slarow">
           <span>
-            <b>{tr(r.judul)}</b>
-            <span className="slat">{tr(r.target)}</span>
+            <b>{r.judul}</b>
+            <span className="slat">{r.target}</span>
           </span>
-          <span className={r.pil}>{tr(r.status)}</span>
+          <span className={r.pil}>{r.status}</span>
         </div>
       ))}
     </div>
@@ -973,9 +977,9 @@ function DaftarRencana({ kasus: c, onRencana }) {
         <label key={i} className={`chk${p[3] ? " done" : ""}`}>
           <input type="checkbox" checked={p[3]} disabled={c.tahap === "selesai"} onChange={() => onRencana(i)} />
           <span>
-            <b>{tr(p[0])}</b>
+            <b>{p[0]}</b>
             <span className="mut">
-              {tr(p[1])} · {tr(p[2])}
+              {p[1]} · {p[2]}
             </span>
           </span>
         </label>
@@ -1013,21 +1017,21 @@ function PesanKasus({ apiId, kode, selesai = false }) {
   function kirim() {
     const isi = teks.trim();
     if (!isi) {
-      toast(tr("Tulis pesannya dulu"));
+      toast("Tulis pesannya dulu");
       return;
     }
     apiKirimKasusPesan(apiId, isi)
       .then((m) => {
         setDaftar((d) => [...d, m]);
         setTeks("");
-        toast(tr("Pesan terkirim ke pelapor."));
+        toast("Pesan terkirim ke pelapor.");
       })
-      .catch((err) => toast(err.message || tr("Gagal mengirim pesan")));
+      .catch((err) => toast(err.message || "Gagal mengirim pesan"));
   }
 
   return (
-    <Lipat judul={tr("Pesan ke pelapor")} info={memuat ? "…" : tr("{n} pesan", { n: daftar.length })}>
-      {daftar.length === 0 && !memuat ? <p className="rule">{tr("Belum ada pesan. Tulis untuk menghubungi pelapor.")}</p> : null}
+    <Lipat judul="Pesan ke pelapor" info={memuat ? "…" : `${daftar.length} pesan`}>
+      {daftar.length === 0 && !memuat ? <p className="rule">Belum ada pesan. Tulis untuk menghubungi pelapor.</p> : null}
       <ol className="log">
         {daftar.map((m) => (
           <li key={m.id} className="logi">
@@ -1039,12 +1043,12 @@ function PesanKasus({ apiId, kode, selesai = false }) {
       {!selesai && (
         <div className="noteform">
           <label className="sr" htmlFor={`kasus-pesan-${kode}`}>
-            {tr("Pesan baru")}
+            Pesan baru
           </label>
           <input
             id={`kasus-pesan-${kode}`}
             className="inp"
-            placeholder={tr("Tulis pesan ke pelapor")}
+            placeholder="Tulis pesan ke pelapor"
             value={teks}
             onChange={(e) => setTeks(e.target.value)}
             onKeyDown={(e) => {
@@ -1055,7 +1059,7 @@ function PesanKasus({ apiId, kode, selesai = false }) {
             }}
           />
           <button type="button" className="ghost" onClick={kirim}>
-            {tr("Kirim")}
+            Kirim
           </button>
         </div>
       )}
@@ -1095,7 +1099,7 @@ function DetailKasus({
   const triage = c.tahap === "triage";
   const aksi = aksiTahap(c);
   const nSelesai = c.rencana.filter((p) => p[3]).length;
-  const infoRencana = tr("{n} dari {m} selesai", { n: nSelesai, m: c.rencana.length });
+  const infoRencana = `${nSelesai} dari ${c.rencana.length} selesai`;
   const adaRencana = ["tangani", "pantau", "selesai"].includes(c.tahap) && c.rencana.length > 0;
   // Kepala Sekolah / wakil tidak meneruskan ke diri sendiri.
   const sudahKepsek = peran === "kepsek";
@@ -1115,23 +1119,23 @@ function DetailKasus({
           <div className="dtags">
             <span className="pill sm gray">{c.id}</span>
             <PilTingkat tingkat={tingkat} usul={triage} />
-            <span className="pill sm gray">{tr(TAHAP[c.tahap].label)}</span>
-            {c.dariSkrining && <span className="pill sm mid">{tr("Dari screening HEART")}</span>}
-            {c.eskalasi && <span className="pill sm bad">{tr("Diteruskan ke Kepala Sekolah")}</span>}
+            <span className="pill sm gray">{TAHAP[c.tahap].label}</span>
+            {c.dariSkrining && <span className="pill sm mid">Dari screening HEART</span>}
+            {c.eskalasi && <span className="pill sm bad">Diteruskan ke Kepala Sekolah</span>}
           </div>
-          <h2 className="dtitle">{tr(c.judul)}</h2>
-          <p className="dsub">{c.terbatas ? tr("Detail kasus disembunyikan untuk peran Anda.") : tr(c.uraian)}</p>
+          <h2 className="dtitle">{c.judul}</h2>
+          <p className="dsub">{c.terbatas ? "Detail kasus disembunyikan untuk peran Anda." : c.uraian}</p>
           {c.dariSkrining && (
             <p className="skrl">
               <Ikon nama="skrining" size={15} />
-              {tr("Dibuat dari tanda bahaya di screening HEART.")}
+              Dibuat dari tanda bahaya di screening HEART.
               <button type="button" className="lnk" onClick={onSkrining}>
-                {tr("Buka screening")}
+                Buka screening
               </button>
             </p>
           )}
         </div>
-        <button type="button" className="xbtn" aria-label={tr("Tutup")} onClick={onTutup}>
+        <button type="button" className="xbtn" aria-label="Tutup" onClick={onTutup}>
           <Ikon nama="tutup" size={18} />
         </button>
       </div>
@@ -1139,16 +1143,16 @@ function DetailKasus({
       {!c.terbatas && (
         <dl className="dmeta">
           <div>
-            <dt>{tr("Anak")}</dt>
+            <dt>Anak</dt>
             <dd>{c.anak + (c.kelas ? " · " + c.kelas : "")}</dd>
           </div>
           <div>
-            <dt>{tr("Masuk")}</dt>
-            <dd>{c.masuk != null ? tr(waktuLengkap(c.masuk)) : tr(c.masukLabel)}</dd>
+            <dt>Masuk</dt>
+            <dd>{c.masuk != null ? waktuLengkap(c.masuk) : c.masukLabel}</dd>
           </div>
           <div>
-            <dt>{tr("Penanggung jawab")}</dt>
-            <dd>{utama ? utama.nama : tr("Belum ditunjuk")}</dd>
+            <dt>Penanggung jawab</dt>
+            <dd>{utama ? utama.nama : "Belum ditunjuk"}</dd>
           </div>
         </dl>
       )}
@@ -1159,7 +1163,7 @@ function DetailKasus({
         <div className="lock">
           <Ikon nama="gembok" size={22} warna="var(--sp-tinta-3)" style={{ flex: "none" }} />
           <span>
-            <b>{tr("Akses terbatas.")}</b> {tr("Terlapor staf sekolah, jadi detailnya hanya untuk Kepala Sekolah dan psikolog pendamping.")}
+            <b>Akses terbatas.</b> Terlapor staf sekolah, jadi detailnya hanya untuk Kepala Sekolah dan psikolog pendamping.
           </span>
         </div>
       ) : (
@@ -1171,12 +1175,12 @@ function DetailKasus({
             <section className="blok" aria-labelledby="kasus-tugas">
               <div className="blokh">
                 <h3 className="blokj" id="kasus-tugas">
-                  {tr("Bagi tugas")}
+                  Bagi tugas
                 </h3>
-                <span className="blokk">{tr("Satu utama, pendukung boleh lebih dari satu")}</span>
+                <span className="blokk">Satu utama, pendukung boleh lebih dari satu</span>
               </div>
               {c.tugas && !c.tugas.tetap && (
-                <p className="rule">{tr("Ditunjuk otomatis")} {tr(c.tugas.waktu)} {tr("menurut aturan")} {tr(c.tingkat)} {tr("dan sudah diberi tahu. Periksa, lalu bagi tugas.")}</p>
+                <p className="rule">Ditunjuk otomatis {c.tugas.waktu} menurut aturan {c.tingkat} dan sudah diberi tahu. Periksa, lalu bagi tugas.</p>
               )}
               <DaftarTugas kasus={c} draf={draf} centang={centang} onPeran={onPeran} staf={staf} live={live} />
             </section>
@@ -1186,7 +1190,7 @@ function DetailKasus({
             <section className="blok" aria-labelledby="kasus-rencana">
               <div className="blokh">
                 <h3 className="blokj" id="kasus-rencana">
-                  {tr("Rencana penanganan")}
+                  Rencana penanganan
                 </h3>
                 <span className="blokk">{infoRencana}</span>
               </div>
@@ -1197,12 +1201,12 @@ function DetailKasus({
           {c.tahap === "pantau" && (
             <div className="fld blok">
               <label className="flabel" htmlFor="kasus-hasil">
-                {tr("Hasil akhir")}
+                Hasil akhir
               </label>
               <select id="kasus-hasil" className="inp" value={hasil} onChange={(e) => onHasil(e.target.value)}>
                 {HASIL_AKHIR.map((h) => (
                   <option key={h.id} value={h.id}>
-                    {tr(h.label)}
+                    {h.label}
                   </option>
                 ))}
               </select>
@@ -1212,50 +1216,50 @@ function DetailKasus({
           {/* Data pendukung, dilipat. */}
           <div className="lipatan">
             {c.tugas && c.tahap !== "tugas" && (
-              <Lipat judul={tr("Penanggung jawab")} info={tr("{n} orang", { n: namaTugas(c.tugas).length })}>
+              <Lipat judul="Penanggung jawab" info={namaTugas(c.tugas).length + " orang"}>
                 <DaftarTugas kasus={c} draf={draf} centang={centang} onPeran={onPeran} staf={staf} live={live} />
               </Lipat>
             )}
-            <Lipat judul={tr("Batas waktu")} info={tr(slaKasus(c, kini).label)}>
+            <Lipat judul="Batas waktu" info={slaKasus(c, kini).label}>
               <BatasWaktu kasus={c} kini={kini} tingkat={tingkat} />
             </Lipat>
             {adaRencana && c.tahap !== "tangani" && (
-              <Lipat judul={tr("Rencana penanganan")} info={infoRencana}>
+              <Lipat judul="Rencana penanganan" info={infoRencana}>
                 <DaftarRencana kasus={c} onRencana={onRencana} />
               </Lipat>
             )}
             {!triage && (
-              <Lipat judul={tr("Penilaian awal")} info={tr("Tingkat {tingkat}", { tingkat: tr(c.tingkat) })}>
+              <Lipat judul="Penilaian awal" info={`Tingkat ${c.tingkat}`}>
                 {PERTANYAAN.map((t, i) => (
                   <div key={t} className="qrow">
-                    <span>{tr(t)}</span>
-                    <b className="qjaw">{tr(JAWABAN[c.jawaban[i]])}</b>
+                    <span>{t}</span>
+                    <b className="qjaw">{JAWABAN[c.jawaban[i]]}</b>
                   </div>
                 ))}
               </Lipat>
             )}
-            <Lipat judul={tr("Data laporan")} info={tr(c.kategori)}>
+            <Lipat judul="Data laporan" info={c.kategori}>
               <dl className="dmeta">
                 <div>
-                  <dt>{tr("Pelapor dan kanal")}</dt>
-                  <dd>{tr(c.sumber || "")}</dd>
+                  <dt>Pelapor dan kanal</dt>
+                  <dd>{c.sumber || ""}</dd>
                 </div>
                 <div>
-                  <dt>{tr("Jenis")}</dt>
-                  <dd>{tr(c.kategori)}</dd>
+                  <dt>Jenis</dt>
+                  <dd>{c.kategori}</dd>
                 </div>
               </dl>
             </Lipat>
-            <Lipat judul={tr("Catatan kejadian")} info={tr("{n} catatan", { n: c.riwayat.length })}>
+            <Lipat judul="Catatan kejadian" info={c.riwayat.length + " catatan"}>
               {c.tahap !== "selesai" && (
                 <div className="noteform">
                   <label className="sr" htmlFor="kasus-catatan">
-                    {tr("Catatan baru")}
+                    Catatan baru
                   </label>
                   <input
                     id="kasus-catatan"
                     className="inp"
-                    placeholder={tr("Tambah catatan perkembangan")}
+                    placeholder="Tambah catatan perkembangan"
                     value={catatan}
                     onChange={(e) => onCatatan(e.target.value)}
                     onKeyDown={(e) => {
@@ -1266,15 +1270,15 @@ function DetailKasus({
                     }}
                   />
                   <button type="button" className="ghost" onClick={onTambahCatatan}>
-                    {tr("Tambah")}
+                    Tambah
                   </button>
                 </div>
               )}
               <ol className="log">
                 {c.riwayat.map((l, i) => (
                   <li key={c.riwayat.length - i} className="logi">
-                    <span className="logt">{tr(l[0])}</span>
-                    <span>{tr(l[1])}</span>
+                    <span className="logt">{l[0]}</span>
+                    <span>{l[1]}</span>
                   </li>
                 ))}
               </ol>
@@ -1283,7 +1287,7 @@ function DetailKasus({
           </div>
 
           <div className="dfootbar">
-            <span className="fnote">{tr(aksi.catatan)}</span>
+            <span className="fnote">{aksi.catatan}</span>
             {bisaTeruskan && (
               <button
                 type="button"
@@ -1293,7 +1297,7 @@ function DetailKasus({
                   onTeruskan();
                 }}
               >
-                {tr("Teruskan ke Kepala Sekolah")}
+                Teruskan ke Kepala Sekolah
               </button>
             )}
             {c.tahap !== "selesai" && (
@@ -1305,7 +1309,7 @@ function DetailKasus({
                   onLanjut();
                 }}
               >
-                {triage ? `${tr(aksi.label)} ${tr(tingkat)}` : tr(aksi.label)}
+                {triage ? `${aksi.label} ${tingkat}` : aksi.label}
               </button>
             )}
           </div>
@@ -1349,23 +1353,24 @@ function FormLapor({
             <Ikon nama="lapor" size={22} />
           </div>
         }
-        judul={tr("Lapor kejadian")}
-        sub={tr("Isi yang Anda ketahui saja; identitas pelapor hanya dilihat tim penanganan.")}
+        judul="Lapor kejadian"
+        sub="Isi yang Anda ketahui saja; identitas pelapor hanya dilihat tim penanganan."
         onTutup={onTutup}
       />
 
       {tercatat ? (
         <div className="okbox" ref={hasilRef} tabIndex={-1}>
-          <b>{tr("Laporan")} {tercatat.id} {tr("tercatat")}</b>
+          <b>Laporan {tercatat.id} tercatat</b>
           <span>
-            {tr("Usulan tingkat")} {tr(tercatat.tingkat)}{tr(", menunggu dicek. Koordinator BK dan Kepala Sekolah sudah diberi tahu, batas waktu mulai berjalan.")}
+            Usulan tingkat {tercatat.tingkat}, menunggu dicek. Koordinator BK dan Kepala Sekolah sudah diberi tahu, batas waktu mulai
+            berjalan.
           </span>
           <div className="okacts">
             <button type="button" className="btnp" onClick={onBukaKasus}>
-              {tr("Buka kasus")}
+              Buka kasus
             </button>
             <button type="button" className="ghost" onClick={onTutup}>
-              {tr("Kembali ke daftar kasus")}
+              Kembali ke daftar kasus
             </button>
           </div>
         </div>
@@ -1373,12 +1378,12 @@ function FormLapor({
         <>
           <p className="reco bad lapdgr">
             <Ikon nama="peringatan" size={16} style={{ flex: "none", marginTop: 1 }} />
-            <span>{tr("Bila anak dalam bahaya saat ini, amankan anak dulu dan minta bantuan orang dewasa terdekat. Isi laporan setelah anak aman.")}</span>
+            <span>Bila anak dalam bahaya saat ini, amankan anak dulu dan minta bantuan orang dewasa terdekat. Isi laporan setelah anak aman.</span>
           </p>
 
           <div className="fld">
             <span className="flabel" id="kasus-lapor-jenis">
-              {tr("Apa yang terjadi?")}
+              Apa yang terjadi?
             </span>
             <div className="chips" role="group" aria-labelledby="kasus-lapor-jenis">
               {JENIS_KEJADIAN.map((j) => (
@@ -1389,7 +1394,7 @@ function FormLapor({
                   aria-pressed={lapor.jenis === j}
                   onClick={() => onUbah("jenis", j)}
                 >
-                  {tr(j)}
+                  {j}
                 </button>
               ))}
             </div>
@@ -1398,13 +1403,13 @@ function FormLapor({
           <div className="row2f">
             <div className="fld">
               <label className="flabel" htmlFor="kasus-lapor-nama">
-                {tr("Nama anak (boleh kosong)")}
+                Nama anak (boleh kosong)
               </label>
               <input
                 id="kasus-lapor-nama"
                 className="inp"
                 list={saranNama.length ? idSaran : undefined}
-                placeholder={saranNama[0] ? tr("Contoh: {nama}", { nama: saranNama[0] }) : tr("Nama anak")}
+                placeholder={saranNama[0] ? `Contoh: ${saranNama[0]}` : "Nama anak"}
                 value={lapor.nama}
                 onChange={(e) => onUbah("nama", e.target.value)}
               />
@@ -1418,7 +1423,7 @@ function FormLapor({
             </div>
             <div className="fld">
               <label className="flabel" htmlFor="kasus-lapor-kelas">
-                {tr("Kelas")}
+                Kelas
               </label>
               <select id="kasus-lapor-kelas" className="inp" value={lapor.kelas} onChange={(e) => onUbah("kelas", e.target.value)}>
                 {kelasOpsi.map((k) => (
@@ -1430,24 +1435,24 @@ function FormLapor({
             </div>
             <div className="fld">
               <label className="flabel" htmlFor="kasus-lapor-lokasi">
-                {tr("Di mana")}
+                Di mana
               </label>
               <select id="kasus-lapor-lokasi" className="inp" value={lapor.lokasi} onChange={(e) => onUbah("lokasi", e.target.value)}>
                 {LOKASI.map((l) => (
                   <option key={l} value={l}>
-                    {tr(l)}
+                    {l}
                   </option>
                 ))}
               </select>
             </div>
             <div className="fld">
               <label className="flabel" htmlFor="kasus-lapor-kapan">
-                {tr("Kapan")}
+                Kapan
               </label>
               <select id="kasus-lapor-kapan" className="inp" value={lapor.kapan} onChange={(e) => onUbah("kapan", e.target.value)}>
                 {WAKTU_KEJADIAN.map((w) => (
                   <option key={w} value={w}>
-                    {tr(w)}
+                    {w}
                   </option>
                 ))}
               </select>
@@ -1456,52 +1461,55 @@ function FormLapor({
 
           <div className="fld">
             <label className="flabel" htmlFor="kasus-lapor-cerita">
-              {tr("Ceritakan singkat")}
+              Ceritakan singkat
             </label>
             <textarea
               id="kasus-lapor-cerita"
               className="inp"
               rows={2}
-              placeholder={tr("Tulis yang Anda lihat atau dengar, tanpa menebak sebabnya.")}
+              placeholder="Tulis yang Anda lihat atau dengar, tanpa menebak sebabnya."
               value={lapor.cerita}
-              onChange={(e) => onUbah("cerita", e.target.value)} />
+              onChange={(e) => onUbah("cerita", e.target.value)}
+            />
           </div>
 
           <section className="blok" aria-labelledby="kasus-lapor-nilai">
             <div className="blokh">
               <h3 className="blokj" id="kasus-lapor-nilai">
-                {tr("Penilaian awal")}
+                Penilaian awal
               </h3>
-              <span className="blokk">{tr("Menentukan usulan tingkat")}</span>
+              <span className="blokk">Menentukan usulan tingkat</span>
             </div>
             <div>
               {PERTANYAAN.map((t, i) => (
                 <div key={t} className="qrow">
-                  <span>{tr(t)}</span>
-                  <PilihanJawaban pertanyaan={tr(t)} nilai={lapor.jawaban[i]} onPilih={(j) => onJawab(i, j)} />
+                  <span>{t}</span>
+                  <PilihanJawaban pertanyaan={t} nilai={lapor.jawaban[i]} onPilih={(j) => onJawab(i, j)} />
                 </div>
               ))}
             </div>
             <div className={`res ${tingkat}`} aria-live="polite">
-              <b>{tr("Usulan tingkat")} {tr(tingkat)}</b>
+              <b>Usulan tingkat {tingkat}</b>
               <span>
-                {tr("Tanggapan pertama paling lambat")} {tr(batas)}{tr(". Usulan penanggung jawab:")} {penerima}.
+                Tanggapan pertama paling lambat {batas}. Usulan penanggung jawab: {penerima}.
               </span>
             </div>
           </section>
 
           <div className="dfootbar">
-            <span className="fnote">{tr("Setelah dikirim, Koordinator BK menetapkan tingkat lalu membagi tugas.")}</span>
+            <span className="fnote">Setelah dikirim, Koordinator BK menetapkan tingkat lalu membagi tugas.</span>
             <button type="button" className="ghost" onClick={onTutup} disabled={kirimSedang}>
-              {tr("Batal")}
+              Batal
             </button>
             <button type="button" className="btnp" onClick={onKirim} disabled={kirimSedang} aria-busy={kirimSedang || undefined}>
               {kirimSedang ? (
                 <>
                   <span className="muatTitik" aria-hidden="true" />
-                  {tr("Mengirim…")}
+                  Mengirim…
                 </>
-              ) : ( tr("Kirim laporan") )}
+              ) : (
+                "Kirim laporan"
+              )}
             </button>
           </div>
         </>
@@ -1520,31 +1528,31 @@ function AturanBatas({ onAtur, onTutup }) {
             <Ikon nama="jam" size={22} />
           </div>
         }
-        judul={tr("Aturan batas waktu")}
-        sub={tr("Usulan awal, bisa diatur tiap sekolah.")}
+        judul="Aturan batas waktu"
+        sub="Usulan awal, bisa diatur tiap sekolah."
         onTutup={onTutup}
       />
       <div className="atbox">
         <table className="tbl atur">
           <thead>
             <tr>
-              <th scope="col">{tr("Tingkat")}</th>
-              <th scope="col">{tr("Contoh")}</th>
-              <th scope="col">{tr("Penanggung jawab")}</th>
-              <th scope="col">{tr("Tanggapan pertama")}</th>
-              <th scope="col">{tr("Rencana penanganan")}</th>
+              <th scope="col">Tingkat</th>
+              <th scope="col">Contoh</th>
+              <th scope="col">Penanggung jawab</th>
+              <th scope="col">Tanggapan pertama</th>
+              <th scope="col">Rencana penanganan</th>
             </tr>
           </thead>
           <tbody>
             {ATURAN_SLA.map((a) => (
               <tr key={a.tingkat}>
                 <td>
-                  <span className={PIL_TINGKAT[a.tingkat]}>{tr(a.tingkat)}</span>
+                  <span className={PIL_TINGKAT[a.tingkat]}>{a.tingkat}</span>
                 </td>
-                <td className="wrapcell">{tr(a.contoh)}</td>
-                <td className="wrapcell">{tr(a.ke)}</td>
-                <td>{tr(ATURAN[a.tingkat].responL)}</td>
-                <td>{tr(ATURAN[a.tingkat].rencanaL)}</td>
+                <td className="wrapcell">{a.contoh}</td>
+                <td className="wrapcell">{a.ke}</td>
+                <td>{ATURAN[a.tingkat].responL}</td>
+                <td>{ATURAN[a.tingkat].rencanaL}</td>
               </tr>
             ))}
           </tbody>
@@ -1552,25 +1560,25 @@ function AturanBatas({ onAtur, onTutup }) {
       </div>
       <ol className="rlist">
         {CATATAN_ATURAN.map((t) => (
-          <li key={t}>{tr(t)}</li>
+          <li key={t}>{t}</li>
         ))}
       </ol>
       <dl className="dmeta angka">
         <div>
-          <dt>{tr("Tanggapan pertama rata-rata")}</dt>
-          <dd>{tr("42 menit, semua tingkat sejak 19 Okt")}</dd>
+          <dt>Tanggapan pertama rata-rata</dt>
+          <dd>42 menit, semua tingkat sejak 19 Okt</dd>
         </div>
         <div>
-          <dt>{tr("Tepat waktu")}</dt>
-          <dd>{tr("96%, 25 dari 26 tahap")}</dd>
+          <dt>Tepat waktu</dt>
+          <dd>96%, 25 dari 26 tahap</dd>
         </div>
       </dl>
       <div className="dfootbar">
         <button type="button" className="ghost" onClick={onAtur}>
-          {tr("Atur acuan sekolah")}
+          Atur acuan sekolah
         </button>
         <button type="button" className="btnp" onClick={onTutup}>
-          {tr("Tutup")}
+          Tutup
         </button>
       </div>
     </>

@@ -1,6 +1,5 @@
 import { Ikon } from "../komponen";
 import s from "./navMelayang.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Bilah navigasi bawah yang melayang untuk aplikasi ponsel (orang tua dan remaja): kapsul putih
@@ -24,9 +23,10 @@ export default function NavMelayang({ tab, aktif, onPilih, label = "Menu aplikas
         type="button"
         className={`${s.tab} ${sekarang ? s.on : ""}`}
         aria-current={sekarang ? "page" : undefined}
-        onClick={() => onPilih(t.id)} >
+        onClick={() => onPilih(t.id)}
+      >
         <Ikon nama={t.nama} d={t.d} size={22} />
-        <span className={s.label}>{tr(t.label)}</span>
+        <span className={s.label}>{t.label}</span>
       </button>
     );
   });
@@ -34,17 +34,20 @@ export default function NavMelayang({ tab, aktif, onPilih, label = "Menu aplikas
     tombol.splice(
       posTengah,
       0,
-      <button key="tengah" type="button" className={s.tengah} onClick={tengah.onPilih} aria-label={tr("Buka {label}", { label: tr(tengah.label) })}>
+      <button key="tengah" type="button" className={s.tengah} onClick={tengah.onPilih} aria-label={`Buka ${tengah.label}`}>
         <span className={s.bulat} aria-hidden="true">
           <span className={s.kilap} />
           {tengah.ikon}
           {tengah.titik && <i className={s.titik} />}
         </span>
-        <span className={s.labelTengah}>{tr(tengah.label)}</span>
-      </button>, ); } return (
+        <span className={s.labelTengah}>{tengah.label}</span>
+      </button>,
+    );
+  }
+  return (
     <nav
       className={`${s.nav} ${nada === "remaja" ? s.remaja : ""} ${tengah ? s.adaTengah : ""}`}
-      aria-label={tr(label)}
+      aria-label={label}
       style={{ "--jumlah": tab.length + (tengah ? 1 : 0), "--aktif": slot(indeks) }}
     >
       <span className={s.penanda} aria-hidden="true" />

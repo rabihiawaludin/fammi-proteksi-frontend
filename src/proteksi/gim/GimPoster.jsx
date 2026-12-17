@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Ikon } from "../komponen";
 import { Penjaga } from "./GambarGim";
 import { isiPoster } from "./gimAturan";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Poster pencapaian "Fammi · Sekolah PROTEKSI" untuk dibagikan ke WhatsApp, Instagram, dan TikTok,
@@ -86,15 +85,15 @@ async function buatPoster(svgAvatar, isi) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#211B2E";
   ctx.font = `600 40px ${font}`;
-  ctx.fillText(`${tr(isi.karakter.nama)} · ${tr(isi.karakter.peran)}`, W / 2, 900);
+  ctx.fillText(`${isi.karakter.nama} · ${isi.karakter.peran}`, W / 2, 900);
   ctx.fillStyle = "#4F1DB8";
   ctx.font = `600 104px ${font}`;
   ctx.fillText(`Lv ${isi.level}`, W / 2, 1010);
   ctx.fillStyle = "#4A4458";
   ctx.font = `400 40px ${font}`;
-  ctx.fillText(tr(isi.gelar), W / 2, 1066);
+  ctx.fillText(isi.gelar, W / 2, 1066);
 
-  const chip = [isi.diterangi ? tr("{n} tempat diterangi", { n: isi.diterangi }) : `${isi.xp} XP`, tr("{n} lencana", { n: isi.lencana })];
+  const chip = [isi.diterangi ? `${isi.diterangi} tempat diterangi` : `${isi.xp} XP`, `${isi.lencana} lencana`];
   ctx.font = `600 32px ${font}`;
   const lebar = chip.map((t) => ctx.measureText(t).width + 64);
   let x = W / 2 - (lebar[0] + lebar[1] + 24) / 2;
@@ -177,25 +176,25 @@ export function LembarBagikan({ state, onTutup, onToast }) {
     if (app === "whatsapp") {
       window.open(`https://wa.me/?text=${encodeURIComponent(isi.caption)}`, "_blank", "noopener");
       simpan(b);
-      onToast(tr("Poster tersimpan. Lampirkan di chat WhatsApp."));
+      onToast("Poster tersimpan. Lampirkan di chat WhatsApp.");
     } else if (app === "simpan") {
       simpan(b);
-      onToast(tr("Poster tersimpan di galeri unduhan."));
+      onToast("Poster tersimpan di galeri unduhan.");
     } else {
       simpan(b);
-      onToast(tr("Poster tersimpan. Buka {app}, lalu unggah dari galeri.", { app: app === "instagram" ? tr("Instagram") : tr("TikTok") }));
+      onToast(`Poster tersimpan. Buka ${app === "instagram" ? "Instagram" : "TikTok"}, lalu unggah dari galeri.`);
     }
   }
 
   return (
     <div className="gp-lapis" onClick={onTutup}>
-      <section className="gp-laci tengah" role="dialog" aria-modal="true" aria-label={tr("Bagikan pencapaian")} onClick={(e) => e.stopPropagation()}>
+      <section className="gp-laci tengah" role="dialog" aria-modal="true" aria-label="Bagikan pencapaian" onClick={(e) => e.stopPropagation()}>
         <span className="gp-pegangan" aria-hidden="true" />
-        <h2 className="gp-judulkartu">{tr("Bagikan pencapaianmu")}</h2>
+        <h2 className="gp-judulkartu">Bagikan pencapaianmu</h2>
         <div className="gp-poster">
-          {url ? <img src={url} alt={tr("Poster Sekolah PROTEKSI: {nama} level {level}, {gelar}", { nama: tr(isi.karakter.nama), level: isi.level, gelar: tr(isi.gelar) })} /> : <span className="gp-ket">{gagal ? tr("Poster gagal dibuat. Tutup lalu coba lagi.") : tr("Menyiapkan poster...")}</span>}
+          {url ? <img src={url} alt={`Poster Sekolah PROTEKSI: ${isi.karakter.nama} level ${isi.level}, ${isi.gelar}`} /> : <span className="gp-ket">{gagal ? "Poster gagal dibuat. Tutup lalu coba lagi." : "Menyiapkan poster..."}</span>}
         </div>
-        <p className="gp-ket tengah">{tr("Tanpa nama asli dan nama sekolah. Lencana Lapor Aman tidak ikut.")}</p>
+        <p className="gp-ket tengah">Tanpa nama asli dan nama sekolah. Lencana Lapor Aman tidak ikut.</p>
         <div ref={avatar} className="gp-avatarposter" aria-hidden="true">
           <Penjaga id={isi.karakter.id} tingkat={isi.wujud} ukuran={200} ekspresi="senang" />
         </div>
@@ -206,14 +205,14 @@ export function LembarBagikan({ state, onTutup, onToast }) {
                 <span className="gp-bagikanikon">
                   <a.Ikon />
                 </span>
-                {tr(a.label)}
+                {a.label}
               </button>
             ))}
             <button type="button" className="gp-bagikan simpan" disabled={!url} onClick={() => bagikan("simpan")}>
               <span className="gp-bagikanikon">
                 <Ikon nama="unduh" size={24} />
               </span>
-              {tr("Simpan")}
+              Simpan
             </button>
           </div>
         </div>

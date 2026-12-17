@@ -4,7 +4,6 @@ import { AdeganKantin, AdeganRumah, AdeganSesudah } from "./AdeganGim";
 import { Penjaga } from "./GambarGim";
 import { BUKTI_MIN, PENJAGA } from "./gimData";
 import { kerumunanSesudah, penolongTuntas } from "./gimAturan";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Misi Penolong, satu skenario dari SKENARIO (kantin untuk remaja, rumah untuk orang tua). Pemain
@@ -37,10 +36,10 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
     const baru = { ...pilihan, [l.id]: true };
     setPilihan(baru);
     setTerakhir(l);
-    let teks = tr(sk.akibat[l.id]);
-    if (penolongTuntas(baru, sk.aturan)) teks += rumah ? tr(" Ibu sudah membantu Kirana dengan tepat.") : tr(" Kamu udah nolong Nia dengan aman.");
-    else if (!sk.aturan.wajib.every((j) => baru[j])) teks += ` ${tr(sk.petunjuk.kurangWajib)}`;
-    else teks += ` ${tr(sk.petunjuk.kurangSalahSatu)}`;
+    let teks = sk.akibat[l.id];
+    if (penolongTuntas(baru, sk.aturan)) teks += rumah ? " Ibu sudah membantu Kirana dengan tepat." : " Kamu udah nolong Nia dengan aman.";
+    else if (!sk.aturan.wajib.every((j) => baru[j])) teks += ` ${sk.petunjuk.kurangWajib}`;
+    else teks += ` ${sk.petunjuk.kurangSalahSatu}`;
     setPesan({ dari: l.penjaga, teks });
   }
 
@@ -50,36 +49,38 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
     ) : (
       <AdeganKantin pilihan={p} kerumunan={kerumunanSesudah(p)} terakhir={t} contoh={t?.contoh} />
     );
+
   const akhirKejadian = panel >= sk.kejadian.length - 1;
+
   return (
-    <div className="gp-penolong" role="dialog" aria-modal="true" aria-label={tr(sk.judul)}>
+    <div className="gp-penolong" role="dialog" aria-modal="true" aria-label={sk.judul}>
       <header className="gp-kepala">
-        <button type="button" className="gp-ikonb" onClick={onTutup} aria-label={tr("Tutup Misi Penolong")}>
+        <button type="button" className="gp-ikonb" onClick={onTutup} aria-label="Tutup Misi Penolong">
           <Ikon nama="tutup" size={20} />
         </button>
-        <b className="gp-judul">{tr(sk.judul)}</b>
+        <b className="gp-judul">{sk.judul}</b>
       </header>
 
       <div className="gp-gulir">
         {langkah === "catatan" && (
           <div className="gp-isi gp-tengah">
-            <Penjaga id="teduh" tingkat={3} ukuran={80} label={tr("Teduh")} />
-            <h2 className="gp-judulbesar">{rumah ? tr("Ibu jadi penolong pertama Kirana") : tr("Kamu jadi penolong")}</h2>
-            <p className="gp-paragraf">{rumah ? tr("Bukan menghakimi, bukan memarahi. Pilih langkah yang membuat Kirana berani cerita lagi.") : tr("Kamu nggak perlu jadi pahlawan. Pilih cara nolong yang aman.")}</p>
-            <p className="gp-catatanisi">{tr(sk.catatanIsi)}</p>
+            <Penjaga id="teduh" tingkat={3} ukuran={80} label="Teduh" />
+            <h2 className="gp-judulbesar">{rumah ? "Ibu jadi penolong pertama Kirana" : "Kamu jadi penolong"}</h2>
+            <p className="gp-paragraf">{rumah ? "Bukan menghakimi, bukan memarahi. Pilih langkah yang membuat Kirana berani cerita lagi." : "Kamu nggak perlu jadi pahlawan. Pilih cara nolong yang aman."}</p>
+            <p className="gp-catatanisi">{sk.catatanIsi}</p>
           </div>
         )}
 
         {langkah === "kejadian" && (
           <div className="gp-isi">
             <div className="gp-panggungadegan">{adegan({}, null)}</div>
-            <div className="gp-titikbaris kiri" aria-label={tr("Bagian {n} dari {m}", { n: panel + 1, m: sk.kejadian.length })}>
+            <div className="gp-titikbaris kiri" aria-label={`Bagian ${panel + 1} dari ${sk.kejadian.length}`}>
               {sk.kejadian.map((k, i) => (
                 <i key={k} className={i === panel ? "on" : ""} />
               ))}
             </div>
             <p className="gp-proloteks kiri" key={panel}>
-              {tr(sk.kejadian[panel])}
+              {sk.kejadian[panel]}
             </p>
           </div>
         )}
@@ -89,13 +90,13 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
             {/* Panggung menempel di atas saat daftar jurus digulir, jadi reaksi tiap jurus selalu terlihat. */}
             <div className="gp-panggunglekat">
             <div className="gp-panggungadegan" ref={panggung}>{adegan(pilihan, terakhir)}</div>
-            <ul className="gp-syaratmisi" aria-label={tr("Syarat misi")}>
+            <ul className="gp-syaratmisi" aria-label="Syarat misi">
               {sk.syarat.map((s) => {
                 const beres = s.ids.some((id) => pilihan[id]);
                 return (
                   <li key={s.label} className={beres ? "beres" : ""}>
                     <Ikon nama={beres ? "centang" : "jam"} size={16} />
-                    {tr(s.label)}
+                    {s.label}
                   </li>
                 );
               })}
@@ -103,18 +104,18 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
             <div className={`gp-pesan${pesan.peringatan ? " peringatan" : ""}`} aria-live="polite" key={pesan.teks}>
               <Penjaga id={pesan.dari} tingkat={3} ukuran={36} />
               <span className="gp-teks">
-                <b>{tr(PENJAGA[pesan.dari].nama)}</b>
-                <span>{tr(pesan.teks)}</span>
+                <b>{PENJAGA[pesan.dari].nama}</b>
+                <span>{pesan.teks}</span>
               </span>
             </div>
             </div>
             <div className="gp-judulbaris">
-              <h3 className="gp-bagian">{tr(sk.judulLangkah)}</h3>
-              <span className="gp-ket">{tr("{n} dipilih", { n: nPilih })}</span>
+              <h3 className="gp-bagian">{sk.judulLangkah}</h3>
+              <span className="gp-ket">{`${nPilih} dipilih`}</span>
             </div>
             <p className="gp-petunjukketuk">
               <Ikon nama="ceklis" size={16} />
-              {tr(sk.petunjukPilih)}
+              {sk.petunjukPilih}
             </p>
             <div className="gp-jurus">
               {sk.langkah.map((l) => {
@@ -123,26 +124,26 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
                   <button key={l.id} type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => pilih(l)}>
                     <Penjaga id={l.penjaga} tingkat={3} ukuran={32} />
                     <span className="gp-teks">
-                      <b>{tr(l.nama)}</b>
-                      <span>{tr(l.contoh)}</span>
+                      <b>{l.nama}</b>
+                      <span>{l.contoh}</span>
                     </span>
                     <span className="gp-pakai" aria-hidden="true">
                       {on ? <Ikon nama="centang" size={16} /> : <Ikon nama="tambah" size={16} />}
-                      {on ? tr("Dipakai") : tr("Pakai")}
+                      {on ? "Dipakai" : "Pakai"}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <h3 className="gp-bagian">{tr("Pilihan lain")}</h3>
+            <h3 className="gp-bagian">Pilihan lain</h3>
             <div className="gp-jurus lain">
               {sk.tidakAman.map((p) => (
                 <button key={p.id} type="button" onClick={() => {
-                    setPesan({ dari: "teduh", teks: tr("{alasan} Coba langkah lain.", { alasan: tr(p.alasan) }), peringatan: true });
+                    setPesan({ dari: "teduh", teks: `${p.alasan} Coba langkah lain.`, peringatan: true });
                     goyang();
                   }}>
                   <span className="gp-teks">
-                    <b>{tr(p.label)}</b>
+                    <b>{p.label}</b>
                   </span>
                   <Ikon nama="info" size={16} />
                 </button>
@@ -158,11 +159,11 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
             </div>
             <div className="gp-kutipan besar">
               <span className="gp-label">{sk.korban}</span>
-              <q>{tr(sk.suaraKorban)}</q>
+              <q>{sk.suaraKorban}</q>
             </div>
             <div className="gp-kartuputih">
-              <span className="gp-label">{tr("Belakangan")}</span>
-              <p className="gp-paragraf kiri">{tr(sk.pemulihan)}</p>
+              <span className="gp-label">Belakangan</span>
+              <p className="gp-paragraf kiri">{sk.pemulihan}</p>
             </div>
           </div>
         )}
@@ -170,7 +171,7 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
         {langkah === "refleksi" && (
           <div className="gp-isi">
             <label className="gp-judulkartu" htmlFor="gp-refleksi">
-              {tr(sk.refleksi)}
+              {sk.refleksi}
             </label>
             <textarea
               id="gp-refleksi"
@@ -178,14 +179,14 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
               rows={3}
               value={refleksi}
               onChange={(e) => setRefleksi(e.target.value)}
-              placeholder={rumah ? tr("Hanya Ibu yang bisa membaca ini.") : tr("Cuma kamu yang bisa baca.")}
+              placeholder={rumah ? "Hanya Ibu yang bisa membaca ini." : "Cuma kamu yang bisa baca."}
             />
           </div>
         )}
 
         <button type="button" className="gp-kalauterjadi" onClick={onLapor}>
           <Ikon nama="perisaiCentang" size={18} />
-          {rumah ? tr("Kalau ini terjadi pada {anak}, kabari {guru} lewat Lapor Aman", { anak: "Kirana", guru: guruBk }) : tr("Kalau ini terjadi padamu, cerita ke {guru} lewat Lapor Aman", { guru: guruBk })}
+          {rumah ? `Kalau ini terjadi pada Kirana, kabari ${guruBk} lewat Lapor Aman` : `Kalau ini terjadi padamu, cerita ke ${guruBk} lewat Lapor Aman`}
         </button>
       </div>
 
@@ -193,31 +194,31 @@ export default function GimPenolong({ skenario: sk, hadiah, onTutup, onSelesai, 
         {langkah === "catatan" && (
           <div className="gp-duatombol">
             <button type="button" className="gp-tombol lembut" onClick={onTutup}>
-              {tr("Lewati")}
+              Lewati
             </button>
             <button type="button" className="gp-tombol" onClick={() => setLangkah("kejadian")}>
-              {tr("Mulai adegan")}
+              Mulai adegan
             </button>
           </div>
         )}
         {langkah === "kejadian" && (
           <button type="button" className="gp-tombol" onClick={() => (akhirKejadian ? setLangkah("pilih") : setPanel(panel + 1))}>
-            {akhirKejadian ? (rumah ? tr("Apa yang Ibu lakukan?") : tr("Kamu lihat ini. Terus?")) : tr("Lanjut")}
+            {akhirKejadian ? (rumah ? "Apa yang Ibu lakukan?" : "Kamu lihat ini. Terus?") : "Lanjut"}
           </button>
         )}
         {langkah === "pilih" && (
           <button type="button" className="gp-tombol" disabled={!tuntas} onClick={() => setLangkah("suara")}>
-            {tuntas ? tr("Lihat hasilnya") : tr(sk.tombolLanjut)}
+            {tuntas ? "Lihat hasilnya" : sk.tombolLanjut}
           </button>
         )}
         {langkah === "suara" && (
           <button type="button" className="gp-tombol" onClick={() => setLangkah("refleksi")}>
-            {tr("Lanjut")}
+            Lanjut
           </button>
         )}
         {langkah === "refleksi" && (
           <button type="button" className="gp-tombol" disabled={refleksi.trim().length < BUKTI_MIN} onClick={onSelesai}>
-            {tr("Selesai · {hadiah}", { hadiah })}
+            {`Selesai · ${hadiah}`}
           </button>
         )}
       </footer>

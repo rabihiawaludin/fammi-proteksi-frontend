@@ -36,7 +36,6 @@ import { useHeartSchoolApi } from "../api/useHeartSchoolApi";
 import { apiAktif, apiScreeningWalas } from "../api/client";
 import { ORANG } from "../layarProteksi";
 import css from "./Skrining.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /** Objek status HEART → kode lima huruf (b/p/w) yang dipakai baris Skrining. */
 function heartKeKode(heart) {
@@ -52,7 +51,7 @@ function anakDariApiKeBaris(a) {
     studentId: a.studentId || null,
     tindak: { jenis: "belum" },
     minggu: 1,
-    catatan: tr("Pantau dan susun tindak lanjut bila perlu."),
+    catatan: "Pantau dan susun tindak lanjut bila perlu.",
   };
 }
 
@@ -76,7 +75,7 @@ const persen = (n, dari) => `${Math.round((n / dari) * 100)}%`;
  */
 export default function Skrining() {
   const { pindah, toast, beriTahu, centang, rencanaBaru, simpanRencana, tambahChecklist, modeDemo, user, peran } = useProteksi();
-  const eyebrow = tr("Alur pencegahan · Langkah {n}", { n: nomorLangkah("cegah", "skrining", peran) });
+  const eyebrow = `Alur pencegahan · Langkah ${nomorLangkah("cegah", "skrining", peran)}`;
   const [laci, setLaci] = useState(null);
   const [laciAnak, setLaciAnak] = useState(null);
   const [daftar, setDaftar] = useState("waspada");
@@ -155,9 +154,9 @@ export default function Skrining() {
     : KELAS_WALAS_BELUM;
 
   const DAFTAR = [
-    { id: "waspada", label: tr("Perlu Perhatian Lebih ({n})", { n: waspadaLive.length }) },
-    { id: "perhatian", label: tr("Perlu Diperhatikan ({n})", { n: perhatianLive.length }) },
-    { id: "tanda", label: tr("Tanda bahaya ({n})", { n: tandaLive.length }) },
+    { id: "waspada", label: `Perlu Perhatian Lebih (${waspadaLive.length})` },
+    { id: "perhatian", label: `Perlu Diperhatikan (${perhatianLive.length})` },
+    { id: "tanda", label: `Tanda bahaya (${tandaLive.length})` },
   ];
 
   function pilihDaftar(id) {
@@ -169,12 +168,12 @@ export default function Skrining() {
     if (semuaDiingatkan) return;
     setSemuaDiingatkan(true);
     const nKelas = pakaiApi ? perKelasApi.length || 1 : KELAS.length;
-    toast(tr("Pengingat WhatsApp terkirim ke {n} orang tua di {k} kelas", { n: totalLive.belumOrtu, k: nKelas }));
+    toast(`Pengingat WhatsApp terkirim ke ${totalLive.belumOrtu} orang tua di ${nKelas} kelas`);
   }
 
   function ingatkanKelas(k) {
     setDiingatkan((d) => ({ ...d, [k.kelas]: true }));
-    toast(tr("Pengingat WhatsApp terkirim ke {n} orang tua kelas {kelas}", { n: k.anak - k.ortu, kelas: k.kelas }));
+    toast(`Pengingat WhatsApp terkirim ke ${k.anak - k.ortu} orang tua kelas ${k.kelas}`);
   }
 
   function ingatkanWalas() {
@@ -193,8 +192,8 @@ export default function Skrining() {
     }
     toast(
       kelasBelumLive.length
-        ? tr("Pengingat terkirim ke {daftar}", { daftar: kelasBelumLive.map((k) => `${k.wali} (${k.kelas})`).join(", ") })
-        : tr("Tidak ada kelas yang belum lengkap"),
+        ? `Pengingat terkirim ke ${kelasBelumLive.map((k) => `${k.wali} (${k.kelas})`).join(", ")}`
+        : "Tidak ada kelas yang belum lengkap",
     );
   }
 
@@ -212,7 +211,7 @@ export default function Skrining() {
         alur: "cegah",
         judul: b.teks,
         oleh: b.oleh,
-        waktu: tr("Minggu ini"),
+        waktu: "Minggu ini",
         selesai: false,
         sumber: b.sumber || user?.name || ORANG.bk?.nama || "Guru BK",
       })),
@@ -238,13 +237,7 @@ export default function Skrining() {
       });
     }
     toast(
-      tr("Tindak lanjut {nama} tersimpan: {n} butir checklist, evaluasi {tanggal}. {wali}{ortu} diberi tahu.", {
-        nama: anak.nama,
-        n,
-        tanggal: tr(tanggal),
-        wali,
-        ortu: keOrtu ? tr(" dan orang tua") : "",
-      }),
+      `Tindak lanjut ${anak.nama} tersimpan: ${n} butir checklist, evaluasi ${tanggal}. ${wali}${keOrtu ? " dan orang tua" : ""} diberi tahu.`,
     );
   }
 
@@ -252,7 +245,7 @@ export default function Skrining() {
   const bukaRingkasan = (nama) => setLaciAnak({ jenis: "ringkasan", nama });
   const bukaTindak = (nama) => setLaciAnak({ jenis: "tindak", nama });
 
-  const aksiRingkasan = (nama) => ({ label: tr("Lihat ringkasan"), label2: nama, dialog: true, onClick: () => bukaRingkasan(nama) });
+  const aksiRingkasan = (nama) => ({ label: "Lihat ringkasan", label2: nama, dialog: true, onClick: () => bukaRingkasan(nama) });
 
   // Baris anak Waspada. Satu baris = nama, aspek yang menonjol, status tindak lanjut, satu tombol.
   function barisWaspada(a) {
@@ -269,12 +262,12 @@ export default function Skrining() {
             <span className="tlbar" aria-hidden="true">
               <span style={{ width: persen(selesaiAnak, butirAnak.length || 1) }} />
             </span>
-            <b>{tr("{n} dari {m} checklist", { n: selesaiAnak, m: butirAnak.length })}</b>
-            <span className="mut">{tr("Kasus {id}", { id: t.kasus })}</span>
+            <b>{`${selesaiAnak} dari ${butirAnak.length} checklist`}</b>
+            <span className="mut">{`Kasus ${t.kasus}`}</span>
           </>
         ),
         aksi: {
-          label: tr("Buka laporan"),
+          label: "Buka laporan",
           label2: a.nama,
           onClick: () => pindah("anak", { jenis: "gulir", id: "hasil", studentId: a.studentId || null, nama: a.nama }),
         },
@@ -285,11 +278,11 @@ export default function Skrining() {
         ...dasar,
         status: (
           <>
-            <span className="pill sm bad">{tr("Kasus {id}", { id: t.kasus })}</span>
-            <span className="mut">{`${tr(t.tingkat)} · ${t.oleh}`}</span>
+            <span className="pill sm bad">{`Kasus ${t.kasus}`}</span>
+            <span className="mut">{`${t.tingkat} · ${t.oleh}`}</span>
           </>
         ),
-        aksi: { label: tr("Buka kasus"), label2: `${t.kasus} ${a.nama}`, onClick: () => bukaKasus(t.kasus) },
+        aksi: { label: "Buka kasus", label2: `${t.kasus} ${a.nama}`, onClick: () => bukaKasus(t.kasus) },
       };
     }
     if (t.jenis === "berjalan" || baru) {
@@ -297,8 +290,8 @@ export default function Skrining() {
         ...dasar,
         status: (
           <>
-            <span className="pill sm mid">{baru ? tr("Tersimpan hari ini") : tr("Berjalan")}</span>
-            <span className="mut">{tr("evaluasi {tanggal}", { tanggal: tr(baru ? baru.evaluasi.tanggal : t.evaluasi) })}</span>
+            <span className="pill sm mid">{baru ? "Tersimpan hari ini" : "Berjalan"}</span>
+            <span className="mut">{`evaluasi ${baru ? baru.evaluasi.tanggal : t.evaluasi}`}</span>
           </>
         ),
         aksi: aksiRingkasan(a.nama),
@@ -308,19 +301,19 @@ export default function Skrining() {
       ...dasar,
       status: (
         <>
-          <span className="pill sm warn">{tr("Belum ada tindak lanjut")}</span>
-          {t.buddy ? <span className="mut">{tr("pendamping sebaya sejak {tanggal}", { tanggal: tr(t.sejak) })}</span> : null}
+          <span className="pill sm warn">Belum ada tindak lanjut</span>
+          {t.buddy ? <span className="mut">{`pendamping sebaya sejak ${t.sejak}`}</span> : null}
         </>
       ),
-      aksi: { label: tr("Susun tindak lanjut"), label2: tr("untuk {nama}", { nama: a.nama }), ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
+      aksi: { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
     };
   }
 
   function barisTanda(a) {
     const pertanyaan =
       a.butir != null && PERTANYAAN_KEAMANAN[a.butir]
-        ? tr("{tanya} (isian {sumber})", { tanya: tr(PERTANYAAN_KEAMANAN[a.butir].replace(/\.$/, "")), sumber: tr((a.sumber || "wali kelas").toLowerCase()) })
-        : tr("Tanda bahaya dari isian {sumber}", { sumber: tr((a.sumber || "wali kelas").toLowerCase()) });
+        ? `${PERTANYAAN_KEAMANAN[a.butir].replace(/\.$/, "")} (isian ${(a.sumber || "wali kelas").toLowerCase()})`
+        : `Tanda bahaya dari isian ${(a.sumber || "wali kelas").toLowerCase()}`;
     const bukaAnak = () =>
       pindah("anak", { jenis: "gulir", id: "hasil", studentId: a.studentId || null, nama: a.nama });
     return {
@@ -330,23 +323,23 @@ export default function Skrining() {
       ket: pertanyaan,
       status: a.selesai ? (
         <>
-          <span className="pill sm ok">{a.kasus ? tr("Kasus {id} selesai", { id: a.kasus }) : tr("Sudah ditangani")}</span>
-          <span className="mut">{tr(a.selesai)}</span>
+          <span className="pill sm ok">{a.kasus ? `Kasus ${a.kasus} selesai` : "Sudah ditangani"}</span>
+          <span className="mut">{a.selesai}</span>
         </>
       ) : a.kasus ? (
         <>
-          <span className="pill sm bad">{tr("Kasus {id}", { id: a.kasus })}</span>
-          <span className="mut">{`${tr(a.tingkat || "Tinggi")} · ${a.oleh || tr("Guru BK")}`}</span>
+          <span className="pill sm bad">{`Kasus ${a.kasus}`}</span>
+          <span className="mut">{`${a.tingkat || "Tinggi"} · ${a.oleh || "Guru BK"}`}</span>
         </>
       ) : (
         <>
-          <span className="pill sm bad">{tr("Tanda bahaya")}</span>
-          <span className="mut">{a.oleh || tr("Perlu dicek Guru BK")}</span>
+          <span className="pill sm bad">Tanda bahaya</span>
+          <span className="mut">{a.oleh || "Perlu dicek Guru BK"}</span>
         </>
       ),
       aksi: a.kasus
-        ? { label: tr("Buka kasus"), label2: `${a.kasus} ${a.nama}`, onClick: () => bukaKasus(a.kasus) }
-        : { label: tr("Buka laporan"), label2: a.nama, onClick: bukaAnak },
+        ? { label: "Buka kasus", label2: `${a.kasus} ${a.nama}`, onClick: () => bukaKasus(a.kasus) }
+        : { label: "Buka laporan", label2: a.nama, onClick: bukaAnak },
     };
   }
 
@@ -355,9 +348,10 @@ export default function Skrining() {
       nama: a.nama,
       kelas: a.kelas,
       heart: a.heart,
-      ket: <AspekMenonjol kode={a.heart} />, status: (
+      ket: <AspekMenonjol kode={a.heart} />,
+      status: (
         <>
-          <span className="pill sm mid">{tr("Pengamatan minggu {n} dari 4", { n: a.minggu })}</span>
+          <span className="pill sm mid">{`Pengamatan minggu ${a.minggu} dari 4`}</span>
           <span className="mut">{WALI[a.kelas]}</span>
         </>
       ),
@@ -374,11 +368,11 @@ export default function Skrining() {
       kelas: a.kelas,
       ket: (
         <>
-          <span className="pill sm crit">{tr("Tanda bahaya")}</span>
-          {tr("Kasus {id} · {oleh}", { id: a.kasus, oleh: a.oleh })}
+          <span className="pill sm crit">Tanda bahaya</span>
+          {`Kasus ${a.kasus} · ${a.oleh}`}
         </>
       ),
-      aksi: { label: tr("Buka kasus"), label2: `${a.kasus} ${a.nama}`, onClick: () => bukaKasus(a.kasus) },
+      aksi: { label: "Buka kasus", label2: `${a.kasus} ${a.nama}`, onClick: () => bukaKasus(a.kasus) },
     })),
     ...waspadaBelumLive.map((a) => {
       const baru = disusun[a.nama];
@@ -387,18 +381,18 @@ export default function Skrining() {
         kelas: a.kelas,
         ket: baru ? (
           <>
-            <span className="pill sm ok">{tr("Tersimpan")}</span>
-            {tr("evaluasi {tanggal}", { tanggal: tr(baru.evaluasi.tanggal) })}
+            <span className="pill sm ok">Tersimpan</span>
+            {`evaluasi ${baru.evaluasi.tanggal}`}
           </>
         ) : (
           <>
-            <span className="pill sm bad">{tr("Perlu Perhatian Lebih")}</span>
+            <span className="pill sm bad">Perlu Perhatian Lebih</span>
             <AspekMenonjol kode={a.heart} />
           </>
         ),
         aksi: baru
           ? aksiRingkasan(a.nama)
-          : { label: tr("Susun tindak lanjut"), label2: tr("untuk {nama}", { nama: a.nama }), ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
+          : { label: "Susun tindak lanjut", label2: `untuk ${a.nama}`, ikon: "tambah", utama: true, dialog: true, onClick: () => bukaTindak(a.nama) },
       };
     }),
   ];
@@ -419,16 +413,16 @@ export default function Skrining() {
     {
       id: "daftar",
       ikon: "kelompok",
-      judul: tr("Daftar anak"),
-      ket: tr("{a} Perlu Perhatian Lebih · {b} Perlu Diperhatikan · {c} Aman", { a: ringkasLive.waspada, b: ringkasLive.perhatian, c: ringkasLive.baik }),
+      judul: "Daftar anak",
+      ket: `${ringkasLive.waspada} Perlu Perhatian Lebih · ${ringkasLive.perhatian} Perlu Diperhatikan · ${ringkasLive.baik} Aman`,
     },
     {
       id: "sebaran",
       ikon: "hati",
-      judul: tr("Sebaran per aspek dan kelas"),
-      ket: tr("Terbanyak: {aspek}", { aspek: ASPEK_TERATAS.map((t) => tr(t.aspek.nama)).join(tr(" dan ")) }),
+      judul: "Sebaran per aspek dan kelas",
+      ket: `Terbanyak: ${ASPEK_TERATAS.map((t) => t.aspek.nama).join(" dan ")}`,
     },
-    { id: "formulir", ikon: "skrining", judul: tr("Isi formulir"), ket: tr("Versi orang tua dan wali kelas") },
+    { id: "formulir", ikon: "skrining", judul: "Isi formulir", ket: "Versi orang tua dan wali kelas" },
   ];
 
   if (live && heartApi.loading) {
@@ -437,29 +431,32 @@ export default function Skrining() {
         <AlurBar alur="cegah" aktif="skrining" />
         <MuatLayar
           eyebrow={eyebrow}
-          judul={tr("Screening HEART")}
-          lead={tr("Memuat hasil screening...")}
+          judul="Screening HEART"
+          lead="Memuat hasil screening..."
           baris={5}
         />
       </div>
-    ); } return (
+    );
+  }
+
+  return (
     <div className={`isi ${css.layar}`}>
       <AlurBar alur="cegah" aktif="skrining" />
 
       <section className="titlerow">
         <div>
           <p className="eyebrow">{eyebrow}</p>
-          <h1 className="h1">{tr("Screening HEART")}</h1>
+          <h1 className="h1">Screening HEART</h1>
           <p className="lead">
-            {tr("Orang tua dan wali kelas mengisi pernyataan yang sama untuk tiap anak.")}
+            Orang tua dan wali kelas mengisi pernyataan yang sama untuk tiap anak.
           </p>
         </div>
       </section>
 
-      <section className="card tcard" data-bagian="daftar-anak" aria-label={tr("Perlu ditangani sekarang")}>
+      <section className="card tcard" data-bagian="daftar-anak" aria-label="Perlu ditangani sekarang">
         <div className="tophead">
-          <KepalaKartu ikon="peringatan" nada="red" judul={tr("Perlu ditangani sekarang")} />
-          {sisa ? <span className="pill sm bad">{tr("{n} anak", { n: sisa })}</span> : <span className="pill sm ok">{tr("Semua sudah ditangani")}</span>}
+          <KepalaKartu ikon="peringatan" nada="red" judul="Perlu ditangani sekarang" />
+          {sisa ? <span className="pill sm bad">{`${sisa} anak`}</span> : <span className="pill sm ok">Semua sudah ditangani</span>}
         </div>
         <ul className="anaklist">
           {mendesak.map((r) => (
@@ -469,14 +466,14 @@ export default function Skrining() {
       </section>
 
       <div className="duakolom">
-        <section className="card tcard" aria-label={tr("Kemajuan screening")}>
+        <section className="card tcard" aria-label="Kemajuan screening">
           <div className="tophead">
-            <KepalaKartu ikon="baris" judul={tr("Kemajuan screening")} />
+            <KepalaKartu ikon="baris" judul="Kemajuan screening" />
             {/* Batas screening belum ada di data sekolah, jadi chip ini hanya untuk demo. */}
             {!pakaiApi && (
               <span className="pill sm warn">
                 <Ikon nama="jam" size={14} />
-                {tr("Batas Jumat, 13 Nov")}
+                Batas Jumat, 13 Nov
               </span>
             )}
           </div>
@@ -487,14 +484,15 @@ export default function Skrining() {
                 dari={Math.max(1, totalLive.anak)}
                 ukuran={108}
                 tebal={11}
-                sub={tr("ikut screening")}
-                label={tr("{n} dari {m} anak sudah ikut screening", { n: totalLive.walas, m: totalLive.anak })}
+                sub="ikut screening"
+                label={`${totalLive.walas} dari ${totalLive.anak} anak sudah ikut screening`}
               />
               <span className="cincinTeks">
-                <b>{tr("{n} dari {m} anak", { n: totalLive.walas, m: totalLive.anak })}</b>
+                <b>{`${totalLive.walas} dari ${totalLive.anak} anak`}</b>
                 <span>
                   {kelasBelumLive.length
-                    ? tr("Belum lengkap: {kelas}", { kelas: kelasBelumLive.map((k) => k.kelas).join(", ") }) : tr("Semua kelas sudah ikut")}
+                    ? `Belum lengkap: ${kelasBelumLive.map((k) => k.kelas).join(", ")}`
+                    : "Semua kelas sudah ikut"}
                 </span>
               </span>
             </div>
@@ -505,26 +503,26 @@ export default function Skrining() {
                 warna="var(--sp-jingga)"
                 ukuran={108}
                 tebal={11}
-                sub={tr("orang tua")}
-                label={tr("{n} dari {m} formulir orang tua masuk", { n: totalLive.ortu, m: totalLive.anak })}
+                sub="orang tua"
+                label={`${totalLive.ortu} dari ${totalLive.anak} formulir orang tua masuk`}
               />
               <span className="cincinTeks">
-                <b>{tr("{n} formulir orang tua", { n: totalLive.ortu })}</b>
-                <span>{semuaDiingatkan ? tr("Pengingat terkirim") : tr("{n} belum mengisi", { n: totalLive.belumOrtu })}</span>
+                <b>{`${totalLive.ortu} formulir orang tua`}</b>
+                <span>{semuaDiingatkan ? "Pengingat terkirim" : `${totalLive.belumOrtu} belum mengisi`}</span>
               </span>
             </div>
           </div>
           <button type="button" className="menub" aria-haspopup="dialog" onClick={() => setLaci("kemajuan")}>
             <span className="menut">
-              <b>{tr("Lihat per kelas")}</b>
-              <span className="mut">{tr("Kirim pengingat ke wali kelas dan orang tua")}</span>
+              <b>Lihat per kelas</b>
+              <span className="mut">Kirim pengingat ke wali kelas dan orang tua</span>
             </span>
             <Ikon nama="kanan" size={20} />
           </button>
         </section>
 
-        <section className="card tcard" aria-label={tr("Rincian hasil")}>
-          <KepalaKartu ikon="grafik" judul={tr("Rincian hasil")} />
+        <section className="card tcard" aria-label="Rincian hasil">
+          <KepalaKartu ikon="grafik" judul="Rincian hasil" />
           <ul className="menu">
             <li>
               <button type="button" className="menub" onClick={() => pindah("pemetaan")}>
@@ -532,8 +530,8 @@ export default function Skrining() {
                   <Ikon nama="grafik" size={18} />
                 </span>
                 <span className="menut">
-                  <b>{tr("Hasil HEART per kelas")}</b>
-                  <span className="mut">{tr("Ringkasan, grafik, dan rincian tiap anak")}</span>
+                  <b>Hasil HEART per kelas</b>
+                  <span className="mut">Ringkasan, grafik, dan rincian tiap anak</span>
                 </span>
                 <Ikon nama="kanan" size={20} />
               </button>
@@ -545,8 +543,8 @@ export default function Skrining() {
                     <Ikon nama={m.ikon} size={18} />
                   </span>
                   <span className="menut">
-                    <b>{tr(m.judul)}</b>
-                    <span className="mut">{tr(m.ket)}</span>
+                    <b>{m.judul}</b>
+                    <span className="mut">{m.ket}</span>
                   </span>
                   <Ikon nama="kanan" size={20} />
                 </button>
@@ -586,7 +584,7 @@ export default function Skrining() {
           pilihan={DAFTAR}
           kelompok={daftar}
           onPilih={pilihDaftar}
-          pengantar={tr(PENGANTAR[daftar])}
+          pengantar={PENGANTAR[daftar]}
           baris={barisDaftar}
           semua={semua}
           onSemua={() => setSemua((s) => !s)}

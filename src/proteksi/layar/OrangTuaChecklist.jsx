@@ -11,7 +11,6 @@ import { kodeTahap, saranUntukPernyataan, statusIndikator, teksPernyataanIndikat
 import { BarisTugas, Kemajuan, Lipat } from "./OrangTuaBagian";
 import { gabungNama, hitungSelesai } from "./OrangTuaAlat";
 import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
-import { tr } from "../i18n/bahasa.js";
 
 const PENGERJA_SEKOLAH = gabungNama([...new Set(TUGAS_SEKOLAH.map((c) => PEMILIK[c.oleh].orang))]);
 
@@ -55,8 +54,8 @@ function teksPembuka(ind, saranRow) {
 
 function tanyaPantau(aspekId, aspekNama, namaPendek) {
   const mentah = PANTAU_RAKA[aspekId]?.tanya;
-  if (mentah) return tr(String(mentah).replace(/\bRaka\b/g, namaPendek));
-  return tr("Bagaimana kondisi indikator di atas setelah Anda melakukan pendampingan {nama} di rumah?", { nama: namaPendek });
+  if (mentah) return String(mentah).replace(/\bRaka\b/g, namaPendek);
+  return `Bagaimana kondisi indikator di atas setelah Anda melakukan pendampingan ${namaPendek} di rumah?`;
 }
 
 /**
@@ -154,7 +153,7 @@ export default function OrangTuaChecklist({
           // Indikator = pernyataan master.
           teks: pernyataan || a.nama,
           // Pendampingan di rumah = pembuka master.
-          intro: pembuka || "Langkah berikut membantu dampingan {aspek} di rumah.",
+          intro: pembuka || `Langkah berikut membantu dampingan ${a.nama.toLowerCase()} di rumah.`,
           tahap: tahap.slice(0, 5),
           // Rubrik 0/1/2 dari sheet untuk opsi penilaian kembali.
           rubrik: Array.isArray(ind.rubrik) ? ind.rubrik : [],
@@ -197,10 +196,10 @@ export default function OrangTuaChecklist({
             <Perisai tingkat={2} ukuran={28} />
           </span>
           <span className="hp-fleks">
-            <span className="hp-tagmisi">{tr("Misi Dunia Proteksi")}</span>
-            <b>{sisaDunia ? tr("{n} misi sekolah minggu ini", { n: sisaDunia }) : tr("Misi Dunia Proteksi minggu ini selesai")}</b>
+            <span className="hp-tagmisi">Misi Dunia Proteksi</span>
+            <b>{sisaDunia ? `${sisaDunia} misi sekolah minggu ini` : "Misi Dunia Proteksi minggu ini selesai"}</b>
             <span className="hp-cd">
-              {tr("+2 keping per butir, bonus +5 bila semua selesai. Checklist di bawah untuk dampingan")} {namaPendek} {tr("di rumah.")}
+              +2 keping per butir, bonus +5 bila semua selesai. Checklist di bawah untuk dampingan {namaPendek} di rumah.
             </span>
           </span>
           <Ikon nama="kanan" size={20} />
@@ -208,13 +207,14 @@ export default function OrangTuaChecklist({
       )}
 
       {kartuIndikator.length === 0 ? (
-        <section className="hp-card" aria-label={tr("Checklist rumah")}>
+        <section className="hp-card" aria-label="Checklist rumah">
           <p className="hp-cd">
-            {tr("Belum ada indikator yang perlu dampingan di rumah")}
-            {laporan?.dariApi ? tr(" dari hasil screening.") : tr(". Hasil screening anak belum tersedia.")}
+            Belum ada indikator yang perlu dampingan di rumah
+            {laporan?.dariApi ? " dari hasil screening." : ". Hasil screening anak belum tersedia."}
           </p>
         </section>
-      ) : ( kartuIndikator.map((k) => (
+      ) : (
+        kartuIndikator.map((k) => (
           <KartuIndikatorRumah
             key={k.key}
             kartu={k}
@@ -237,12 +237,14 @@ export default function OrangTuaChecklist({
                 tanya={tanyaPantau(a.id, a.nama, namaPendek)}
                 riwayat={pantau[a.id]}
                 sudahCek={sudahCek[a.id]}
-                onJawab={(j) => onJawabPantau(a.id, j)} /> ))}
+                onJawab={(j) => onJawabPantau(a.id, j)}
+              />
+            ))}
         </>
       ) : null}
 
-      <Lipat judul={tr("Tugas sekolah: {n} dari {m} selesai", { n: nSekolah, m: tugasSekolah.length })} ket={tr("Oleh {oleh}. Dievaluasi {tanggal}.", { oleh: PENGERJA_SEKOLAH, tanggal: EVALUASI })}>
-        <Kemajuan n={nSekolah} m={tugasSekolah.length} label={tr("Kemajuan tugas sekolah")} />
+      <Lipat judul={`Tugas sekolah: ${nSekolah} dari ${tugasSekolah.length} selesai`} ket={`Oleh ${PENGERJA_SEKOLAH}. Dievaluasi ${EVALUASI}.`}>
+        <Kemajuan n={nSekolah} m={tugasSekolah.length} label="Kemajuan tugas sekolah" />
         <ul className="hp-tugaslist">
           {sekolah.map((c) => (
             <BarisTugas key={c.id} butir={c} selesai={Boolean(centang[c.id])} />
@@ -251,7 +253,7 @@ export default function OrangTuaChecklist({
       </Lipat>
 
       {aspekAman.length > 0 && (
-        <Lipat judul={tr("Kenapa yang Aman tetap dijaga")} ket={aspekAman.map((a) => tr(a.nama)).join(", ")}>
+        <Lipat judul="Kenapa yang Aman tetap dijaga" ket={aspekAman.map((a) => a.nama).join(", ")}>
           <ul className="hp-pertahankan">
             {aspekAman.map((a) => (
               <li key={a.id}>
@@ -259,8 +261,8 @@ export default function OrangTuaChecklist({
                   {a.kode}
                 </span>
                 <span className="hp-fleks">
-                  <b>{tr(a.nama)}</b>
-                  <span>{tr(MANFAAT[a.id])}</span>
+                  <b>{a.nama}</b>
+                  <span>{MANFAAT[a.id]}</span>
                 </span>
               </li>
             ))}
@@ -274,17 +276,21 @@ export default function OrangTuaChecklist({
 /** Kartu Indikator + Pendampingan di Rumah (Figma). */
 function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan }) {
   const n = kartu.tahap.length;
-  const nSelesai = kartu.tahap.filter((t) => centang[t.id]).length; const semuaSelesai = n > 0 && nSelesai === n; const bisaCatatan = semuaSelesai && !sudahCek; return (
-    <section className="hp-card hp-kartuind" aria-label={tr("Indikator {aspek}", { aspek: tr(kartu.aspekNama) })}>
+  const nSelesai = kartu.tahap.filter((t) => centang[t.id]).length;
+  const semuaSelesai = n > 0 && nSelesai === n;
+  const bisaCatatan = semuaSelesai && !sudahCek;
+
+  return (
+    <section className="hp-card hp-kartuind" aria-label={`Indikator ${kartu.aspekNama}`}>
       <div className="hp-indkepala">
         <span className="hp-indikon" aria-hidden="true">
           <Ikon nama="puzzle" size={18} />
         </span>
-        <h3 className="hp-indjudul">{tr("Indikator")}</h3>
+        <h3 className="hp-indjudul">Indikator</h3>
       </div>
       <p className="hp-indteks">{kartu.teks}</p>
       <div className="hp-indpill">
-        <span className="hp-pill aspek">{tr(kartu.aspekNama)}</span>
+        <span className="hp-pill aspek">{kartu.aspekNama}</span>
         <PilStatus status={kartu.status} kecil />
       </div>
 
@@ -293,13 +299,9 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
           <span className="hp-indikon" aria-hidden="true">
             <Ikon nama="rumah" size={18} />
           </span>
-          <h3 className="hp-indjudul">{tr("Pendampingan di Rumah")}</h3>
+          <h3 className="hp-indjudul">Pendampingan di Rumah</h3>
         </div>
-        <p className="hp-cd">
-          {kartu.intro === "Langkah berikut membantu dampingan {aspek} di rumah."
-            ? tr(kartu.intro, { aspek: tr(kartu.aspekNama).toLowerCase() })
-            : tr(kartu.intro)}
-        </p>
+        <p className="hp-cd">{kartu.intro}</p>
 
         {kartu.tahap.length > 0 ? (
           <ul className="hp-tahap">
@@ -318,7 +320,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
                       onChange={() => onCentang(t.butir || { id: t.id, judul: t.teks }, !selesai)}
                     />
                     <span className="hp-tahapteks">
-                      <b>{tr("Tahap {n}", { n: i + 1 })}</b>
+                      <b>{`Tahap ${i + 1}`}</b>
                       {deskripsi ? ` ${deskripsi}` : ""}
                     </span>
                   </label>
@@ -327,19 +329,19 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
             })}
           </ul>
         ) : (
-          <p className="hp-cd">{tr("Belum ada langkah rumah dari sekolah untuk indikator ini.")}</p>
+          <p className="hp-cd">Belum ada langkah rumah dari sekolah untuk indikator ini.</p>
         )}
 
         {sudahCek ? (
-          <p className="hp-tahaptercatat">{tr("Cek minggu ini sudah tercatat.")}</p>
+          <p className="hp-tahaptercatat">Cek minggu ini sudah tercatat.</p>
         ) : bisaCatatan ? (
           <button type="button" className="hp-btn-hijau" onClick={onCatatan}>
             <Ikon nama="orang" size={18} />
-            {tr("Selesai, Isi Catatan Lagi")}
+            Selesai, Isi Catatan Lagi
           </button>
         ) : (
-          <button type="button" className="hp-btn-tandai" disabled title={tr("Centang semua tahap dulu")}>
-            {tr("Tandai Selesai")}
+          <button type="button" className="hp-btn-tandai" disabled title="Centang semua tahap dulu">
+            Tandai Selesai
           </button>
         )}
       </div>
@@ -360,29 +362,29 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
     <div className="hp-pad hp-lembarnilai">
       <button type="button" className="hp-back" onClick={onKembali}>
         <Ikon nama="kembali" size={20} />
-        <span>{tr("Yang mendampingi {nama}", { nama: namaPendek })}</span>
+        <span>Yang mendampingi {namaPendek}</span>
       </button>
 
-      <section className="hp-card hp-kartuind" aria-label={tr("Ringkas indikator")}>
+      <section className="hp-card hp-kartuind" aria-label="Ringkas indikator">
         <div className="hp-indkepala">
           <span className="hp-indikon" aria-hidden="true">
             <Ikon nama="puzzle" size={18} />
           </span>
-          <h3 className="hp-indjudul">{tr("Indikator")}</h3>
+          <h3 className="hp-indjudul">Indikator</h3>
         </div>
         <p className="hp-indteks">{kartu.teks}</p>
         <div className="hp-indpill">
-          <span className="hp-pill aspek">{tr(kartu.aspekNama)}</span>
+          <span className="hp-pill aspek">{kartu.aspekNama}</span>
           <PilStatus status={kartu.status} kecil />
         </div>
       </section>
 
       <section className="hp-card" aria-labelledby="ortu-nilai-judul">
         <h3 id="ortu-nilai-judul" className="hp-ct">
-          {tr("Penilaian kembali indikator")}
+          Penilaian kembali indikator
         </h3>
-        <p className="hp-cd">{tr(tanya)}</p>
-        <div className="hp-nilaiopsi" role="radiogroup" aria-label={tr(tanya)}>
+        <p className="hp-cd">{tanya}</p>
+        <div className="hp-nilaiopsi" role="radiogroup" aria-label={tanya}>
           {opsi.map((o) => (
             <button
               key={o.id}
@@ -395,8 +397,8 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
             >
               <span className="hp-nilaidot" aria-hidden="true" />
               <span className="hp-nilaiisi">
-                <b>{tr(o.label)}</b>
-                {o.keterangan ? <span className="hp-nilaiket">{tr(o.keterangan)}</span> : null}
+                <b>{o.label}</b>
+                {o.keterangan ? <span className="hp-nilaiket">{o.keterangan}</span> : null}
               </span>
             </button>
           ))}
@@ -405,15 +407,15 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
 
       <section className="hp-card" aria-labelledby="ortu-catatan-judul">
         <h3 id="ortu-catatan-judul" className="hp-ct">
-          {tr("Catatan orang tua")}
+          Catatan orang tua
         </h3>
-        <p className="hp-cd">{tr("Catatan lain yang perlu diketahui sekolah selama mendampingi Ananda di rumah.")}</p>
+        <p className="hp-cd">Catatan lain yang perlu diketahui sekolah selama mendampingi Ananda di rumah.</p>
         <textarea
           className="hp-catatanteks"
           rows={4}
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
-          placeholder={tr("Tulis singkat di sini")}
+          placeholder="Tulis singkat di sini"
           disabled={sudahCek}
         />
       </section>
@@ -424,7 +426,7 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
         disabled={sudahCek || nilai == null}
         onClick={() => onKirim(nilai, catatan.trim())}
       >
-        {tr("Kirim Laporan Pendampingan")}
+        Kirim Laporan Pendampingan
       </button>
     </div>
   );

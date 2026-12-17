@@ -1,6 +1,5 @@
 import { useHitung } from "./grafikAlat";
 import s from "./grafik.module.css";
-import { tr } from "../i18n/bahasa.js";
 
 /**
  * Grafik kecil beranimasi untuk prototipe Sekolah Proteksi, SVG/CSS sendiri tanpa pustaka grafik:
@@ -35,14 +34,16 @@ export function Donat({ data, tengah, sub, ukuran = 148, tebal = 18, label }) {
   const keliling = 2 * Math.PI * r;
   const celah = data.filter((d) => d.nilai > 0).length > 1 ? 1.2 : 0;
   // Titik mulai tiap busur = jumlah busur sebelumnya, dihitung sebelum render.
-  const mulai = data.map((_, i) => data.slice(0, i).reduce((n, x) => n + (x.nilai / total) * keliling, 0)); const angka = useHitung(tengah ?? jumlah); return (
+  const mulai = data.map((_, i) => data.slice(0, i).reduce((n, x) => n + (x.nilai / total) * keliling, 0));
+  const angka = useHitung(tengah ?? jumlah);
+  return (
     <div className={s.donat} style={{ width: ukuran, height: ukuran }}>
       <svg
         viewBox="0 0 100 100"
         width={ukuran}
         height={ukuran}
         role="img"
-        aria-label={label ? tr(label) : data.map((d) => `${tr(d.label)} ${d.nilai}`).join(", ")}
+        aria-label={label || data.map((d) => `${d.label} ${d.nilai}`).join(", ")}
       >
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--sp-abu-2)" strokeWidth={tebal} />
         {data.map((d, i) => {
@@ -68,7 +69,7 @@ export function Donat({ data, tengah, sub, ukuran = 148, tebal = 18, label }) {
       </svg>
       <div className={s.donatTengah} aria-hidden="true">
         <b>{angka}</b>
-        {sub ? <span>{tr(sub)}</span> : null}
+        {sub ? <span>{sub}</span> : null}
       </div>
     </div>
   );
@@ -83,7 +84,7 @@ export function Cincin({ nilai, dari, warna = "var(--sp-ungu)", ukuran = 120, te
   const angka = useHitung(persen);
   return (
     <div className={s.donat} style={{ width: ukuran, height: ukuran }}>
-      <svg viewBox="0 0 100 100" width={ukuran} height={ukuran} role="img" aria-label={label ? tr(label) : tr("{nilai} dari {dari}, {persen}%", { nilai, dari, persen })}>
+      <svg viewBox="0 0 100 100" width={ukuran} height={ukuran} role="img" aria-label={label || `${nilai} dari ${dari}, ${persen}%`}>
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--sp-abu-2)" strokeWidth={tebal} />
         <circle
           cx="50"
@@ -101,7 +102,7 @@ export function Cincin({ nilai, dari, warna = "var(--sp-ungu)", ukuran = 120, te
       </svg>
       <div className={s.donatTengah} aria-hidden="true">
         <b>{angka}%</b>
-        {sub ? <span>{tr(sub)}</span> : null}
+        {sub ? <span>{sub}</span> : null}
       </div>
     </div>
   );
@@ -114,7 +115,7 @@ export function Legenda({ data, kolom = false }) {
       {data.map((d) => (
         <li key={d.id || d.label}>
           <span className={s.titik} style={{ background: d.warna }} aria-hidden="true" />
-          <span className={s.legLabel}>{tr(d.label)}</span>
+          <span className={s.legLabel}>{d.label}</span>
           <b>{d.nilai}</b>
         </li>
       ))}
@@ -137,12 +138,12 @@ export function BatangTumpuk({ baris, onPilih, terpilih, ringkas = false, maks }
           <>
             <span className={s.tumpukLabel}>
               {b.kiri}
-              <span>{tr(b.label)}</span>
+              <span>{b.label}</span>
             </span>
             <span
               className={s.tumpukBatang}
               role="img"
-              aria-label={`${tr(b.label)}: ${b.bagian.map((x) => `${tr(x.label)} ${x.nilai}`).join(", ")}`}
+              aria-label={`${b.label}: ${b.bagian.map((x) => `${x.label} ${x.nilai}`).join(", ")}`}
             >
               <span className={s.tumpukIsi} style={{ width: maks ? `${(total / maks) * 100}%` : "100%" }}>
                 {b.bagian.map((x) =>
@@ -152,12 +153,14 @@ export function BatangTumpuk({ baris, onPilih, terpilih, ringkas = false, maks }
                       className={s.tumpukRuas}
                       style={{ width: `${(x.nilai / total) * 100}%`, background: x.warna, "--urut": i }}
                     />
-                  ) : null, )}
+                  ) : null,
+                )}
               </span>
             </span>
             {b.kanan ? <span className={s.tumpukKanan}>{b.kanan}</span> : null}
           </>
-        ); return (
+        );
+        return (
           <li key={b.id}>
             {onPilih ? (
               <button
@@ -184,21 +187,24 @@ export function BatangTumpuk({ baris, onPilih, terpilih, ringkas = false, maks }
  * `onPilih(id)` membuat kolom bisa diklik (menyaring kelas).
  */
 export function KolomKelas({ kolom, onPilih, terpilih, tinggi = 140 }) {
-  const maks = Math.max(1, ...kolom.map((k) => k.bagian.reduce((n, x) => n + x.nilai, 0))); return (
+  const maks = Math.max(1, ...kolom.map((k) => k.bagian.reduce((n, x) => n + x.nilai, 0)));
+  return (
     <div className={s.kolomWadah} style={{ "--tinggi": `${tinggi}px` }}>
       {kolom.map((k, i) => {
         const jumlah = k.bagian.reduce((n, x) => n + x.nilai, 0);
-        const label = `${tr(k.label)}: ${k.bagian.map((x) => `${tr(x.label)} ${x.nilai}`).join(", ")}`;
+        const label = `${k.label}: ${k.bagian.map((x) => `${x.label} ${x.nilai}`).join(", ")}`;
         const isi = (
           <>
             <span className={s.kolomAtas}>{k.atas ?? jumlah}</span>
             <span className={s.kolomBatang} style={{ height: `${(jumlah / maks) * 100}%`, "--urut": i }}>
               {k.bagian.map((x) =>
-                x.nilai ? <span key={x.id} style={{ flexGrow: x.nilai, background: x.warna }} /> : null, )}
+                x.nilai ? <span key={x.id} style={{ flexGrow: x.nilai, background: x.warna }} /> : null,
+              )}
             </span>
-            <span className={s.kolomLabel}>{tr(k.label)}</span>
+            <span className={s.kolomLabel}>{k.label}</span>
           </>
-        ); return onPilih ? (
+        );
+        return onPilih ? (
           <button
             key={k.id}
             type="button"

@@ -1,7 +1,4 @@
 import { AuthProvider, useAuth } from "./proteksi/api/AuthContext";
-import { tr } from "./proteksi/i18n/bahasa.js";
-import { useBahasa } from "./proteksi/i18n/useBahasa.js";
-import SwitchBahasa from "./proteksi/i18n/SwitchBahasa.jsx";
 import AjakanPwa from "./proteksi/bersama/AjakanPwa";
 import DialogGantiSandi from "./proteksi/bersama/DialogGantiSandi";
 import Login from "./proteksi/layar/Login";
@@ -18,10 +15,7 @@ function Gerbang() {
   if (loading) {
     return (
       <div className="penampil" style={{ display: "grid", placeItems: "center" }}>
-        <div style={{ position: "fixed", top: 12, right: 12 }}>
-          <SwitchBahasa />
-        </div>
-        <p style={{ color: "#6e6b78", fontSize: 14 }}>{tr("Memuat sesi...")}</p>
+        <p style={{ color: "#6e6b78", fontSize: 14 }}>Memuat sesi...</p>
       </div>
     );
   }
@@ -33,13 +27,10 @@ function Gerbang() {
   if (user.ui_peran === "admin") {
     return (
       <div className="penampil" style={{ display: "grid", placeItems: "center", padding: 24 }}>
-        <div style={{ position: "fixed", top: 12, right: 12 }}>
-          <SwitchBahasa />
-        </div>
         <div style={{ maxWidth: 420, textAlign: "center" }}>
-          <h1 style={{ fontSize: 18, marginBottom: 8 }}>{tr("Admin Fammi")}</h1>
+          <h1 style={{ fontSize: 18, marginBottom: 8 }}>Admin Fammi</h1>
           <p style={{ color: "#55525f", marginBottom: 16 }}>
-            {tr("Akun ini untuk CMS Laravel (backend/), bukan aplikasi sekolah.")}
+            Akun ini untuk CMS Laravel (<code>backend/</code>), bukan aplikasi sekolah.
           </p>
           <LogoutButton />
         </div>
@@ -50,13 +41,13 @@ function Gerbang() {
   if (!layarRumah || !peran) {
     return (
       <div className="penampil" style={{ display: "grid", placeItems: "center", padding: 24 }}>
-        <div style={{ position: "fixed", top: 12, right: 12 }}>
-          <SwitchBahasa />
-        </div>
-        <p style={{ color: "#b71c1c" }}>{tr("Peran tidak dikenali: {role}", { role: user.role })}</p>
+        <p style={{ color: "#b71c1c" }}>Peran tidak dikenali: {user.role}</p>
         <LogoutButton />
       </div>
-    ); } return (
+    );
+  }
+
+  return (
     <div className="penampil">
       <main className="bingkai">
         <div className="gulir">
@@ -91,13 +82,12 @@ function LogoutButton() {
         fontSize: 14,
       }}
     >
-      {tr("Keluar")}
+      Keluar
     </button>
   );
 }
 
 export default function App() {
-  useBahasa();
   return (
     <AuthProvider>
       <Gerbang />

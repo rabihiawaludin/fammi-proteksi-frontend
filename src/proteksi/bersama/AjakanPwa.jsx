@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { tr } from "../i18n/bahasa.js";
 import { pernahDitolak, peranPwa, sudahTerpasang, tandaiDitolak } from "./pwa";
 import css from "./AjakanPwa.module.css";
 
@@ -59,20 +58,20 @@ export default function AjakanPwa({ uiPeran }) {
     <div className={css.bar} role="dialog" aria-labelledby="pwa-judul">
       <div className={css.isi}>
         <p id="pwa-judul" className={css.judul}>
-          {untukSiswa ? tr("Pasang di HP-mu") : tr("Pasang di HP")}
+          {untukSiswa ? "Pasang di HP-mu" : "Pasang di HP"}
         </p>
         <p className={css.ket}>
           {untukSiswa
-            ? tr("Buka Sekolah Proteksi seperti aplikasi, tanpa bilah browser.")
-            : tr("Buka Sekolah Proteksi seperti aplikasi di layar utama.")}
+            ? "Buka Sekolah Proteksi seperti aplikasi, tanpa bilah browser."
+            : "Buka Sekolah Proteksi seperti aplikasi di layar utama."}
         </p>
       </div>
       <div className={css.aksi}>
         <button type="button" className={css.nanti} onClick={nanti}>
-          {tr("Nanti")}
+          Nanti
         </button>
         <button type="button" className={css.pasang} onClick={pasang}>
-          {tr("Pasang")}
+          Pasang
         </button>
       </div>
     </div>

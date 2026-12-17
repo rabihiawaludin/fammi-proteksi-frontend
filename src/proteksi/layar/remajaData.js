@@ -8,7 +8,6 @@
  * dan perkembangan di sini data contoh. Tidak ada panggilan ke server dan tidak ada nomor telepon.
  */
 import { HEART } from "../bersama/heart.js";
-import { localeTanggal } from "../i18n/bahasa.js";
 import { WAJAH } from "./orangTuaData.js";
 
 export const REMAJA = { nama: "Kirana", namaLengkap: "Kirana Putri", usia: "14 tahun", kelas: "8B", inisial: "KP" };
@@ -87,7 +86,7 @@ export const CATATAN_AWAL = [
 
 /** Tanggal hari ini dalam bahasa Indonesia, mis. "Rab, 25 Nov 2026". Dicatat sistem saat mood disimpan. */
 export function tanggalHariIni() {
-  return new Date().toLocaleDateString(localeTanggal(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return new Date().toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
 /**

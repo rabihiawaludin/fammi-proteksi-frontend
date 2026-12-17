@@ -264,7 +264,9 @@ function Mata({ x = 5, y = -3, r = 3, warna = "var(--gp-tinta-gelap)", senang = 
           <path key={cx} d={`M${cx - r} ${y + 1} q${r} ${-r * 1.6} ${r * 2} 0`} stroke={warna} strokeWidth="1.8" fill="none" strokeLinecap="round" />
         ))}
       </g>
-    ); } return (
+    );
+  }
+  return (
     <g className="pj-mata">
       {[-x, x].map((cx) => (
         <g key={cx}>
@@ -301,7 +303,9 @@ function WujudPenjaga({ id, senang, badan }) {
           <Mata y={0} senang={senang} />
           <Wajah y={6} senang={senang} />
         </g>
-      ); case "teduh": return (
+      );
+    case "teduh":
+      return (
         <g>
           <g className="pj-daun">
             <path d="M2 -14 q8 -10 15 -7 q-6 8 -15 7z" fill="var(--gp-hijau)" />
@@ -315,7 +319,9 @@ function WujudPenjaga({ id, senang, badan }) {
           <Mata y={2} senang={senang} />
           <Wajah y={8} senang={senang} />
         </g>
-      ); case "lincah": return (
+      );
+    case "lincah":
+      return (
         <g>
           <path className="pj-ekor" d="M10 14 q24 -2 13 -30 q-2 16 -15 22z" fill="var(--gp-hijau-tua)" />
           <circle cx="-9" cy="-12" r="4.5" fill="var(--gp-hijau)" />
@@ -327,7 +333,9 @@ function WujudPenjaga({ id, senang, badan }) {
           <Mata y={-1} senang={senang} />
           <Wajah y={5} senang={senang} />
         </g>
-      ); case "siaga": return (
+      );
+    case "siaga":
+      return (
         <g>
           <path d="M-12 -12 l3 -7 l4 6z M12 -12 l-3 -7 l-4 6z" fill="var(--gp-coklat)" />
           <ellipse cy="2" rx="14" ry="17" fill={badan} />
@@ -341,7 +349,9 @@ function WujudPenjaga({ id, senang, badan }) {
             <circle cx="17" cy="10.5" r="2.6" fill="var(--gp-jingga)" />
           </g>
         </g>
-      ); case "sigap": return (
+      );
+    case "sigap":
+      return (
         <g>
           <g className="pj-antena">
             <line x1="0" y1="-15" x2="0" y2="-22" stroke="var(--gp-abu-tua)" strokeWidth="2" />
@@ -355,7 +365,9 @@ function WujudPenjaga({ id, senang, badan }) {
           <circle cx="0" cy="14" r="2.4" fill="var(--gp-emas)" />
           <path d={senang ? "M-3 -1 q3 3 6 0" : "M-2.5 -1 h5"} stroke="var(--gp-tinta-gelap)" strokeWidth="1.4" fill="none" strokeLinecap="round" />
         </g>
-      ); case "gema": return (
+      );
+    case "gema":
+      return (
         <g>
           <circle cx="0" cy="-15" r="3" fill="var(--sp-ungu)" />
           <path d="M-14 11 q0 -26 14 -26 q14 0 14 26 z" fill={badan} />
@@ -456,7 +468,10 @@ export function IsiTempat({ id, terang }) {
           ))}
           <circle cx="32" cy="10" r="3" fill={emas} />
         </>
-      ); break; case "jemputan": isi = (
+      );
+      break;
+    case "jemputan":
+      isi = (
         <>
           <rect x="8" y="14" width="34" height="5" rx="2.5" fill={w("var(--gp-biru)")} />
           <rect x="10" y="19" width="3" height="25" fill={w("var(--gp-abu)")} />
@@ -466,7 +481,10 @@ export function IsiTempat({ id, terang }) {
           <circle cx="49.5" cy="10" r="7" fill={w("var(--gp-jingga)")} />
           <rect x="46" y="9" width="7" height="2" rx="1" fill={muda} />
         </>
-      ); break; case "lapangan": isi = (
+      );
+      break;
+    case "lapangan":
+      isi = (
         <>
           <rect x="4" y="10" width="56" height="34" rx="6" fill={w("var(--gp-hijau)")} />
           <rect x="31" y="10" width="2" height="34" fill={muda} />
@@ -474,7 +492,10 @@ export function IsiTempat({ id, terang }) {
           <rect x="4" y="21" width="6" height="12" fill="none" stroke={muda} strokeWidth="2" />
           <rect x="54" y="21" width="6" height="12" fill="none" stroke={muda} strokeWidth="2" />
         </>
-      ); break; case "kantin": isi = (
+      );
+      break;
+    case "kantin":
+      isi = (
         <>
           <rect x="8" y="22" width="48" height="6" rx="3" fill={w("var(--gp-meja)")} />
           <rect x="14" y="28" width="3" height="16" fill={w("var(--gp-meja)")} />
@@ -484,7 +505,10 @@ export function IsiTempat({ id, terang }) {
           <rect x="4" y="36" width="10" height="4" rx="2" fill={w("var(--gp-abu)")} />
           <rect x="50" y="36" width="10" height="4" rx="2" fill={w("var(--gp-abu)")} />
         </>
-      ); break; case "lorong": isi = (
+      );
+      break;
+    case "lorong":
+      isi = (
         <>
           <path d="M4 4 L60 4 L44 20 L20 20 Z" fill={w("var(--gp-abu-lembut)")} />
           <path d="M4 44 L60 44 L44 28 L20 28 Z" fill={w("var(--gp-lantai)")} />
@@ -494,7 +518,10 @@ export function IsiTempat({ id, terang }) {
           <rect x="8" y="18" width="6" height="14" rx="1" fill={muda} />
           <rect x="50" y="18" width="6" height="14" rx="1" fill={muda} />
         </>
-      ); break; case "toilet": isi = (
+      );
+      break;
+    case "toilet":
+      isi = (
         <>
           <rect x="18" y="6" width="28" height="38" rx="3" fill={w("var(--gp-biru)")} />
           <rect x="22" y="10" width="20" height="30" rx="2" fill={muda} />
@@ -502,14 +529,20 @@ export function IsiTempat({ id, terang }) {
           <circle cx="32" cy="17" r="5" fill={w("var(--gp-biru)")} />
           <rect x="29.5" y="15.5" width="5" height="3" rx="1.5" fill={muda} />
         </>
-      ); break; case "tangga": isi = (
+      );
+      break;
+    case "tangga":
+      isi = (
         <>
           <path d="M6 44 L6 36 L18 36 L18 28 L30 28 L30 20 L42 20 L42 12 L58 12 L58 44 Z" fill={w("var(--gp-coklat)")} />
           <path d="M6 36 L18 36 M18 28 L30 28 M30 20 L42 20 M42 12 L58 12" stroke={muda} strokeWidth="2" />
           <rect x="52" y="4" width="3" height="10" fill={w("var(--gp-abu)")} />
           <circle cx="53.5" cy="4" r="3" fill={emas} />
         </>
-      ); break; case "kelas": isi = (
+      );
+      break;
+    case "kelas":
+      isi = (
         <>
           <rect x="10" y="4" width="44" height="22" rx="3" fill={w("var(--gp-hijau-tua)")} />
           <path d="M16 12 L28 12 M16 18 L36 18" stroke={muda} strokeWidth="2" strokeLinecap="round" />
@@ -520,7 +553,10 @@ export function IsiTempat({ id, terang }) {
           <rect x="40" y="37" width="3" height="8" fill={w("var(--gp-meja)")} />
           <rect x="51" y="37" width="3" height="8" fill={w("var(--gp-meja)")} />
         </>
-      ); break; case "grup": isi = (
+      );
+      break;
+    case "grup":
+      isi = (
         <>
           <rect x="20" y="2" width="24" height="44" rx="5" fill={w("var(--gp-abu-tua)")} />
           <rect x="23" y="7" width="18" height="33" rx="2" fill={muda} />
@@ -529,7 +565,12 @@ export function IsiTempat({ id, terang }) {
           <rect x="25" y="29" width="9" height="6" rx="3" fill={w("var(--gp-abu-lembut)")} />
           <circle cx="50" cy="10" r="5" fill={w("var(--sp-merah)")} />
         </>
-      ); break; default: isi = null; } return <g>{isi}</g>;
+      );
+      break;
+    default:
+      isi = null;
+  }
+  return <g>{isi}</g>;
 }
 
 /**
@@ -558,7 +599,10 @@ export function GambarNetral({ label, putar = false, durasi, className = "" }) {
 
 /** Gambar satu bangunan: atap, badan, jendela. Berkabut (pucat) bila belum berperisai. */
 export function GedungKecil({ id, tingkat, lebar = 84 }) {
-  const terang = tingkat >= 1; const atap = terang ? ATAP[id] || "var(--sp-ungu)" : "var(--gp-kabut-tua)"; const jendela = terang ? "var(--gp-emas)" : "var(--gp-kabut-tua)"; return (
+  const terang = tingkat >= 1;
+  const atap = terang ? ATAP[id] || "var(--sp-ungu)" : "var(--gp-kabut-tua)";
+  const jendela = terang ? "var(--gp-emas)" : "var(--gp-kabut-tua)";
+  return (
     <svg viewBox="0 0 84 54" width={lebar} height={(lebar * 54) / 84} aria-hidden="true" className="gp-gedung">
       <rect x="10" y="20" width="64" height="32" rx="3" fill={terang ? "var(--sp-putih)" : "var(--gp-kabut)"} />
       <polygon points="4,22 42,4 80,22" fill={atap} />
