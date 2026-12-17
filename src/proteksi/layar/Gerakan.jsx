@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { localeTanggal, tr } from "../i18n/bahasa.js";
 import { useProteksi } from "../konteks";
 import { Ikon, KepalaKartu, KepalaLaci, Laci, MuatLayar, Segmen } from "../komponen";
 import { ORANG } from "../layarProteksi";
@@ -43,9 +44,7 @@ const CHIP_MAKS = 6;
  */
 export default function Gerakan() {
   const { peran } = useProteksi();
-  if (peran === "walas") return <GerakanWalas />;
-  if (peran === "bk") return <GerakanBk />;
-  return <GerakanKepsek />;
+  if (peran === "walas") return <GerakanWalas />; if (peran === "bk") return <GerakanBk />; return <GerakanKepsek />;
 }
 
 /** Bilah kemajuan dengan penanda ambang 80%. */
@@ -53,20 +52,22 @@ function BarAmbang({ label, k, satuan }) {
   return (
     <div className="gkBar">
       <div className="gkBarAtas">
-        <span className="gkBarLabel">{label}</span>
+        <span className="gkBarLabel">{tr(label)}</span>
         <span className="gkBarNilai">
-          <b>{k.persen}%</b> {`${k.n} dari ${k.dari} ${satuan}`}
+          <b>{k.persen}%</b> {tr("{n} dari {m} {satuan}", { n: k.n, m: k.dari, satuan: tr(satuan) })}
         </span>
       </div>
       <div
         className="gkJalur"
         role="img"
-        aria-label={`${label}: ${k.persen}%, syarat 80%${k.cukup ? ", sudah tercapai" : `, kurang ${k.kurang} ${satuan}`}`}
+        aria-label={k.cukup
+          ? tr("{label}: {persen}%, syarat 80%, sudah tercapai", { label: tr(label), persen: k.persen })
+          : tr("{label}: {persen}%, syarat 80%, kurang {n} {satuan}", { label: tr(label), persen: k.persen, n: k.kurang, satuan: tr(satuan) })}
       >
         <span className={`gkIsi${k.cukup ? " cukup" : ""}`} style={{ "--p": `${Math.min(100, k.persen)}%` }} />
         <span className="gkAmbang" aria-hidden="true" />
       </div>
-      <p className="gkBarKet">{k.cukup ? "Syarat 80% tercapai" : `Kurang ${k.kurang} ${satuan} untuk 80%`}</p>
+      <p className="gkBarKet">{k.cukup ? tr("Syarat 80% tercapai") : tr("Kurang {n} {satuan} untuk 80%", { n: k.kurang, satuan: tr(satuan) })}</p>
     </div>
   );
 }
@@ -76,14 +77,14 @@ function DaftarTempat({ g }) {
   return (
     <div className="gkTempatBlok">
       <p className="gkSub">
-        <b>{`${g.terang} dari ${g.total}`}</b> tempat rawan sudah terang
+        <b>{tr("{n} dari {m}", { n: g.terang, m: g.total })}</b> {tr("tempat rawan sudah terang")}
       </p>
       <ul className="gkTempat">
         {g.tempat.map((t) => (
           <li key={t.id} className={t.terang ? "terang" : ""}>
             <span className="gkTitik" aria-hidden="true" />
-            {t.nama}
-            <span className="sr">{t.terang ? ", terang" : ", masih berkabut"}</span>
+            {tr(t.nama)}
+            <span className="sr">{t.terang ? tr(", terang") : tr(", masih berkabut")}</span>
           </li>
         ))}
       </ul>
@@ -109,35 +110,32 @@ function PantauMisi({ kelas = null }) {
   const satuan = k === "ortu" ? "orang tua" : "siswa";
   const sebelum = p.tren ? p.tren[p.tren.length - 2].n : null;
   const naik = sebelum != null ? p.total - sebelum : null;
-  const puncak = p.tren ? Math.max(...p.tren.map((t) => t.n)) : 1;
-  const terendah = p.baris[0];
-  const labelKelas = kelas || "";
-  return (
+  const puncak = p.tren ? Math.max(...p.tren.map((t) => t.n)) : 1; const terendah = p.baris[0]; const labelKelas = kelas || ""; return (
     <section className="card tcard" aria-labelledby={`gk-pantau-${kelas || "sekolah"}`}>
       <div className="tophead">
         <KepalaKartu
           ikon="perisaiCentang"
-          judul={kelas ? `Misi Sekolah PROTEKSI orang tua ${labelKelas}` : "Penyelesaian Misi Sekolah PROTEKSI"}
+          judul={kelas ? tr("Misi Sekolah PROTEKSI orang tua {kelas}", { kelas: labelKelas }) : tr("Penyelesaian Misi Sekolah PROTEKSI")}
         />
-        {!kelas && <Segmen label="Kelompok yang dipantau" pilihan={KELOMPOK_PANTAU} nilai={kelompok} onPilih={setKelompok} />}
+        {!kelas && <Segmen label={tr("Kelompok yang dipantau")} pilihan={KELOMPOK_PANTAU} nilai={kelompok} onPilih={setKelompok} />}
       </div>
       <h3 className="sr" id={`gk-pantau-${kelas || "sekolah"}`}>
-        {`Penyelesaian tiap Misi Sekolah PROTEKSI oleh ${satuan} minggu ini`}
+        {tr("Penyelesaian tiap Misi Sekolah PROTEKSI oleh {satuan} minggu ini", { satuan: tr(satuan) })}
       </h3>
       {p.tren && (
         <div className="gkTren">
           <p className="gkBesar">
-            <b>{p.total.toLocaleString("id-ID")}</b> misi selesai minggu ini
+            <b>{p.total.toLocaleString(localeTanggal())}</b> {tr("misi selesai minggu ini")}
             {naik != null && (
-              <span className={`gkDelta${naik < 0 ? " turun" : ""}`}>{`${naik >= 0 ? "+" : ""}${naik} dari minggu lalu`}</span>
+              <span className={`gkDelta${naik < 0 ? " turun" : ""}`}>{tr("{n} dari minggu lalu", { n: `${naik >= 0 ? "+" : ""}${naik}` })}</span>
             )}
           </p>
-          <ol className="gkKolom" aria-label={`Misi selesai per minggu: ${p.tren.map((t) => `${t.label} ${t.n}`).join(", ")}`}>
+          <ol className="gkKolom" aria-label={tr("Misi selesai per minggu: {daftar}", { daftar: p.tren.map((t) => `${tr(t.label)} ${t.n}`).join(", ") })}>
             {p.tren.map((t, i) => (
               <li key={t.label} className={i === p.tren.length - 1 ? "kini" : ""} aria-hidden="true">
                 <span className="gkKolomAngka">{t.n}</span>
                 <span className="gkKolomBatang" style={{ "--t": `${Math.round((t.n / puncak) * 100)}%`, "--i": i }} />
-                <span className="gkKolomLabel">{t.label}</span>
+                <span className="gkKolomLabel">{tr(t.label)}</span>
               </li>
             ))}
           </ol>
@@ -147,20 +145,22 @@ function PantauMisi({ kelas = null }) {
         {p.baris.map((b) => (
           <li key={b.id}>
             <span className="gkNama">
-              <b>{b.judul}</b>
-              <span>{b.jenis}</span>
+              <b>{tr(b.judul)}</b>
+              <span>{tr(b.jenis)}</span>
             </span>
             <span className="gkMini" aria-hidden="true">
               <span style={{ "--p": `${b.persen}%` }} />
             </span>
-            <span className="gkAngka" aria-label={`${b.selesai} dari ${b.dari} ${satuan}, ${b.persen}%`}>
+            <span className="gkAngka" aria-label={tr("{n} dari {m} {satuan}, {p}%", { n: b.selesai, m: b.dari, satuan: tr(satuan), p: b.persen })}>
               {`${b.persen}%`}
               <small>{`${b.selesai}/${b.dari}`}</small>
             </span>
           </li>
         ))}
       </ul>
-      <p className="gkKet">{`Paling jarang selesai: ${terendah.judul} (${terendah.jenis}). Persen dari seluruh ${satuan}${kelas ? ` kelas ${labelKelas}` : ""}.`}</p>
+      <p className="gkKet">{kelas
+        ? tr("Paling jarang selesai: {judul} ({jenis}). Persen dari seluruh {satuan} kelas {kelas}.", { judul: tr(terendah.judul), jenis: tr(terendah.jenis), satuan: tr(satuan), kelas: labelKelas })
+        : tr("Paling jarang selesai: {judul} ({jenis}). Persen dari seluruh {satuan}.", { judul: tr(terendah.judul), jenis: tr(terendah.jenis), satuan: tr(satuan) })}</p>
     </section>
   );
 }
@@ -180,25 +180,25 @@ function PantauMisiServer({ baris = [] }) {
   return (
     <section className="card tcard" aria-labelledby="gk-pantau-misi">
       <div className="tophead">
-        <KepalaKartu ikon="perisaiCentang" judul="Penyelesaian Misi Sekolah PROTEKSI" />
+        <KepalaKartu ikon="perisaiCentang" judul={tr("Penyelesaian Misi Sekolah PROTEKSI")} />
       </div>
       <h3 className="sr" id="gk-pantau-misi">
-        Penyelesaian tiap misi gim oleh keluarga, paling jarang di atas
+        {tr("Penyelesaian tiap misi gim oleh keluarga, paling jarang di atas")}
       </h3>
       {baris.length === 0 ? (
-        <p className="gkKet">Belum ada data penyelesaian misi dari gim keluarga.</p>
+        <p className="gkKet">{tr("Belum ada data penyelesaian misi dari gim keluarga.")}</p>
       ) : (
         <ul className="gkDaftar">
           {baris.map((b) => (
             <li key={b.id}>
               <span className="gkNama">
-                <b>{b.judul}</b>
-                <span>{b.jenis}</span>
+                <b>{tr(b.judul)}</b>
+                <span>{tr(b.jenis)}</span>
               </span>
               <span className="gkMini" aria-hidden="true">
                 <span style={{ "--p": `${b.persen}%` }} />
               </span>
-              <span className="gkAngka" aria-label={`${b.selesai} dari ${b.dari}, ${b.persen}%`}>
+              <span className="gkAngka" aria-label={tr("{n} dari {m}, {p}%", { n: b.selesai, m: b.dari, p: b.persen })}>
                 {`${b.persen}%`}
                 <small>{`${b.selesai}/${b.dari}`}</small>
               </span>
@@ -207,7 +207,7 @@ function PantauMisiServer({ baris = [] }) {
         </ul>
       )}
       {terendah ? (
-        <p className="gkKet">{`Paling jarang selesai: ${terendah.judul}. Persen dari keluarga yang punya keadaan gim.`}</p>
+        <p className="gkKet">{tr("Paling jarang selesai: {judul}. Persen dari keluarga yang punya keadaan gim.", { judul: tr(terendah.judul) })}</p>
       ) : null}
     </section>
   );
@@ -217,24 +217,24 @@ function PantauMisiServer({ baris = [] }) {
 function RefleksiServer({ baris = [] }) {
   return (
     <section className="card tcard" aria-labelledby="gk-refleksi">
-      <KepalaKartu ikon="buku" judul="Refleksi Sekolah PROTEKSI" />
+      <KepalaKartu ikon="buku" judul={tr("Refleksi Sekolah PROTEKSI")} />
       <h3 className="sr" id="gk-refleksi">
-        Penyelesaian misi refleksi di gim keluarga
+        {tr("Penyelesaian misi refleksi di gim keluarga")}
       </h3>
       {baris.length === 0 ? (
-        <p className="gkKet">Belum ada keluarga yang menyelesaikan misi refleksi minggu ini.</p>
+        <p className="gkKet">{tr("Belum ada keluarga yang menyelesaikan misi refleksi minggu ini.")}</p>
       ) : (
         <ul className="gkDaftar">
           {baris.map((b) => (
             <li key={b.id}>
               <span className="gkNama">
-                <b>{b.judul}</b>
-                <span>Refleksi</span>
+                <b>{tr(b.judul)}</b>
+                <span>{tr("Refleksi")}</span>
               </span>
               <span className="gkMini" aria-hidden="true">
                 <span style={{ "--p": `${b.persen}%` }} />
               </span>
-              <span className="gkAngka" aria-label={`${b.selesai} dari ${b.dari}, ${b.persen}%`}>
+              <span className="gkAngka" aria-label={tr("{n} dari {m}, {p}%", { n: b.selesai, m: b.dari, p: b.persen })}>
                 {`${b.persen}%`}
                 <small>{`${b.selesai}/${b.dari}`}</small>
               </span>
@@ -242,7 +242,7 @@ function RefleksiServer({ baris = [] }) {
           ))}
         </ul>
       )}
-      <p className="gkKet">Isi jawaban refleksi tetap pribadi. Sekolah hanya melihat berapa keluarga yang sudah mengisi.</p>
+      <p className="gkKet">{tr("Isi jawaban refleksi tetap pribadi. Sekolah hanya melihat berapa keluarga yang sudah mengisi.")}</p>
     </section>
   );
 }
@@ -266,10 +266,10 @@ function Judul({ eyebrow, judul, lead, statusG }) {
         <p className="lead">{lead}</p>
       </div>
       <div className={`gkLencana s-${skin}`}>
-        <PerisaiSekolah skin={skin} ukuran={64} label={`Lencana Sekolah PROTEKSI: ${label}`} />
+        <PerisaiSekolah skin={skin} ukuran={64} label={tr("Lencana Sekolah PROTEKSI: {label}", { label: tr(label) })} />
         <span className="gkLencanaTeks">
-          <span>Sekolah PROTEKSI</span>
-          <b>{label}</b>
+          <span>{tr("Sekolah PROTEKSI")}</span>
+          <b>{tr(label)}</b>
         </span>
       </div>
     </section>
@@ -278,17 +278,16 @@ function Judul({ eyebrow, judul, lead, statusG }) {
 
 /** Jalur tiga tingkat lencana: yang sudah dicapai menyala, berikutnya tampil redup sebagai tujuan. */
 function LencanaJalur({ skin }) {
-  const kini = JALUR_LENCANA.findIndex((j) => j.skin === skin);
-  return (
-    <ol className="gkJalurLencana" aria-label="Tingkat lencana Sekolah PROTEKSI">
+  const kini = JALUR_LENCANA.findIndex((j) => j.skin === skin); return (
+    <ol className="gkJalurLencana" aria-label={tr("Tingkat lencana Sekolah PROTEKSI")}>
       {JALUR_LENCANA.map((j, i) => {
         const keadaan = i < kini ? "lewat" : i === kini ? "kini" : "nanti";
         return (
           <li key={j.skin} className={keadaan} aria-current={keadaan === "kini" ? "step" : undefined}>
             <PerisaiSekolah skin={j.skin} ukuran={52} />
             <span className="gkNama">
-              <b>{j.label}</b>
-              <span>{keadaan === "kini" ? "Sekarang" : j.syarat}</span>
+              <b>{tr(j.label)}</b>
+              <span>{keadaan === "kini" ? tr("Sekarang") : j.syarat}</span>
             </span>
           </li>
         );
@@ -308,9 +307,9 @@ function TombolPesanGrup({ label, judul, grup, pesan }) {
   async function salin() {
     try {
       await navigator.clipboard.writeText(pesan);
-      toast("Pesan disalin. Tempel di grup WhatsApp.");
+      toast(tr("Pesan disalin. Tempel di grup WhatsApp."));
     } catch {
-      toast("Salin tidak tersedia di peramban ini. Pakai tombol Buka WhatsApp.");
+      toast(tr("Salin tidak tersedia di peramban ini. Pakai tombol Buka WhatsApp."));
     }
   }
   return (
@@ -320,7 +319,7 @@ function TombolPesanGrup({ label, judul, grup, pesan }) {
         {label}
       </button>
       {buka && (
-        <Laci label={judul} labelTutup="Tutup pesan" onTutup={() => setBuka(false)} lebar={440}>
+        <Laci label={judul} labelTutup={tr("Tutup pesan")} onTutup={() => setBuka(false)} lebar={440}>
           <KepalaLaci
             awal={
               <span className="tile ok hdr" aria-hidden="true">
@@ -328,22 +327,21 @@ function TombolPesanGrup({ label, judul, grup, pesan }) {
               </span>
             }
             judul={judul}
-            sub={`Pesan untuk ${grup}. Pilih grupnya di WhatsApp, lalu kirim.`}
-            onTutup={() => setBuka(false)}
-          />
+            sub={tr("Pesan untuk {grup}. Pilih grupnya di WhatsApp, lalu kirim.", { grup: tr(grup) })}
+            onTutup={() => setBuka(false)} />
           <div className="gkWa">
             <div className="gkWaGelembung">
               <PesanWa teks={pesan} />
             </div>
-            <p className="gkKet">Pesan ini tidak menyebut nama orang tua atau anak, karena dibaca seluruh grup.</p>
+            <p className="gkKet">{tr("Pesan ini tidak menyebut nama orang tua atau anak, karena dibaca seluruh grup.")}</p>
             <div className="gkWaTombol">
               <button type="button" className="ghost" onClick={salin}>
                 <Ikon nama="tugas" size={16} />
-                Salin pesan
+                {tr("Salin pesan")}
               </button>
               <a className="btnp" href={tautanWa(pesan)} target="_blank" rel="noreferrer">
                 <Ikon nama="kirim" size={16} />
-                Buka WhatsApp
+                {tr("Buka WhatsApp")}
               </a>
             </div>
           </div>
@@ -401,52 +399,49 @@ function GerakanKepsek() {
     return (
       <div className={`isi ${css.layar}`}>
         <MuatLayar
-          eyebrow="Gerakan Sekolah PROTEKSI"
-          judul="Sekolah PROTEKSI"
-          lead={gerakanApi.error || "Memuat data gerakan..."}
+          eyebrow={tr("Gerakan Sekolah PROTEKSI")}
+          judul={tr("Sekolah PROTEKSI")}
+          lead={gerakanApi.error || tr("Memuat data gerakan...")}
           baris={4}
         />
       </div>
-    );
-  }
-
-  return (
+    ); } return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`Gerakan Sekolah PROTEKSI · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
-        judul="Sekolah PROTEKSI"
+        eyebrow={tr("Gerakan Sekolah PROTEKSI · {tanggal}", { tanggal: !modeDemo ? tanggalHariIni() : TANGGAL })}
+        judul={tr("Sekolah PROTEKSI")}
         statusG={g}
         lead={
           dariServer
-            ? `${kalimatGerakan(g)} Angka dari checklist, screening, dan hasil HEART.`
-            : kalimatGerakan(g)
+            ? `${tr(kalimatGerakan(g))} ${tr("Angka dari checklist, screening, dan hasil HEART.")}`
+            : tr(kalimatGerakan(g))
         }
       />
 
       {!g.ortu.cukup && kelasRendah.length > 0 && (
         <section className="card tcard" aria-labelledby="gk-dorong">
           <div className="tophead">
-            <KepalaKartu ikon="bendera" nada="red" judul="Perlu didorong" />
+            <KepalaKartu ikon="bendera" nada="red" judul={tr("Perlu didorong")} />
             <TombolPesanGrup
-              label="Minta wali kelas mengajak"
-              judul="Pesan untuk grup wali kelas"
-              grup="grup wali kelas"
+              label={tr("Minta wali kelas mengajak")}
+              judul={tr("Pesan untuk grup wali kelas")}
+              grup={tr("grup wali kelas")}
               pesan={pesanGrupKepsek(g, kelasRendah, namaKepsek)}
             />
           </div>
           <h3 className="sr" id="gk-dorong">
-            Kelas dengan orang tua paling sedikit ikut
+            {tr("Kelas dengan orang tua paling sedikit ikut")}
           </h3>
           <p className="gkKet">
             {dariServer
-              ? "Kelas dengan orang tua paling sedikit yang sudah ikut (checklist atau screening)."
-              : "Kelas dengan orang tua paling sedikit menjalankan misi minggu ini."}
+              ? tr("Kelas dengan orang tua paling sedikit yang sudah ikut (checklist atau screening).")
+              : tr("Kelas dengan orang tua paling sedikit menjalankan misi minggu ini.")}
           </p>
           <ul className="gkDaftar">
             {kelasRendah.map((k) => (
               <li key={k.kelas}>
                 <span className="gkNama">
-                  <b>{`Kelas ${k.kelas}`}</b>
+                  <b>{tr("Kelas {kelas}", { kelas: k.kelas })}</b>
                   <span>{k.wali}</span>
                 </span>
                 <span className="gkMini" aria-hidden="true">
@@ -461,19 +456,19 @@ function GerakanKepsek() {
 
       <section className="card tcard" aria-labelledby="gk-syarat">
         <div className="tophead">
-          <KepalaKartu ikon="perisai" judul="Syarat Sekolah PROTEKSI menyala" />
-          <span className={`pill sm ${g.status.nada === "ok" ? "ok" : "warn"}`}>{g.status.label}</span>
+          <KepalaKartu ikon="perisai" judul={tr("Syarat Sekolah PROTEKSI menyala")} />
+          <span className={`pill sm ${g.status.nada === "ok" ? "ok" : "warn"}`}>{tr(g.status.label)}</span>
         </div>
         <h3 className="sr" id="gk-syarat">
-          Syarat menyala: 80% siswa ikut, ditambah 80% orang tua untuk skin keluarga
+          {tr("Syarat menyala: 80% siswa ikut, ditambah 80% orang tua untuk skin keluarga")}
         </h3>
         <LencanaJalur skin={g.skin} />
         <div className="gkDua">
-          <BarAmbang label="Siswa ikut gerakan" k={g.siswa} satuan="siswa" />
-          <BarAmbang label="Orang tua ikut gerakan" k={g.ortu} satuan="orang tua" />
+          <BarAmbang label={tr("Siswa ikut gerakan")} k={g.siswa} satuan="siswa" />
+          <BarAmbang label={tr("Orang tua ikut gerakan")} k={g.ortu} satuan="orang tua" />
         </div>
         {dariServer ? (
-          <p className="gkKet">Status dihitung dari partisipasi warga; peta tempat rawan di gim belum ikut dihitung.</p>
+          <p className="gkKet">{tr("Status dihitung dari partisipasi warga; peta tempat rawan di gim belum ikut dihitung.")}</p>
         ) : (
           <DaftarTempat g={g} />
         )}
@@ -484,54 +479,54 @@ function GerakanKepsek() {
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-misi">
-          <KepalaKartu ikon="ceklis" judul="Misi minggu ini" />
+          <KepalaKartu ikon="ceklis" judul={tr("Misi minggu ini")} />
           <h3 className="sr" id="gk-misi">
-            {dariServer ? "Checklist personal siswa dan orang tua" : "Misi personal dan Misi Sekolah PROTEKSI minggu ini"}
+            {dariServer ? tr("Checklist personal siswa dan orang tua") : tr("Misi personal dan Misi Sekolah PROTEKSI minggu ini")}
           </h3>
           <dl className="gkAngkaDaftar">
             <div>
-              <dt>{dariServer ? "Checklist siswa" : "Misi personal siswa"}</dt>
+              <dt>{dariServer ? tr("Checklist siswa") : tr("Misi personal siswa")}</dt>
               <dd>
-                <b>{misi.siswa.persen}%</b> butir selesai
+                <b>{misi.siswa.persen}%</b> {tr("butir selesai")}
               </dd>
             </div>
             <div>
-              <dt>{dariServer ? "Checklist orang tua" : "Misi personal orang tua"}</dt>
+              <dt>{dariServer ? tr("Checklist orang tua") : tr("Misi personal orang tua")}</dt>
               <dd>
-                <b>{misi.ortu.persen}%</b> butir selesai
+                <b>{misi.ortu.persen}%</b> {tr("butir selesai")}
               </dd>
             </div>
             {!dariServer && (
               <div>
-                <dt>Misi Sekolah PROTEKSI</dt>
+                <dt>{tr("Misi Sekolah PROTEKSI")}</dt>
                 <dd>
-                  <b>{(misi.siswa.dunia + misi.ortu.dunia).toLocaleString("id-ID")}</b> misi selesai
+                  <b>{(misi.siswa.dunia + misi.ortu.dunia).toLocaleString(localeTanggal())}</b> {tr("misi selesai")}
                 </dd>
               </div>
             )}
           </dl>
           <p className="gkKet">
             {dariServer
-              ? "Dihitung dari checklist yang sudah selesai di aplikasi."
-              : "Misi personal adalah tindak lanjut hasil Screening HEART tiap anak."}
+              ? tr("Dihitung dari checklist yang sudah selesai di aplikasi.")
+              : tr("Misi personal adalah tindak lanjut hasil Screening HEART tiap anak.")}
           </p>
         </section>
 
         <section className="card tcard" aria-labelledby="gk-lapor">
           <div className="tophead">
-            <KepalaKartu ikon="lapor" nada="red" judul="Laporan dari aplikasi" />
+            <KepalaKartu ikon="lapor" nada="red" judul={tr("Laporan dari aplikasi")} />
             <button type="button" className="ghost sm" onClick={() => pindah("kasus")}>
-              Buka kasus
+              {tr("Buka kasus")}
               <Ikon nama="kanan" size={16} />
             </button>
           </div>
           <h3 className="sr" id="gk-lapor">
-            Lapor Aman dari aplikasi orang tua dan remaja
+            {tr("Lapor Aman dari aplikasi orang tua dan remaja")}
           </h3>
           <p className="gkBesar">
-            <b>{laporan.aktif.length}</b> laporan berjalan
+            <b>{laporan.aktif.length}</b> {tr("laporan berjalan")}
           </p>
-          <p className="gkKet">{`${laporan.menunggu} menunggu dicek Guru BK. Lapor Aman orang tua dan remaja masuk ke antrean yang sama.`}</p>
+          <p className="gkKet">{tr("{n} menunggu dicek Guru BK. Lapor Aman orang tua dan remaja masuk ke antrean yang sama.", { n: laporan.menunggu })}</p>
         </section>
       </div>
     </div>
@@ -599,53 +594,50 @@ function GerakanBk() {
     return (
       <div className={`isi ${css.layar}`}>
         <MuatLayar
-          eyebrow={`${ORANG.bk.peran} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
-          judul="Gerakan PROTEKSI"
-          lead={gerakanApi.error || "Memuat data gerakan..."}
+          eyebrow={`${tr(ORANG.bk.peran)} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
+          judul={tr("Gerakan PROTEKSI")}
+          lead={gerakanApi.error || tr("Memuat data gerakan...")}
           baris={4}
         />
       </div>
-    );
-  }
-
-  return (
+    ); } return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`${ORANG.bk.peran} · ${namaBk} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
-        judul="Gerakan PROTEKSI"
+        eyebrow={`${tr(ORANG.bk.peran)} · ${namaBk} · ${!modeDemo ? tanggalHariIni() : TANGGAL}`}
+        judul={tr("Gerakan PROTEKSI")}
         statusG={g}
         lead={
           dariServer
-            ? "Laporan dari aplikasi keluarga dulu, lalu misi personal dari checklist."
-            : "Laporan dari aplikasi keluarga dulu, lalu misi personal dan misi pengasuhan minggu ini."
+            ? tr("Laporan dari aplikasi keluarga dulu, lalu misi personal dari checklist.")
+            : tr("Laporan dari aplikasi keluarga dulu, lalu misi personal dan misi pengasuhan minggu ini.")
         }
       />
 
       <section className="card tcard" aria-labelledby="gk-bk-lapor">
         <div className="tophead">
-          <KepalaKartu ikon="lapor" nada="red" judul="Laporan dari aplikasi keluarga" />
+          <KepalaKartu ikon="lapor" nada="red" judul={tr("Laporan dari aplikasi keluarga")} />
           <button type="button" className="ghost sm" onClick={() => pindah("kasus", { jenis: "tahap", id: "triage" })}>
-            Buka antrean
+            {tr("Buka antrean")}
             <Ikon nama="kanan" size={16} />
           </button>
         </div>
         <h3 className="sr" id="gk-bk-lapor">
-          Lapor Aman orang tua dan remaja yang belum selesai
+          {tr("Lapor Aman orang tua dan remaja yang belum selesai")}
         </h3>
         {laporan.aktif.length === 0 ? (
-          <p className="gkKet">Belum ada laporan dari aplikasi yang berjalan.</p>
+          <p className="gkKet">{tr("Belum ada laporan dari aplikasi yang berjalan.")}</p>
         ) : (
           <ul className="gkDaftar">
             {laporan.aktif.slice(0, 4).map((c) => (
               <li key={c.id}>
                 <span className={`pill sm ${NADA_TINGKAT[c.tingkat] || NADA_TINGKAT[c.tingkatUsulan] || "gray"}`}>
-                  {c.tingkat || c.tingkatUsulan || "—"}
+                  {tr(c.tingkat || c.tingkatUsulan || "—")}
                 </span>
                 <span className="gkNama">
-                  <b>{c.judul}</b>
-                  <span>{`${c.id} · ${c.sumber}`}</span>
+                  <b>{tr(c.judul)}</b>
+                  <span>{`${c.id} · ${tr(c.sumber)}`}</span>
                 </span>
-                <span className="gkAngka">{TAHAP[c.tahap]?.label}</span>
+                <span className="gkAngka">{tr(TAHAP[c.tahap]?.label)}</span>
               </li>
             ))}
           </ul>
@@ -657,16 +649,16 @@ function GerakanBk() {
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-aspek">
-          <KepalaKartu ikon="hati" judul="Misi personal per aspek HEART" />
+          <KepalaKartu ikon="hati" judul={tr("Misi personal per aspek HEART")} />
           <h3 className="sr" id="gk-aspek">
-            Butir misi personal yang selesai minggu ini per aspek, paling rendah di atas
+            {tr("Butir misi personal yang selesai minggu ini per aspek, paling rendah di atas")}
           </h3>
           <ul className="gkDaftar">
             {aspek.map((a) => (
               <li key={a.id}>
                 <span className="gkNama">
-                  <b>{a.nama}</b>
-                  <span>{`${a.keluarga} keluarga`}</span>
+                  <b>{tr(a.nama)}</b>
+                  <span>{tr("{n} keluarga", { n: a.keluarga })}</span>
                 </span>
                 <span className="gkMini" aria-hidden="true">
                   <span style={{ "--p": `${a.persen}%` }} />
@@ -677,63 +669,61 @@ function GerakanBk() {
           </ul>
           <p className="gkKet">
             {dariServer
-              ? "Dari checklist rumah dan misi remaja. Isi misi tetap pribadi."
-              : "Paling jarang diselesaikan di atas. Angka keluarga hanya ringkasan, isi misi tetap pribadi."}
+              ? tr("Dari checklist rumah dan misi remaja. Isi misi tetap pribadi.")
+              : tr("Paling jarang diselesaikan di atas. Angka keluarga hanya ringkasan, isi misi tetap pribadi.")}
           </p>
         </section>
 
         {dariServer ? (
           <section className="card tcard" aria-labelledby="gk-studi">
-            <KepalaKartu ikon="rumah" judul="Studi kasus pengasuhan" />
+            <KepalaKartu ikon="rumah" judul={tr("Studi kasus pengasuhan")} />
             <h3 className="sr" id="gk-studi">
-              Penyelesaian studi kasus pengasuhan di gim
+              {tr("Penyelesaian studi kasus pengasuhan di gim")}
             </h3>
             {(gerakanApi.data?.studi_kasus || []).length === 0 ? (
-              <p className="gkKet">Belum ada keluarga yang menyelesaikan studi kasus minggu ini.</p>
+              <p className="gkKet">{tr("Belum ada keluarga yang menyelesaikan studi kasus minggu ini.")}</p>
             ) : (
               <ul className="gkStudi">
                 {(gerakanApi.data.studi_kasus || []).map((s) => (
                   <li key={s.id}>
-                    <b>{s.judul}</b>
+                    <b>{tr(s.judul)}</b>
                     <span className="gkMini lebar" aria-hidden="true">
                       <span style={{ "--p": `${s.persen}%` }} />
                     </span>
-                    <span className="gkBarKet">{`${s.selesai} dari ${s.dari} keluarga selesai (${s.persen}%)`}</span>
+                    <span className="gkBarKet">{tr("{n} dari {m} keluarga selesai ({p}%)", { n: s.selesai, m: s.dari, p: s.persen })}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="gkKet">Hitungan dari gim keluarga. Pilihan jawaban tetap pribadi.</p>
+            <p className="gkKet">{tr("Hitungan dari gim keluarga. Pilihan jawaban tetap pribadi.")}</p>
           </section>
         ) : (
           <section className="card tcard" aria-labelledby="gk-studi">
-            <KepalaKartu ikon="rumah" judul="Studi kasus pengasuhan" />
+            <KepalaKartu ikon="rumah" judul={tr("Studi kasus pengasuhan")} />
             <h3 className="sr" id="gk-studi">
-              Sebaran jawaban orang tua di studi kasus Misi Sekolah PROTEKSI
+              {tr("Sebaran jawaban orang tua di studi kasus Misi Sekolah PROTEKSI")}
             </h3>
             <ul className="gkStudi">
               {STUDI_KASUS.map((s) => {
                 const m = MISI_GIM.find((x) => x.id === s.id);
                 const total = Object.values(s.pilihan).reduce((n, x) => n + x, 0);
                 const tepat = m.pilihan.find((p) => p.tepat);
-                const keliru = m.pilihan.filter((p) => !p.tepat).sort((p, q) => s.pilihan[q.id] - s.pilihan[p.id])[0];
-                const persenTepat = Math.round((s.pilihan[tepat.id] / total) * 100);
-                return (
+                const keliru = m.pilihan.filter((p) => !p.tepat).sort((p, q) => s.pilihan[q.id] - s.pilihan[p.id])[0]; const persenTepat = Math.round((s.pilihan[tepat.id] / total) * 100); return (
                   <li key={s.id}>
-                    <b>{s.judul}</b>
+                    <b>{tr(s.judul)}</b>
                     <span className="gkMini lebar" aria-hidden="true">
                       <span style={{ "--p": `${persenTepat}%` }} />
                     </span>
-                    <span className="gkBarKet">{`${persenTepat}% dari ${total} orang tua memilih respons yang tepat`}</span>
+                    <span className="gkBarKet">{tr("{p}% dari {n} orang tua memilih respons yang tepat", { p: persenTepat, n: total })}</span>
                     <span className="gkKutip">
-                      {`Keliru terbanyak (${Math.round((s.pilihan[keliru.id] / total) * 100)}%): `}
-                      <i>{keliru.teks}</i>
+                      {tr("Keliru terbanyak ({p}%): ", { p: Math.round((s.pilihan[keliru.id] / total) * 100) })}
+                      <i>{tr(keliru.teks)}</i>
                     </span>
                   </li>
                 );
               })}
             </ul>
-            <p className="gkKet">Bahan untuk pertemuan orang tua berikutnya.</p>
+            <p className="gkKet">{tr("Bahan untuk pertemuan orang tua berikutnya.")}</p>
           </section>
         )}
       </div>
@@ -765,28 +755,25 @@ function GerakanWalas() {
   if (!modeDemo && gerakanApi.loading) {
     return (
       <div className={`isi ${css.layar}`}>
-        <MuatLayar judul="Gerakan PROTEKSI" lead="Memuat ringkasan kelas..." baris={4} />
+        <MuatLayar judul={tr("Gerakan PROTEKSI")} lead={tr("Memuat ringkasan kelas...")} baris={4} />
       </div>
-    );
-  }
-
-  return (
+    ); } return (
     <div className={`isi ${css.layar}`}>
       <Judul
-        eyebrow={`${ORANG.walas.peran} · ${tanggalKepala}`}
-        judul={`Gerakan PROTEKSI kelas ${labelKelas}`}
+        eyebrow={`${tr(ORANG.walas.peran)} · ${tanggalKepala}`}
+        judul={tr("Gerakan PROTEKSI kelas {kelas}", { kelas: labelKelas })}
         statusG={g}
-        lead={`Orang tua kelas ikut lewat aplikasi. ${k.ortu.n} dari ${k.ortu.dari} orang tua sudah menjalankan misi.`}
+        lead={tr("Orang tua kelas ikut lewat aplikasi. {n} dari {m} orang tua sudah menjalankan misi.", { n: k.ortu.n, m: k.ortu.dari })}
       />
 
       {k.belum.length > 0 && (
         <section className="card tcard" aria-labelledby="gk-belum">
           <div className="tophead">
-            <KepalaKartu ikon="lonceng" nada="red" judul="Belum mulai minggu ini" />
+            <KepalaKartu ikon="lonceng" nada="red" judul={tr("Belum mulai minggu ini")} />
             <TombolPesanGrup
-              label="Ingatkan lewat WhatsApp"
-              judul={`Pesan untuk grup orang tua ${labelKelas}`}
-              grup={`grup orang tua kelas ${labelKelas}`}
+              label={tr("Ingatkan lewat WhatsApp")}
+              judul={tr("Pesan untuk grup orang tua {kelas}", { kelas: labelKelas })}
+              grup={tr("grup orang tua kelas {kelas}", { kelas: labelKelas })}
               pesan={pesanGrupWalas(
                 k,
                 dariServer ? null : pantauMisiDunia(keluarga, "ortu", labelKelas),
@@ -795,13 +782,13 @@ function GerakanWalas() {
             />
           </div>
           <h3 className="sr" id="gk-belum">
-            {`Orang tua kelas ${labelKelas} yang belum menjalankan misi`}
+            {tr("Orang tua kelas {kelas} yang belum menjalankan misi", { kelas: labelKelas })}
           </h3>
           <ul className="gkChip">
             {k.belum.slice(0, CHIP_MAKS).map((n) => (
               <li key={n}>{namaOrtu(n)}</li>
             ))}
-            {k.belum.length > CHIP_MAKS && <li className="lagi">{`+${k.belum.length - CHIP_MAKS} lainnya`}</li>}
+            {k.belum.length > CHIP_MAKS && <li className="lagi">{tr("+{n} lainnya", { n: k.belum.length - CHIP_MAKS })}</li>}
           </ul>
         </section>
       )}
@@ -810,19 +797,19 @@ function GerakanWalas() {
 
       <div className="gkPasang">
         <section className="card tcard" aria-labelledby="gk-checklist">
-          <KepalaKartu ikon="ceklis" judul="Checklist rumah minggu ini" />
+          <KepalaKartu ikon="ceklis" judul={tr("Checklist rumah minggu ini")} />
           <h3 className="sr" id="gk-checklist">
-            Misi personal orang tua per anak yang punya tindak lanjut, paling rendah di atas
+            {tr("Misi personal orang tua per anak yang punya tindak lanjut, paling rendah di atas")}
           </h3>
           {k.checklist.length === 0 ? (
-            <p className="gkKet">Belum ada anak dengan tindak lanjut checklist rumah di kelas ini.</p>
+            <p className="gkKet">{tr("Belum ada anak dengan tindak lanjut checklist rumah di kelas ini.")}</p>
           ) : (
             <ul className="gkDaftar">
               {k.checklist.map((c) => (
                 <li key={c.nama}>
                   <span className="gkNama">
                     <b>{c.nama}</b>
-                    <span className={`gkStatus ${PIL_STATUS[c.status]}`}>{LABEL_STATUS[c.status]}</span>
+                    <span className={`gkStatus ${PIL_STATUS[c.status]}`}>{tr(LABEL_STATUS[c.status])}</span>
                   </span>
                   <span className="gkMini" aria-hidden="true">
                     <span style={{ "--p": `${c.persen}%` }} />
@@ -844,18 +831,18 @@ function GerakanWalas() {
               })
             }
           >
-            Buka laporan anak
+            {tr("Buka laporan anak")}
             <Ikon nama="kanan" size={16} />
           </button>
         </section>
 
         <section className="card tcard" aria-labelledby="gk-kelas">
-          <KepalaKartu ikon="kelompok" judul={`Orang tua kelas ${labelKelas}`} />
+          <KepalaKartu ikon="kelompok" judul={tr("Orang tua kelas {kelas}", { kelas: labelKelas })} />
           <h3 className="sr" id="gk-kelas">
-            {`Orang tua kelas ${labelKelas} yang menjalankan misi terhadap syarat 80%`}
+            {tr("Orang tua kelas {kelas} yang menjalankan misi terhadap syarat 80%", { kelas: labelKelas })}
           </h3>
-          <BarAmbang label="Menjalankan misi" k={k.ortu} satuan="orang tua" />
-          <p className="gkKet">{`Checklist rumah kelas ini ${k.checklistPersen}% selesai. Isi misi dan jawaban orang tua tetap pribadi.`}</p>
+          <BarAmbang label={tr("Menjalankan misi")} k={k.ortu} satuan="orang tua" />
+          <p className="gkKet">{tr("Checklist rumah kelas ini {p}% selesai. Isi misi dan jawaban orang tua tetap pribadi.", { p: k.checklistPersen })}</p>
         </section>
       </div>
     </div>

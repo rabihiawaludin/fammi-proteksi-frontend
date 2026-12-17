@@ -1,5 +1,12 @@
 /* Masuk aplikasi (ortu/siswa/staf). Beda dari CMS: rasa app Fammi, token --sp-*. */
 
+.bahasa {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+
 .page {
   --lg-ungu: #4f1db8;
   --lg-ungu-tekan: #43179e;

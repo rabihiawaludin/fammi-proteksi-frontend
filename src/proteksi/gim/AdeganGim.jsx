@@ -6,6 +6,7 @@
  */
 
 import { Penjaga } from "./GambarGim";
+import { tr } from "../i18n/bahasa.js";
 
 const KULIT = "#f2c29b";
 const RAMBUT = "#3b2a20";
@@ -148,7 +149,7 @@ function Jendela({ x, y }) {
 /** Panel prolog: pagi berkabut, bayangan, Pak Darto menyapu, keping di tangan, perisai terpasang. */
 export function AdeganProlog({ adegan }) {
   return (
-    <svg viewBox="0 0 340 200" className={`ga-adegan ga-${adegan}`} role="img" aria-label={LABEL_PROLOG[adegan]}>
+    <svg viewBox="0 0 340 200" className={`ga-adegan ga-${adegan}`} role="img" aria-label={tr(LABEL_PROLOG[adegan])}>
       <Latar />
       {adegan === "pagi" && (
         <>
@@ -246,7 +247,7 @@ export function AdeganKantin({ pilihan, kerumunan, terakhir, contoh }) {
   const ekspresiNia = pilihan.temani ? "senang" : berhenti ? "ragu" : "sedih";
   const posisiKamu = pilihan.temani ? { x: 174, y: 126 } : { x: 196, y: 150 };
   return (
-    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label="Kantin: Nia memegang nampan, Sasa dan temannya duduk, beberapa anak menonton, kamu di depan">
+    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label={tr("Kantin: Nia memegang nampan, Sasa dan temannya duduk, beberapa anak menonton, kamu di depan")}>
       <Latar />
       <Jendela x={20} y={24} />
       <Jendela x={250} y={24} />
@@ -258,13 +259,13 @@ export function AdeganKantin({ pilihan, kerumunan, terakhir, contoh }) {
         <Orang x={66} y={100} baju="#e0705a" tinggi={0.85} ekspresi={ekspresiSasa} tunda={-0.3} />
         <Orang x={96} y={100} baju="#e0705a" tinggi={0.85} ekspresi={ekspresiSasa} tunda={-1.4} />
       </g>
-      <text x="81" y="80" textAnchor="middle" className="ga-label">Sasa dkk</text>
+      <text x="81" y="80" textAnchor="middle" className="ga-label">{tr("Sasa dkk")}</text>
       <BayanganAdegan x={200} y={108} skala={Math.max(0.2, 1 - kemajuan * 0.22)} kelas="ga-goyang" />
       <g className={pilihan.temani ? "" : "ga-gemetar"}>
         <Orang x={150} y={108} baju="#1d9e75" ekspresi={ekspresiNia} tunda={-2.1} />
         <rect x="136" y="114" width="28" height="5" rx="2" fill="#fff" />
       </g>
-      <text x="150" y="84" textAnchor="middle" className="ga-label">Nia</text>
+      <text x="150" y="84" textAnchor="middle" className="ga-label">{tr("Nia")}</text>
       <g className="ga-kerumunan">
         <g className={`ga-penonton${sesudah("penyorak") ? " sesudah" : ""}`}>
           <Orang x={262} y={104} baju={sesudah("penyorak") ? "#b9a3f0" : "#b8b4c1"} tinggi={0.85} ekspresi={sesudah("penyorak") ? "biasa" : "ketawa"} tunda={-0.8} />
@@ -273,14 +274,14 @@ export function AdeganKantin({ pilihan, kerumunan, terakhir, contoh }) {
           <Orang x={300} y={104} baju={sesudah("diam") ? "#b9a3f0" : "#b8b4c1"} tinggi={0.85} ekspresi={sesudah("diam") ? "senang" : "ragu"} tunda={-2.6} />
         </g>
         <g className="ga-penonton" style={{ transform: sesudah("putra") ? "translate(-60px, -8px)" : "none" }}>
-          <Orang x={292} y={152} baju={sesudah("putra") ? "#7c4ddb" : "#b8b4c1"} tinggi={0.85} ekspresi={sesudah("putra") ? "senang" : "ragu"} label="Putra" tunda={-1.9} />
+          <Orang x={292} y={152} baju={sesudah("putra") ? "#7c4ddb" : "#b8b4c1"} tinggi={0.85} ekspresi={sesudah("putra") ? "senang" : "ragu"} label={tr("Putra")} tunda={-1.9} />
         </g>
       </g>
       <g className="ga-guru" style={{ transform: pilihan.panggil ? "translateX(0)" : "translateX(-80px)", opacity: pilihan.panggil ? 1 : 0 }}>
-        <Orang x={24} y={140} baju="#7c4ddb" label="Guru piket" ekspresi={pilihan.panggil ? "kaget" : "biasa"} />
+        <Orang x={24} y={140} baju="#7c4ddb" label={tr("Guru piket")} ekspresi={pilihan.panggil ? "kaget" : "biasa"} />
       </g>
       <g className="ga-kamu" style={{ transform: pilihan.temani ? "translate(-22px, -24px)" : "none" }}>
-        <Orang x={196} y={150} baju="#4f1db8" label="Kamu" ekspresi={kemajuan ? "senang" : "biasa"} tunda={-1.1} />
+        <Orang x={196} y={150} baju="#4f1db8" label={tr("Kamu")} ekspresi={kemajuan ? "senang" : "biasa"} tunda={-1.1} />
       </g>
       {terakhir && <JurusMuncul key={terakhir.id} penjaga={terakhir.penjaga} x={posisiKamu.x + 34} y={posisiKamu.y - 26} />}
       {terakhir && contoh && <Balon key={`b${terakhir.id}`} x={posisiKamu.x} y={posisiKamu.y - 46} teks={contoh} />}
@@ -296,7 +297,7 @@ export function AdeganRumah({ pilihan, terakhir, contoh }) {
   const tenang = Boolean(pilihan.dengar);
   const ekspresiAnak = pilihan.hargai || pilihan.bantu || pilihan.kabari ? "senang" : tenang ? "biasa" : "sedih";
   return (
-    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label="Ruang makan malam hari: Ibu dan Kirana duduk di meja, Kirana menunduk">
+    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label={tr("Ruang makan malam hari: Ibu dan Kirana duduk di meja, Kirana menunduk")}>
       <Latar malam lantai="#efe6da" />
       <rect x="230" y="20" width="76" height="56" rx="6" fill="#cfd8f0" />
       <circle cx="282" cy="40" r="10" fill="#fff4d6" className="ga-bulan" />
@@ -308,7 +309,7 @@ export function AdeganRumah({ pilihan, terakhir, contoh }) {
         <Orang x={110} y={110} baju="#b9a3f0" rambut="#2a1f10" ekspresi={kemajuan ? "senang" : "biasa"} tunda={-0.6} />
       </g>
       <g className={tenang ? "" : "ga-gemetar"}>
-        <Orang x={196} y={112} baju="#6fa8e8" tinggi={0.92} rambut="#2a1f10" ekspresi={ekspresiAnak} label="Kirana" tunda={-2.2} />
+        <Orang x={196} y={112} baju="#6fa8e8" tinggi={0.92} rambut="#2a1f10" ekspresi={ekspresiAnak} label={tr("Kirana")} tunda={-2.2} />
       </g>
       <rect x="70" y="128" width="170" height="8" rx="4" fill="var(--gp-meja)" />
       <ellipse cx="120" cy="126" rx="14" ry="4" fill="#fff" />
@@ -390,7 +391,7 @@ function Balon({ x, y, teks }) {
 export function AdeganSesudah({ adegan }) {
   const rumah = adegan === "rumah";
   return (
-    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label={rumah ? "Ibu memeluk Kirana, kunang-kunang beterbangan" : "Nia duduk bersama kamu dan Putra, kunang-kunang beterbangan"}>
+    <svg viewBox="0 0 340 200" className="ga-adegan" role="img" aria-label={rumah ? tr("Ibu memeluk Kirana, kunang-kunang beterbangan") : tr("Nia duduk bersama kamu dan Putra, kunang-kunang beterbangan")}>
       <Latar malam={rumah} lantai={rumah ? "#efe6da" : undefined} />
       {rumah ? (
         <>
@@ -401,9 +402,9 @@ export function AdeganSesudah({ adegan }) {
       ) : (
         <>
           <rect x="90" y="124" width="160" height="8" rx="4" fill="var(--gp-meja)" />
-          <Orang x={130} y={110} baju="#4f1db8" ekspresi="senang" label="Kamu" />
-          <Orang x={170} y={110} baju="#1d9e75" ekspresi="ketawa" label="Nia" tunda={-1.6} />
-          <Orang x={210} y={110} baju="#7c4ddb" ekspresi="senang" label="Putra" tunda={-0.7} />
+          <Orang x={130} y={110} baju="#4f1db8" ekspresi="senang" label={tr("Kamu")} />
+          <Orang x={170} y={110} baju="#1d9e75" ekspresi="ketawa" label={tr("Nia")} tunda={-1.6} />
+          <Orang x={210} y={110} baju="#7c4ddb" ekspresi="senang" label={tr("Putra")} tunda={-0.7} />
         </>
       )}
       {Array.from({ length: 7 }, (_, i) => (

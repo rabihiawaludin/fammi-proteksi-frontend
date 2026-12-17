@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { IKON } from "./ikonData";
 import dasar from "./proteksi.module.css";
+import { tr } from "./i18n/bahasa.js";
 
 /**
  * Komponen kecil bersama prototipe Sekolah Proteksi. Nama kelas mengikuti desain (lihat
@@ -21,7 +22,7 @@ export function Ikon({ nama, d, size = 18, warna, className, style, label }) {
       style={style}
       focusable="false"
       role={label ? "img" : undefined}
-      aria-label={label}
+      aria-label={label ? tr(label) : undefined}
       aria-hidden={label ? undefined : "true"}
     >
       <path d={jalur} />
@@ -40,7 +41,7 @@ export function KepalaKartu({ ikon, d, nada = "p", judul, as: Tag = "h2" }) {
       <div className={`tile ${nada}`}>
         <Ikon nama={ikon} d={d} size={19} />
       </div>
-      <Tag className="ctitle">{teks}</Tag>
+      <Tag className="ctitle">{tr(teks)}</Tag>
     </div>
   );
 }
@@ -48,7 +49,7 @@ export function KepalaKartu({ ikon, d, nada = "p", judul, as: Tag = "h2" }) {
 /** Tombol segmen (filter, tab kecil). pilihan: [{ id, label }]. */
 export function Segmen({ label, pilihan, nilai, onPilih, className = "", style }) {
   return (
-    <div className={`seg ${className}`} role="group" aria-label={label} style={style}>
+    <div className={`seg ${className}`} role="group" aria-label={tr(label)} style={style}>
       {pilihan.map((p) => {
         const aktif = p.id === nilai;
         return (
@@ -59,7 +60,7 @@ export function Segmen({ label, pilihan, nilai, onPilih, className = "", style }
             aria-pressed={aktif}
             onClick={() => onPilih(p.id)}
           >
-            {p.label}
+            {tr(p.label)}
           </button>
         );
       })}
@@ -123,13 +124,13 @@ export function Laci({ label, onTutup, lebar, className = "", labelTutup = "Tutu
 
   return (
     <>
-      <button type="button" className={`overlay ${dasar.lapisMasuk}`} aria-label={labelTutup} tabIndex={-1} onClick={onTutup} />
+      <button type="button" className={`overlay ${dasar.lapisMasuk}`} aria-label={tr(labelTutup)} tabIndex={-1} onClick={onTutup} />
       <aside
         ref={ref}
         className={`drawer ${dasar.laciMasuk} ${className}`}
         role="dialog"
         aria-modal="true"
-        aria-label={label}
+        aria-label={tr(label)}
         tabIndex={-1}
         style={lebar ? { width: lebar } : undefined}
         onKeyDown={saatTombol}
@@ -146,11 +147,11 @@ export function KepalaLaci({ awal, judul, sub, onTutup, children }) {
     <div className="dhead">
       {awal}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h2 className="dtitle">{judul}</h2>
-        {sub ? <p className="dsub">{sub}</p> : null}
+        <h2 className="dtitle">{tr(judul)}</h2>
+        {sub ? <p className="dsub">{tr(sub)}</p> : null}
         {children}
       </div>
-      <button type="button" className="xbtn" aria-label="Tutup" onClick={onTutup}>
+      <button type="button" className="xbtn" aria-label={tr("Tutup")} onClick={onTutup}>
         <Ikon nama="tutup" size={18} />
       </button>
     </div>
@@ -167,9 +168,9 @@ export function MuatLayar({ eyebrow = "Memuat", judul = "Sedang mengambil data",
     <div className="muatLayar" role="status" aria-live="polite" aria-busy="true">
       <section className="titlerow">
         <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className="h1">{judul}</h1>
-          <p className="lead">{lead}</p>
+          <p className="eyebrow">{tr(eyebrow)}</p>
+          <h1 className="h1">{tr(judul)}</h1>
+          <p className="lead">{tr(lead)}</p>
         </div>
       </section>
       <div className="muatKartu">
@@ -185,7 +186,7 @@ export function MuatLayar({ eyebrow = "Memuat", judul = "Sedang mengambil data",
       </div>
       <p className="muatKet">
         <span className="muatTitik" aria-hidden="true" />
-        Memuat data sekolah
+        {tr("Memuat data sekolah")}
       </p>
     </div>
   );

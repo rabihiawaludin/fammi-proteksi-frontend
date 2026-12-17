@@ -14,6 +14,7 @@
 import { ALUR } from "../bersama/alur.js";
 import { RINGKAS_SEKOLAH } from "../bersama/heart.js";
 import { CHECKLIST } from "../bersama/tindakLanjut.js";
+import { tr } from "../i18n/bahasa.js";
 
 /** Label langkah alur kejadian (bukan id mentah triage/tugas). */
 const LABEL_TAHAP = {
@@ -76,29 +77,42 @@ export function isiCegah(tindak, checklist, heart = RINGKAS_SEKOLAH) {
   return {
     skrining: {
       nilai: persen(r.terpetakan, r.total),
-      ket: `${r.terpetakan} dari ${r.total} anak sudah ikut screening`,
-      bacaan: `${r.terpetakan} dari ${r.total} anak sudah ikut screening`,
+      ket: tr("{n} dari {m} anak sudah ikut screening", { n: r.terpetakan, m: r.total }),
+      bacaan: tr("{n} dari {m} anak sudah ikut screening", { n: r.terpetakan, m: r.total }),
     },
     hasil: {
       nilai: String(r.waspada),
-      satuan: "Perlu Perhatian Lebih",
+      satuan: tr("Perlu Perhatian Lebih"),
       nada: "r",
-      ket: `${r.perhatian}${NB}Perlu${NB}Perhatian, ${r.baik}${NB}Aman`,
-      bacaan: `${r.waspada} anak Perlu Perhatian Lebih, ${r.perhatian} Perlu Diperhatikan, ${r.baik} Aman`,
+      ket: `${r.perhatian}${NB}${tr("Perlu Diperhatikan").replace(" ", NB)}, ${r.baik}${NB}${tr("Aman")}`,
+      bacaan: tr("{a} anak Perlu Perhatian Lebih, {b} Perlu Diperhatikan, {c} Aman", {
+        a: r.waspada,
+        b: r.perhatian,
+        c: r.baik,
+      }),
     },
     tindak: {
       nilai: `${tindak.punya}/${tindak.total}`,
-      satuan: "Perlu Perhatian Lebih",
+      satuan: tr("Perlu Perhatian Lebih"),
       nada: tindak.menunggu ? "o" : "",
-      ket: tindak.menunggu ? `${tindak.menunggu}${NB}menunggu disusun Guru${NB}BK` : "semua sudah disusun",
-      bacaan: `${tindak.punya} dari ${tindak.total} anak Perlu Perhatian Lebih punya tindak lanjut${
-        tindak.menunggu ? `, ${tindak.menunggu} menunggu disusun Guru BK` : ""
-      }`,
+      ket: tindak.menunggu
+        ? `${tindak.menunggu}${NB}${tr("menunggu disusun Guru BK").replaceAll(" ", NB)}`
+        : tr("semua sudah disusun"),
+      bacaan: tindak.menunggu
+        ? tr("{punya} dari {total} anak Perlu Perhatian Lebih punya tindak lanjut, {n} menunggu disusun Guru BK", {
+            punya: tindak.punya,
+            total: tindak.total,
+            n: tindak.menunggu,
+          })
+        : tr("{punya} dari {total} anak Perlu Perhatian Lebih punya tindak lanjut", {
+            punya: tindak.punya,
+            total: tindak.total,
+          }),
     },
     checklist: {
       nilai: persen(checklist.selesai, checklist.butir),
-      ket: `${checklist.selesai} dari ${checklist.butir} butir minggu ini`,
-      bacaan: `${checklist.selesai} dari ${checklist.butir} butir checklist minggu ini selesai`,
+      ket: tr("{n} dari {m} butir minggu ini", { n: checklist.selesai, m: checklist.butir }),
+      bacaan: tr("{n} dari {m} butir checklist minggu ini selesai", { n: checklist.selesai, m: checklist.butir }),
     },
   };
 }
@@ -121,34 +135,36 @@ export function isiKejadian(centang, kasusApi) {
     return {
       lapor: {
         nilai: String(total),
-        satuan: "laporan",
-        ket: "tercatat di sekolah",
-        bacaan: `${total} laporan tercatat di sekolah`,
+        satuan: tr("laporan"),
+        ket: tr("tercatat di sekolah"),
+        bacaan: tr("{n} laporan tercatat di sekolah", { n: total }),
       },
       triage: {
         nilai: String(triage),
-        satuan: "menunggu",
+        satuan: tr("menunggu"),
         nada: triage ? "r" : "",
-        ket: triage ? "menunggu dicek" : "antrean kosong",
-        bacaan: triage ? `${triage} laporan menunggu dicek` : "Tidak ada laporan menunggu dicek",
+        ket: triage ? tr("menunggu dicek") : tr("antrean kosong"),
+        bacaan: triage ? tr("{n} laporan menunggu dicek", { n: triage }) : tr("Tidak ada laporan menunggu dicek"),
       },
       tugas: {
         nilai: String(tugas),
-        satuan: "menunggu",
-        ket: tugas ? "belum dibagi tugas" : "semua sudah dibagi",
-        bacaan: tugas ? `${tugas} kasus menunggu pembagian tugas` : "Tidak ada kasus menunggu pembagian tugas",
+        satuan: tr("menunggu"),
+        ket: tugas ? tr("belum dibagi tugas") : tr("semua sudah dibagi"),
+        bacaan: tugas
+          ? tr("{n} kasus menunggu pembagian tugas", { n: tugas })
+          : tr("Tidak ada kasus menunggu pembagian tugas"),
       },
       tangani: {
         nilai: String(tangani),
-        satuan: "berjalan",
-        ket: "rencana penanganan",
-        bacaan: `${tangani} kasus dalam rencana penanganan`,
+        satuan: tr("berjalan"),
+        ket: tr("rencana penanganan"),
+        bacaan: tr("{n} kasus dalam rencana penanganan", { n: tangani }),
       },
       pantau: {
         nilai: String(pantau),
-        satuan: "dipantau",
-        ket: `${selesai} kasus sudah selesai`,
-        bacaan: `${pantau} kasus dipantau, ${selesai} kasus sudah selesai`,
+        satuan: tr("dipantau"),
+        ket: tr("{n} kasus sudah selesai", { n: selesai }),
+        bacaan: tr("{pantau} kasus dipantau, {selesai} kasus sudah selesai", { pantau, selesai }),
       },
     };
   }
@@ -159,30 +175,44 @@ export function isiKejadian(centang, kasusApi) {
   return {
     lapor: {
       nilai: "16",
-      satuan: "laporan",
-      ket: `sejak 19${NB}Okt, 8${NB}di${NB}November`,
-      bacaan: "16 laporan sejak 19 Oktober, 8 di bulan November",
+      satuan: tr("laporan"),
+      ket: tr("sejak 19 Okt, 8 di November").replaceAll(" ", NB),
+      bacaan: tr("16 laporan sejak 19 Oktober, 8 di bulan November"),
     },
-    triage: { nilai: "1", satuan: "menunggu", nada: "r", ket: "KS-016, Darurat", bacaan: "1 laporan Darurat menunggu dicek" },
+    triage: {
+      nilai: "1",
+      satuan: tr("menunggu"),
+      nada: "r",
+      ket: tr("KS-016, Darurat"),
+      bacaan: tr("1 laporan Darurat menunggu dicek"),
+    },
     tugas: {
       nilai: String(tugas),
-      satuan: "menunggu",
-      ket: tugas ? "tanggapan pertama" : "semua sudah ditanggapi",
-      bacaan: tugas ? "1 kasus menunggu tanggapan pertama penanggung jawab" : "Tidak ada kasus yang menunggu tanggapan pertama",
+      satuan: tr("menunggu"),
+      ket: tugas ? tr("tanggapan pertama") : tr("semua sudah ditanggapi"),
+      bacaan: tugas
+        ? tr("1 kasus menunggu tanggapan pertama penanggung jawab")
+        : tr("Tidak ada kasus yang menunggu tanggapan pertama"),
     },
     tangani: {
       nilai: String(tangani),
-      satuan: "berjalan",
-      ket: `rencana${NB}penanganan,`,
-      tanda: "1 terlambat",
-      bacaan: `${tangani} kasus dalam rencana penanganan, 1 lewat batas waktu`,
+      satuan: tr("berjalan"),
+      ket: `${tr("rencana penanganan").replace(" ", NB)},`,
+      tanda: tr("1 terlambat"),
+      bacaan: tr("{n} kasus dalam rencana penanganan, 1 lewat batas waktu", { n: tangani }),
     },
-    pantau: { nilai: "3", satuan: "dipantau", ket: "8 kasus sudah selesai", bacaan: "3 kasus dipantau, 8 kasus sudah selesai" },
+    pantau: {
+      nilai: "3",
+      satuan: tr("dipantau"),
+      ket: tr("8 kasus sudah selesai"),
+      bacaan: tr("3 kasus dipantau, 8 kasus sudah selesai"),
+    },
   };
 }
 
 /** Angka kaki panel kejadian, sama dengan kartu angka di layar Kasus. */
 export const KINERJA_KASUS = { aktif: 8, ketepatanSla: "96%", responRata: "42 menit" };
+export const responRataTampil = () => tr("{n} menit", { n: 42 });
 
 /**
  * Langkah yang angkanya tampil langsung di halaman, per alur (id langkah di bersama/alur.js).
@@ -198,10 +228,12 @@ export const LANGKAH_KUNCI = {
 /** Kalimat pembuka di bawah sapaan, mengikuti isi kartu Perlu keputusan Anda. */
 export function kalimatPembuka({ kasus = 0, menunggu = 0, belumScreening = 0 }) {
   const bagian = [];
-  if (kasus) bagian.push(`${kasus} kasus`);
-  if (menunggu) bagian.push(`${menunggu} anak terindikasi Perlu Perhatian Lebih tanpa tindak lanjut`);
-  else if (belumScreening) bagian.push(`${belumScreening} anak yang belum ikut screening`);
-  return bagian.length ? `${bagian.join(" dan ")} menunggu keputusan Anda.` : "Tidak ada yang menunggu keputusan Anda saat ini.";
+  if (kasus) bagian.push(tr("{n} kasus", { n: kasus }));
+  if (menunggu) bagian.push(tr("{n} anak terindikasi Perlu Perhatian Lebih tanpa tindak lanjut", { n: menunggu }));
+  else if (belumScreening) bagian.push(tr("{n} anak yang belum ikut screening", { n: belumScreening }));
+  return bagian.length
+    ? tr("{bagian} menunggu keputusan Anda.", { bagian: bagian.join(tr(" dan ")) })
+    : tr("Tidak ada yang menunggu keputusan Anda saat ini.");
 }
 
 /**
@@ -227,25 +259,25 @@ export function daftarKeputusan(tindak, opsi = {}) {
   const skrining = tindak.menunggu
     ? {
         id: "skrining",
-        penanda: "Screening",
+        penanda: tr("Screening"),
         pil: "mid",
-        judul: `${tindak.menunggu} anak terindikasi Perlu Perhatian Lebih`,
-        status: "belum punya tindak lanjut",
+        judul: tr("{n} anak terindikasi Perlu Perhatian Lebih", { n: tindak.menunggu }),
+        status: tr("belum punya tindak lanjut"),
         warna: "o",
-        meta: `Disusun Guru BK · ${jumlahBelum} anak lain belum ikut screening (${labelBelum})`,
-        labelBuka: "Buka screening HEART",
+        meta: tr("Disusun Guru BK · {n} anak lain belum ikut screening ({kelas})", { n: jumlahBelum, kelas: labelBelum }),
+        labelBuka: tr("Buka screening HEART"),
         tujuan: { layar: "skrining", aksi: { jenis: "gulir", id: "daftar-anak" } },
         ingatkan: true,
       }
     : {
         id: "skrining",
-        penanda: "Screening",
+        penanda: tr("Screening"),
         pil: "mid",
-        judul: `${jumlahBelum} anak`,
-        status: "belum ikut screening",
+        judul: tr("{n} anak", { n: jumlahBelum }),
+        status: tr("belum ikut screening"),
         warna: "",
-        meta: `Formulir kelas ${labelBelum} belum lengkap`,
-        labelBuka: "Buka screening HEART",
+        meta: tr("Formulir kelas {kelas} belum lengkap", { kelas: labelBelum }),
+        labelBuka: tr("Buka screening HEART"),
         tujuan: { layar: "skrining" },
         ingatkan: true,
       };
@@ -253,16 +285,16 @@ export function daftarKeputusan(tindak, opsi = {}) {
   if (kasusMendesak) {
     const dariKasus = kasusMendesak.slice(0, 2).map((c) => ({
       id: c.id,
-      penanda: c.tingkat || "Kasus",
+      penanda: tr(c.tingkat || "Kasus"),
       pil: c.tingkat === "Darurat" ? "crit" : "bad",
       judul: c.id,
       status:
         c.tahap === "triage"
-          ? "menunggu dicek"
-          : LABEL_TAHAP[c.tahap] || (c.tahap ? String(c.tahap) : "berjalan"),
+          ? tr("menunggu dicek")
+          : tr(LABEL_TAHAP[c.tahap] || (c.tahap ? String(c.tahap) : "berjalan")),
       warna: c.tingkat === "Darurat" ? "o" : "r",
-      meta: [c.judul, c.kelas ? `kelas ${c.kelas}` : null, c.anak].filter(Boolean).join(" · "),
-      labelBuka: `Buka kasus ${c.id}`,
+      meta: [tr(c.judul), c.kelas ? tr("kelas {kelas}", { kelas: c.kelas }) : null, c.anak].filter(Boolean).join(" · "),
+      labelBuka: tr("Buka kasus {id}", { id: c.id }),
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: c.id } },
     }));
     return [...dariKasus, skrining];
@@ -271,24 +303,24 @@ export function daftarKeputusan(tindak, opsi = {}) {
   return [
     {
       id: "ks-016",
-      penanda: "Darurat",
+      penanda: tr("Darurat"),
       pil: "crit",
       judul: "KS-016",
-      status: "menunggu dicek, sisa 15 menit",
+      status: tr("menunggu dicek, sisa 15 menit"),
       warna: "o",
-      meta: "Dugaan pendekatan tidak wajar di 3A · Anda memutuskan rujukan ke UPTD PPA",
-      labelBuka: "Buka kasus KS-016",
+      meta: tr("Dugaan pendekatan tidak wajar di 3A · Anda memutuskan rujukan ke UPTD PPA"),
+      labelBuka: tr("Buka kasus KS-016"),
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: "KS-016" } },
     },
     {
       id: "ks-010",
-      penanda: "Tinggi",
+      penanda: tr("Tinggi"),
       pil: "bad",
       judul: "KS-010",
-      status: "rencana penanganan terlambat 2 hari",
+      status: tr("rencana penanganan terlambat 2 hari"),
       warna: "r",
-      meta: "Pemukulan di 4B · orang tua belum bisa dihubungi · diteruskan ke Anda",
-      labelBuka: "Buka kasus KS-010",
+      meta: tr("Pemukulan di 4B · orang tua belum bisa dihubungi · diteruskan ke Anda"),
+      labelBuka: tr("Buka kasus KS-010"),
       tujuan: { layar: "kasus", aksi: { jenis: "kasus", id: "KS-010" } },
     },
     skrining,
@@ -313,8 +345,8 @@ export function pengingat(tindak) {
   if (!tindak.menunggu) {
     return {
       notifikasi: [PENGINGAT_WALAS],
-      pesan: `Pengingat terkirim ke ${wali.slice(0, -1).join(", ")}, dan ${wali[wali.length - 1]}`,
-      label: `Ingatkan wali kelas ${KELAS_BELUM}`,
+      pesan: tr("Pengingat terkirim ke {a}, dan {b}", { a: wali.slice(0, -1).join(", "), b: wali[wali.length - 1] }),
+      label: tr("Ingatkan wali kelas {kelas}", { kelas: KELAS_BELUM }),
     };
   }
   return {
@@ -329,8 +361,8 @@ export function pengingat(tindak) {
       },
       PENGINGAT_WALAS,
     ],
-    pesan: `Pengingat terkirim ke Bu Laras dan wali kelas ${KELAS_BELUM}`,
-    label: `Ingatkan Guru BK dan wali kelas ${KELAS_BELUM}`,
+    pesan: tr("Pengingat terkirim ke Bu Laras dan wali kelas {kelas}", { kelas: KELAS_BELUM }),
+    label: tr("Ingatkan Guru BK dan wali kelas {kelas}", { kelas: KELAS_BELUM }),
   };
 }
 
