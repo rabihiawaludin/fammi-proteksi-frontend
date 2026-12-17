@@ -8,6 +8,7 @@
  * dihitung. Semua nama dan angka data contoh untuk demonstrasi.
  */
 import { ANAK_2B, HEART, RINGKAS_SEKOLAH } from "../bersama/heart.js";
+import { tr } from "../i18n/bahasa.js";
 import {
   KELAS,
   KELAS_WALAS,
@@ -120,16 +121,23 @@ function ringkasNama(nama, maks = 5) {
  */
 export function temuan(r, data = DATA_CONTOH) {
   const daftar = [];
-  const cakupan = r.kelas === SEMUA ? "sekolah" : `kelas ${r.kelas}`;
+  const cakupan = r.kelas === SEMUA ? tr("sekolah") : tr("kelas {kelas}", { kelas: r.kelas });
   daftar.push({
     nada: "ok",
-    teks: `${persen(r.baik, r.diskrining)}% anak di ${cakupan} terindikasi Aman di semua aspek (${r.baik} dari ${r.diskrining} yang sudah ikut screening).`,
+    teks: tr("{p}% anak di {cakupan} terindikasi Aman di semua aspek ({baik} dari {dari} yang sudah ikut screening).", {
+      p: persen(r.baik, r.diskrining),
+      cakupan,
+      baik: r.baik,
+      dari: r.diskrining,
+    }),
   });
   const atas = aspekTeratas(r);
   if (atas.length) {
     daftar.push({
       nada: "warn",
-      teks: `Paling banyak terindikasi perlu diperhatikan: ${atas.map((x) => `${x.aspek.nama} (${x.ditandai} anak)`).join(" dan ")}.`,
+      teks: tr("Paling banyak terindikasi perlu diperhatikan: {daftar}.", {
+        daftar: atas.map((x) => tr("{aspek} ({n} anak)", { aspek: tr(x.aspek.nama), n: x.ditandai })).join(tr(" dan ")),
+      }),
     });
   }
   if (r.kelas === SEMUA) {
@@ -138,7 +146,12 @@ export function temuan(r, data = DATA_CONTOH) {
     const belum = data.waspada.filter((a) => !a.punya).length;
     if (r.waspada) daftar.push({
       nada: "bad",
-      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas ${terbanyak.join(" dan ")} (${puncak} anak). ${belum ? `${belum} di antaranya belum punya tindak lanjut.` : "Semua sudah punya tindak lanjut."}`,
+      teks: tr("{n} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas {kelas} ({m} anak). {belum} di antaranya belum punya tindak lanjut.", {
+        n: r.waspada,
+        kelas: kelasTerbanyak.kelas,
+        m: kelasTerbanyak.waspada,
+        belum: WASPADA_BELUM.length,
+      }),
     });
   } else if (r.waspada) {
     const anak = data.waspada.filter((a) => a.kelas === r.kelas);
@@ -146,13 +159,25 @@ export function temuan(r, data = DATA_CONTOH) {
     const belum = anak.filter((a) => !a.punya).length;
     daftar.push({
       nada: "bad",
-      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih: ${nama}.${belum ? ` ${belum} belum punya tindak lanjut.` : " Semua sudah punya tindak lanjut."}`,
+      teks: belum
+        ? tr("{n} anak terindikasi Perlu Perhatian Lebih: {nama}. {belum} belum punya tindak lanjut.", {
+            n: r.waspada,
+            nama: nama.join(", "),
+            belum,
+          })
+        : tr("{n} anak terindikasi Perlu Perhatian Lebih: {nama}. Semua sudah punya tindak lanjut.", {
+            n: r.waspada,
+            nama: nama.join(", "),
+          }),
     });
   } else {
-    daftar.push({ nada: "ok", teks: "Tidak ada anak yang terindikasi Perlu Perhatian Lebih di kelas ini." });
+    daftar.push({ nada: "ok", teks: tr("Tidak ada anak yang terindikasi Perlu Perhatian Lebih di kelas ini.") });
   }
   if (r.belum) {
-    daftar.push({ nada: "info", teks: `${r.belum} anak belum ikut screening; hasilnya menyusul setelah formulir wali kelas masuk.` });
+    daftar.push({
+      nada: "info",
+      teks: tr("{n} anak belum ikut screening; hasilnya menyusul setelah formulir wali kelas masuk.", { n: r.belum }),
+    });
   }
   return daftar;
 }
@@ -161,21 +186,25 @@ export function temuan(r, data = DATA_CONTOH) {
 export function tindakAnak(a) {
   // Live API: payload hasil HEART tidak punya tindak demo; jangan dibaca seperti data contoh.
   if (a?.dariApi) {
-    const t = tindakDariRencana(a.rencana);
-    if (t) return `Tindak lanjut berjalan, evaluasi ${t.evaluasi}.`;
-    if (a.status === "waspada") return "Perlu tindak lanjut dari Guru BK.";
-    if (a.status === "perhatian") return "Perlu dipantau wali kelas.";
+    if (a.status === "waspada") return tr("Perlu tindak lanjut dari Guru BK.");
+    if (a.status === "perhatian") return tr("Perlu dipantau wali kelas.");
     return null;
   }
   const d = a?.data;
   if (!d) return null;
-  if (a.status === "perhatian") return `Diamati wali kelas, minggu ke-${d.minggu ?? "—"} dari 4.`;
+  if (a.status === "perhatian") return tr("Diamati wali kelas, minggu ke-{n} dari 4.", { n: d.minggu ?? "—" });
   const t = d.tindak;
   if (!t || typeof t !== "object") return null;
-  if (t.jenis === "belum") return "Belum punya tindak lanjut. Guru BK menyusunnya.";
-  if (t.jenis === "laporan") return `Tindak lanjut berjalan, juga ditangani sebagai kasus ${t.kasus}.`;
-  if (t.jenis === "berjalan") return `Tindak lanjut berjalan, dievaluasi ${t.evaluasi}.`;
-  if (t.kasus) return `Ditangani sebagai kasus ${t.kasus} (${t.tingkat || "—"}) oleh ${t.oleh || "staf"}.`;
+  if (t.jenis === "belum") return tr("Belum punya tindak lanjut. Guru BK menyusunnya.");
+  if (t.jenis === "laporan") return tr("Tindak lanjut berjalan, juga ditangani sebagai kasus {kasus}.", { kasus: t.kasus });
+  if (t.jenis === "berjalan") return tr("Tindak lanjut berjalan, dievaluasi {tanggal}.", { tanggal: t.evaluasi });
+  if (t.kasus) {
+    return tr("Ditangani sebagai kasus {kasus} ({tingkat}) oleh {oleh}.", {
+      kasus: t.kasus,
+      tingkat: tr(t.tingkat || "—"),
+      oleh: t.oleh || tr("staf"),
+    });
+  }
   return null;
 }
 

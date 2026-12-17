@@ -16,22 +16,23 @@ import {
   STATUS_TAHAP,
   cuplikanRutin,
 } from "./orangTuaData";
+import { tr } from "../i18n/bahasa.js";
 
 // Aspek yang disebut di kartu HEART: Perlu Perhatian Lebih lebih dulu, lalu Perlu Diperhatikan.
 function sorotDariHasil(hasil) {
   if (!hasil) {
     return ASPEK_PER_STATUS.waspada[0]
-      ? { teks: `${ASPEK_PER_STATUS.waspada[0].nama} terindikasi perlu didampingi`, nada: "bad" }
+      ? { teks: tr("{aspek} terindikasi perlu didampingi", { aspek: tr(ASPEK_PER_STATUS.waspada[0].nama) }), nada: "bad" }
       : ASPEK_PER_STATUS.perhatian[0]
-        ? { teks: `${ASPEK_PER_STATUS.perhatian[0].nama} terindikasi perlu diperhatikan`, nada: "warn" }
-        : { teks: "Semua aspek Aman", nada: "ok" };
+        ? { teks: tr("{aspek} terindikasi perlu diperhatikan", { aspek: tr(ASPEK_PER_STATUS.perhatian[0].nama) }), nada: "warn" }
+        : { teks: tr("Semua aspek Aman"), nada: "ok" };
   }
   const entri = Object.entries(hasil);
   const waspada = entri.find(([, s]) => s === "waspada");
-  if (waspada) return { teks: "Ada aspek terindikasi perlu didampingi", nada: "bad" };
+  if (waspada) return { teks: tr("Ada aspek terindikasi perlu didampingi"), nada: "bad" };
   const perhatian = entri.find(([, s]) => s === "perhatian");
-  if (perhatian) return { teks: "Ada aspek terindikasi perlu diperhatikan", nada: "warn" };
-  return { teks: "Semua aspek Aman", nada: "ok" };
+  if (perhatian) return { teks: tr("Ada aspek terindikasi perlu diperhatikan"), nada: "warn" };
+  return { teks: tr("Semua aspek Aman"), nada: "ok" };
 }
 
 /**
@@ -89,14 +90,12 @@ export default function OrangTuaBeranda({
         <Ikon nama="hati" size={26} />
       </span>
       <span className="hp-fleks">
-        <b className="hp-bk-judul">{`Isi Screening HEART ${NAMA}`}</b>
-        <span className="hp-bk-ket">{`${SCREENING_ORTU.length} pernyataan, ${LAMA_SCREENING}`}</span>
+        <b className="hp-bk-judul">{tr("Isi Screening HEART {nama}", { nama: NAMA })}</b>
+        <span className="hp-bk-ket">{tr("{n} pernyataan, {lama}", { n: SCREENING_ORTU.length, lama: tr(LAMA_SCREENING) })}</span>
       </span>
       <Ikon nama="kanan" size={20} className="hp-chev" />
     </button>
-  );
-
-  return (
+  ); return (
     <div className="hp-pad">
       <div className="hp-bento">
         {!heartSelesai && kartuScreening}
@@ -106,8 +105,8 @@ export default function OrangTuaBeranda({
             <Ikon nama="perisaiCentang" size={26} />
           </span>
           <span className="hp-fleks">
-            <b>Lapor Aman</b>
-            <span>Anak tidak aman? Lapor sekarang.</span>
+            <b>{tr("Lapor Aman")}</b>
+            <span>{tr("Anak tidak aman? Lapor sekarang.")}</span>
           </span>
           <Ikon nama="kanan" size={22} />
         </button>
@@ -115,10 +114,10 @@ export default function OrangTuaBeranda({
         {laporan ? (
           <button type="button" className="hp-bk hp-bk-putih hp-lebar hp-bk-laporan" style={{ "--urut": geser + 1 }} onClick={() => onBukaTab("laporanku")}>
             <span className="hp-fleks">
-              <span className="hp-bk-label">{`Laporanku · ${jumlahAktif} aktif`}</span>
+              <span className="hp-bk-label">{tr("Laporanku · {n} aktif", { n: jumlahAktif })}</span>
               <span className="hp-bk-baris">
                 <b className="hp-bk-judul">{laporan.kode}</b>
-                <span className={`pill sm ${laporan.tahap === "triage" ? "warn" : "mid"}`}>{STATUS_TAHAP[laporan.tahap]}</span>
+                <span className={`pill sm ${laporan.tahap === "triage" ? "warn" : "mid"}`}>{tr(STATUS_TAHAP[laporan.tahap])}</span>
               </span>
               <MiniLangkah tahap={laporan.tahap} />
             </span>
@@ -127,9 +126,9 @@ export default function OrangTuaBeranda({
         ) : (
           <button type="button" className="hp-bk hp-bk-putih hp-lebar hp-bk-laporan" style={{ "--urut": geser + 1 }} onClick={() => onBukaTab("laporanku")}>
             <span className="hp-fleks">
-              <span className="hp-bk-label">Laporanku</span>
-              <b className="hp-bk-judul">Belum ada laporan aktif</b>
-              <span className="hp-bk-ket">Ketuk untuk buat laporan baru.</span>
+              <span className="hp-bk-label">{tr("Laporanku")}</span>
+              <b className="hp-bk-judul">{tr("Belum ada laporan aktif")}</b>
+              <span className="hp-bk-ket">{tr("Ketuk untuk buat laporan baru.")}</span>
             </span>
             <Ikon nama="kanan" size={20} className="hp-chev" />
           </button>
@@ -138,9 +137,9 @@ export default function OrangTuaBeranda({
         <section className="hp-bk hp-bk-putih hp-lebar hp-bk-cek" style={{ "--urut": geser + 2 }} aria-labelledby="ortu-b-cek">
           <div className="hp-bk-baris">
             <h3 id="ortu-b-cek" className="hp-bk-label">
-              Checklist
+              {tr("Checklist")}
             </h3>
-            {rutin.length > 0 && <span className="hp-bk-label">{`${nSelesai} dari ${rutin.length} selesai`}</span>}
+            <span className="hp-bk-label">{tr("{n} dari {m} selesai", { n: nSelesai, m: rutin.length })}</span>
           </div>
           {cuplikan.length > 0 ? (
             <ul className="hp-cuplik">
@@ -149,10 +148,10 @@ export default function OrangTuaBeranda({
               ))}
             </ul>
           ) : (
-            <p className="hp-bk-ket">{memuat ? "Memuat checklist..." : rutin.length ? `Semua checklist selesai. Terima kasih${sebut ? `, ${sebut}` : ""}.` : "Belum ada checklist."}</p>
+            <p className="hp-bk-ket">{tr("Semua checklist selesai. Terima kasih, Ibu.")}</p>
           )}
           <button type="button" className="hp-tautan" onClick={() => onBukaTab("checklist")}>
-            Lihat semua
+            {tr("Lihat semua")}
             <Ikon nama="kanan" size={16} />
           </button>
         </section>
@@ -162,8 +161,8 @@ export default function OrangTuaBeranda({
             <Ikon nama="senyum" size={22} />
           </span>
           <span className="hp-fleks">
-            <b>{`Ajak ${NAMA} bercerita`}</b>
-            <span className="hp-bk-ket">Pilihan, kapan saja.</span>
+            <b>{tr("Ajak {nama} bercerita", { nama: NAMA })}</b>
+            <span className="hp-bk-ket">{tr("Pilihan, kapan saja.")}</span>
           </span>
           <Ikon nama="kanan" size={20} className="hp-chev" />
         </button>
@@ -171,10 +170,10 @@ export default function OrangTuaBeranda({
         {heartSelesai && (
           <button type="button" className="hp-bk hp-bk-heart hp-lebar" style={{ "--urut": 4 }} onClick={() => onBukaTab("heart")}>
             <span className="hp-bk-hati" aria-hidden="true">
-              <PetaHati hasil={hasilHeart} lebar={72} label={`Peta HEART ${NAMA}`} />
+              <PetaHati hasil={hasilHeart} lebar={72} label={tr("Peta HEART {nama}", { nama: NAMA })} />
             </span>
             <span className="hp-fleks">
-              <span className="hp-bk-label">Hasil Screening HEART</span>
+              <span className="hp-bk-label">{tr("Hasil Screening HEART")}</span>
               <span className={`hp-bk-sorot hp-st-${SOROT.nada}`}>
                 <span className="hp-sorotdot" aria-hidden="true" />
                 {SOROT.teks}
@@ -201,11 +200,10 @@ function BarisCuplikan({ butir, selesai, onCentang }) {
         type="checkbox"
         className="hp-cek"
         checked={selesai}
-        onChange={(e) => onCentang(butir, e.target.checked)}
-      />
+        onChange={(e) => onCentang(butir, e.target.checked)} />
       <label htmlFor={id}>
-        <span className="hp-cuplikjudul">{butir.judul}</span>
-        {butir.ritme && RITME[butir.ritme] ? <span className="hp-cm">{RITME[butir.ritme]}</span> : null}
+        <span className="hp-cuplikjudul">{tr(butir.judul)}</span>
+        {butir.ritme && RITME[butir.ritme] ? <span className="hp-cm">{tr(RITME[butir.ritme])}</span> : null}
       </label>
     </li>
   );

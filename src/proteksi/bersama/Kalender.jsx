@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Ikon } from "../komponen";
 import { iso, labelTanggal } from "./tanggal";
 import s from "./kalender.module.css";
+import { tr } from "../i18n/bahasa.js";
 
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -22,9 +23,7 @@ export default function Kalender({ nilai, onPilih, maks, min, label = "Pilih tan
   const jumlahHari = new Date(bulan.th, bulan.bl + 1, 0).getDate();
   const sel = [...Array(geser).fill(null), ...Array.from({ length: jumlahHari }, (_, i) => i + 1)];
 
-  const isoHari = (h) => iso(new Date(bulan.th, bulan.bl, h));
-  const bolehSebelum = !min || isoHari(1) > min;
-  const bolehSesudah = !maks || iso(new Date(bulan.th, bulan.bl + 1, 1)) <= maks;
+  const isoHari = (h) => iso(new Date(bulan.th, bulan.bl, h)); const bolehSebelum = !min || isoHari(1) > min; const bolehSesudah = !maks || iso(new Date(bulan.th, bulan.bl + 1, 1)) <= maks;
 
   function pindahBulan(n) {
     setBulan((b) => {
@@ -34,26 +33,24 @@ export default function Kalender({ nilai, onPilih, maks, min, label = "Pilih tan
   }
 
   return (
-    <div className={s.kalender} role="group" aria-label={label}>
+    <div className={s.kalender} role="group" aria-label={tr(label)}>
       <div className={s.kepala}>
-        <button type="button" className={s.panah} aria-label="Bulan sebelumnya" disabled={!bolehSebelum} onClick={() => pindahBulan(-1)}>
+        <button type="button" className={s.panah} aria-label={tr("Bulan sebelumnya")} disabled={!bolehSebelum} onClick={() => pindahBulan(-1)}>
           <Ikon nama="kembali" size={18} />
         </button>
-        <b aria-live="polite">{`${BULAN[bulan.bl]} ${bulan.th}`}</b>
-        <button type="button" className={s.panah} aria-label="Bulan berikutnya" disabled={!bolehSesudah} onClick={() => pindahBulan(1)}>
+        <b aria-live="polite">{`${tr(BULAN[bulan.bl])} ${bulan.th}`}</b>
+        <button type="button" className={s.panah} aria-label={tr("Bulan berikutnya")} disabled={!bolehSesudah} onClick={() => pindahBulan(1)}>
           <Ikon nama="sebelah" size={18} />
         </button>
       </div>
       <div className={s.kisi}>
         {HARI.map((h) => (
           <span key={h} className={s.namaHari} aria-hidden="true">
-            {h}
+            {tr(h)}
           </span>
         ))}
         {sel.map((h, i) => {
-          if (!h) return <span key={`k${i}`} />;
-          const t = isoHari(h);
-          const mati = (maks && t > maks) || (min && t < min);
+          if (!h) return <span key={`k${i}`} />; const t = isoHari(h); const mati = (maks && t > maks) || (min && t < min);
           const dipilih = t === nilai;
           return (
             <button
@@ -62,7 +59,7 @@ export default function Kalender({ nilai, onPilih, maks, min, label = "Pilih tan
               className={`${s.tgl} ${dipilih ? s.dipilih : ""} ${t === hariIni ? s.hariIni : ""}`}
               disabled={mati}
               aria-pressed={dipilih}
-              aria-label={labelTanggal(t)}
+              aria-label={tr(labelTanggal(t))}
               onClick={() => onPilih(t)}
             >
               {h}
@@ -71,9 +68,9 @@ export default function Kalender({ nilai, onPilih, maks, min, label = "Pilih tan
         })}
       </div>
       <div className={s.kaki}>
-        <span>{nilai ? labelTanggal(nilai) : "Belum dipilih"}</span>
+        <span>{nilai ? labelTanggal(nilai) : tr("Belum dipilih")}</span>
         <button type="button" className={s.hariIniBtn} disabled={(maks && hariIni > maks) || (min && hariIni < min)} onClick={() => onPilih(hariIni)}>
-          Hari ini
+          {tr("Hari ini")}
         </button>
       </div>
     </div>

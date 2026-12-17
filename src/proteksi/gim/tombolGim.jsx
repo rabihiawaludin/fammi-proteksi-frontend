@@ -1,3 +1,4 @@
+import { tr } from "../i18n/bahasa.js";
 import { Perisai } from "./GambarGim";
 import { misiProfil } from "./gimAturan";
 
@@ -7,5 +8,5 @@ import { misiProfil } from "./gimAturan";
  */
 export function tombolGim(state, onPilih) {
   const titik = state.fase !== "main" || misiProfil(state).some((m) => !state.misiSelesai[m.id]);
-  return { label: "PROTEKSI", ikon: <Perisai tingkat={2} ukuran={34} />, onPilih, titik };
+  return { label: tr("PROTEKSI"), ikon: <Perisai tingkat={2} ukuran={34} />, onPilih, titik };
 }

@@ -62,7 +62,9 @@
 /* ---------- akun (mode app) ---------- */
 .layar :global .rj-akunlekat {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   padding: 0 4px 8px;
 }
 

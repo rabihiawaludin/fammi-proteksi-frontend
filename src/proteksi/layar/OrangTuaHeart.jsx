@@ -17,6 +17,7 @@ import {
   TUGAS_RUMAH,
   TUGAS_SEKOLAH,
 } from "./orangTuaData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Hasil HEART versi orang tua, mengikuti laporan contoh "Deteksi Dini Tantangan Perilaku dan Mental
@@ -47,11 +48,11 @@ export function HasilHeart({
       {!heartSelesai && (
         <section className="hp-card hp-ajak" aria-labelledby="ortu-h-ajak">
           <h3 id="ortu-h-ajak" className="hp-ct">
-            Hasil sementara dari wali kelas
+            {tr("Hasil sementara dari wali kelas")}
           </h3>
-          <p className="hp-cd">{`Isi screening Ibu agar hasil ${namaPendek} lengkap.`}</p>
+          <p className="hp-cd">{tr("Isi screening Ibu agar hasil {nama} lengkap.", { nama: namaPendek })}</p>
           <button type="button" className="hp-btnp" onClick={onScreening}>
-            Isi Screening HEART
+            {tr("Isi Screening HEART")}
           </button>
         </section>
       )}
@@ -62,23 +63,23 @@ export function HasilHeart({
           </span>
           <div className="hp-fleks">
             <h3 id="ortu-h-judul" className="hp-ct">
-              {`Hasil Screening HEART ${namaPendek}`}
+              {tr("Hasil Screening HEART {nama}", { nama: namaPendek })}
             </h3>
-            <p className="hp-cm">{heartSelesai ? `${tanggalTampil} · bukan diagnosis` : "Isian wali kelas · bukan diagnosis"}</p>
+            <p className="hp-cm">{heartSelesai ? tr("{tanggal} · bukan diagnosis", { tanggal: tr(tanggalTampil) }) : tr("Isian wali kelas · bukan diagnosis")}</p>
           </div>
         </div>
-        <p className="hp-cd">{ringkas}</p>
+        <p className="hp-cd">{tr(ringkas)}</p>
       </section>
 
       <section className="hp-card" aria-labelledby="ortu-h-aspek">
         <div>
           <h3 id="ortu-h-aspek" className="hp-ct">
-            Lima aspek HEART
+            {tr("Lima aspek HEART")}
           </h3>
-          <p className="hp-cm">Ketuk aspek untuk melihat arti dan sarannya.</p>
+          <p className="hp-cm">{tr("Ketuk aspek untuk melihat arti dan sarannya.")}</p>
         </div>
         <div className="hp-petahati">
-          <PetaHati hasil={hasilStatus} onPilih={onBukaAspek} lebar={208} label={`Peta HEART ${namaPendek}, pilih aspek`} />
+          <PetaHati hasil={hasilStatus} onPilih={onBukaAspek} lebar={208} label={tr("Peta HEART {nama}, pilih aspek", { nama: namaPendek })} />
         </div>
         <ul className="hp-aspeklist">
           {HEART.map((a) => {
@@ -89,7 +90,7 @@ export function HasilHeart({
                   <span className={`hp-huruf hp-${st}`} aria-hidden="true">
                     {a.kode}
                   </span>
-                  <span className="hp-aspeknama">{a.nama}</span>
+                  <span className="hp-aspeknama">{tr(a.nama)}</span>
                   <PilStatus status={st} kecil />
                   <Ikon nama="kanan" size={18} className="hp-chev" />
                 </button>
@@ -101,22 +102,22 @@ export function HasilHeart({
 
       <ul className="hp-menu">
         {heartSelesai && (
-          <MenuBaris ikon="gembok" nada="p" judul="Screening sudah diisi" ket="Tonton video Fammi" onClick={onInfoSkrining} />
+          <MenuBaris ikon="gembok" nada="p" judul={tr("Screening sudah diisi")} ket={tr("Tonton video Fammi")} onClick={onInfoSkrining} />
         )}
         {live ? (
           <MenuBaris
             ikon="kelompok"
             nada="g"
-            judul={`Yang mendampingi ${namaPendek}`}
-            ket="Belum diisi sekolah"
+            judul={tr("Yang mendampingi {nama}", { nama: namaPendek })}
+            ket={tr("Belum diisi sekolah")}
             onClick={onBukaPendamping}
           />
         ) : (
           <MenuBaris
             ikon="kelompok"
             nada="g"
-            judul={`Yang mendampingi ${namaPendek}`}
-            ket={gabungNama(PENDAMPING_UTAMA.map((o) => (o.buddy ? `${o.nama.split(" ")[0]} (teman)` : o.nama.split(" ").slice(0, 2).join(" "))))}
+            judul={tr("Yang mendampingi {nama}", { nama: namaPendek })}
+            ket={gabungNama(PENDAMPING_UTAMA.map((o) => (o.buddy ? tr("{nama} (teman)", { nama: o.nama.split(" ")[0] }) : o.nama.split(" ").slice(0, 2).join(" "))))}
             onClick={onBukaPendamping}
           />
         )}
@@ -134,8 +135,8 @@ export function PendampingRaka({ namaAnak = "Raka" }) {
   const namaPendek = (namaAnak || "Anak").split(/\s+/).filter(Boolean)[0] || "Anak";
   return (
     <div className="hp-pad">
-      <section className="hp-card" aria-label={`Yang mendampingi ${namaPendek}`}>
-        <p className="hp-cm">Selain Ayah dan Ibu. Disusun wali kelas dan Guru BK.</p>
+        <section className="hp-card" aria-label={tr("Yang mendampingi {nama}", { nama: namaPendek })}>
+        <p className="hp-cm">{tr("Selain Ayah dan Ibu. Disusun wali kelas dan Guru BK.")}</p>
         <ul className="hp-orang">
           {PENDAMPING_UTAMA.map((o) => (
             <li key={o.nama} className={kelas("hp-org", o.buddy && "hp-buddy")}>
@@ -145,29 +146,29 @@ export function PendampingRaka({ namaAnak = "Raka" }) {
               <div className="hp-fleks">
                 <p className="hp-orgnama">
                   <b>{o.nama}</b>
-                  <span className="hp-lbl">{o.buddy ? "Teman pendamping" : o.peran}</span>
+                  <span className="hp-lbl">{o.buddy ? tr("Teman pendamping") : tr(o.peran)}</span>
                 </p>
-                <p className="hp-cm">{o.ket}</p>
+                <p className="hp-cm">{tr(o.ket)}</p>
               </div>
             </li>
           ))}
         </ul>
         <div className="hp-blok">
-          <p className="hp-fl">Tempat aman di sekolah</p>
+          <p className="hp-fl">{tr("Tempat aman di sekolah")}</p>
           <ul className="hp-tempat">
             {DUKUNGAN_RAKA.tempatAman.map((t) => (
               <li key={t}>
                 <Ikon nama="lokasi" size={14} />
-                {t}
+                {tr(t)}
               </li>
             ))}
           </ul>
         </div>
         <p className="hp-cd">
-          <b>{`Juga dekat dengan ${namaPendek}:`}</b> {gabungNama(PENDAMPING_LAIN.map((o) => `${o.nama} (${awalKecil(o.peran)})`))}.
+          <b>{tr("Juga dekat dengan {nama}:", { nama: namaPendek })}</b> {gabungNama(PENDAMPING_LAIN.map((o) => `${o.nama} (${awalKecil(tr(o.peran))})`))}.
         </p>
         <p className="hp-cd">
-          <b>Titik rawan yang diawasi:</b> {gabungNama(DUKUNGAN_RAKA.titikRawan.map(awalKecil))}.
+          <b>{tr("Titik rawan yang diawasi:")}</b> {gabungNama(DUKUNGAN_RAKA.titikRawan.map((t) => awalKecil(tr(t))))}.
         </p>
       </section>
     </div>
@@ -202,12 +203,9 @@ export function DetailAspek({
   const urutan = HEART.findIndex((a) => a.id === aspek.id);
   const berikutnya = HEART[(urutan + 1) % HEART.length];
   const rumahAspek = tugasRumah.filter((c) => c.aspek === aspek.id);
-  const sekolahAspek = tugasSekolah.filter((c) => c.aspek === aspek.id);
-  const nSekolahAspek = sekolahAspek.filter((c) => centang[c.id]).length;
-
-  return (
+  const sekolahAspek = tugasSekolah.filter((c) => c.aspek === aspek.id); const nSekolahAspek = sekolahAspek.filter((c) => centang[c.id]).length; return (
     <div className="hp-pad">
-      <div className="hp-hurufpilih" role="group" aria-label="Pilih aspek HEART">
+      <div className="hp-hurufpilih" role="group" aria-label={tr("Pilih aspek HEART")}>
         {HEART.map((a) => {
           const st = hasilStatus[a.id] || HASIL_RAKA[a.id];
           const aktif = a.id === aspek.id;
@@ -217,7 +215,7 @@ export function DetailAspek({
               type="button"
               className={kelas("hp-hpb", `hp-${st}`, aktif && "hp-on")}
               aria-pressed={aktif}
-              aria-label={`${a.nama}: ${STATUS[st].label}`}
+              aria-label={`${tr(a.nama)}: ${tr(STATUS[st].label)}`}
               onClick={() => onPilihAspek(a.id)}
             >
               {a.kode}
@@ -233,14 +231,14 @@ export function DetailAspek({
           </span>
           <div className="hp-fleks">
             <h3 id="ortu-a-skor" className="hp-ct">
-              Skor {hasil.skor} dari 10
+              {tr("Skor")} {hasil.skor} {tr("dari 10")}
             </h3>
-            <p className="hp-cm">{aspek.dinilai}</p>
+            <p className="hp-cm">{tr(aspek.dinilai)}</p>
           </div>
           <PilStatus status={hasil.status} kecil />
         </div>
         <Catatan nada={catatan.nada} ikon={catatan.ikon}>
-          {ARTI_SINGKAT[hasil.status]}
+          {tr(ARTI_SINGKAT[hasil.status])}
         </Catatan>
         <SkalaSkor aspek={aspek} skor={hasil.skor} />
       </section>
@@ -248,16 +246,14 @@ export function DetailAspek({
       {pantau?.[aspek.id]?.length > 0 && (
         <KartuPantau
           idAspek={aspek.id}
-          tanya={PANTAU_RAKA[aspek.id]?.tanya || `Bagaimana ${aspek.nama.toLowerCase()} minggu ini?`}
+          tanya={tr(PANTAU_RAKA[aspek.id]?.tanya) || tr("Bagaimana {aspek} minggu ini?", { aspek: tr(aspek.nama).toLowerCase() })}
           riwayat={pantau[aspek.id]}
           sudahCek={sudahCek?.[aspek.id]}
-          onJawab={(j) => onJawabPantau(aspek.id, j)}
-        />
-      )}
+          onJawab={(j) => onJawabPantau(aspek.id, j)} /> )}
 
       <section className="hp-card" aria-labelledby="ortu-a-ind">
         <h3 id="ortu-a-ind" className="hp-ct">
-          Indikator {aspek.nama}
+          {tr("Indikator")} {tr(aspek.nama)}
         </h3>
         <ul className="hp-indikator">
           {aspek.indikator.map((namaIndikator, i) => {
@@ -265,10 +261,10 @@ export function DetailAspek({
             return (
               <li key={namaIndikator}>
                 <div className="hp-row hp-antara">
-                  <b className="hp-indnama">{namaIndikator}</b>
+                  <b className="hp-indnama">{tr(namaIndikator)}</b>
                   <PilStatus status={ind.status} kecil />
                 </div>
-                <p className="hp-cd">{ind.deskripsi}</p>
+                <p className="hp-cd">{tr(ind.deskripsi)}</p>
               </li>
             );
           })}
@@ -278,17 +274,17 @@ export function DetailAspek({
       {hasil.status === "baik" && (
         <section className="hp-card hp-manfaat" aria-labelledby="ortu-a-manfaat">
           <h3 id="ortu-a-manfaat" className="hp-ct">
-            Kalau dipertahankan
+            {tr("Kalau dipertahankan")}
           </h3>
-          <p className="hp-cd">{MANFAAT[aspek.id]}</p>
+          <p className="hp-cd">{tr(MANFAAT[aspek.id])}</p>
         </section>
       )}
 
       <section className="hp-card" aria-labelledby="ortu-a-saran">
         <h3 id="ortu-a-saran" className="hp-ct">
-          Yang bisa Ayah/Bunda lakukan
+          {tr("Yang bisa Ayah/Bunda lakukan")}
         </h3>
-        {saranInstrumen?.pembuka ? <p className="hp-cd">{saranInstrumen.pembuka}</p> : null}
+        {saranInstrumen?.pembuka ? <p className="hp-cd">{tr(saranInstrumen.pembuka)}</p> : null}
         {saranInstrumen?.tindak_lanjut?.length ? (
           <ol className="hp-saran">
             {saranInstrumen.tindak_lanjut.map((teks, i) => (
@@ -297,7 +293,7 @@ export function DetailAspek({
                   {i + 1}
                 </span>
                 <p className="hp-saranjudul" style={{ margin: 0 }}>
-                  {teks.replace(/^Tahap\s*\d+\s*:\s*/i, "")}
+                  {tr(teks.replace(/^Tahap\s*\d+\s*:\s*/i, ""))}
                 </p>
               </li>
             ))}
@@ -310,10 +306,10 @@ export function DetailAspek({
                   {i + 1}
                 </span>
                 <details className="hp-saranlipat">
-                  <summary className="hp-saranjudul">{s.lakukan}</summary>
+                  <summary className="hp-saranjudul">{tr(s.lakukan)}</summary>
                   <ul>
                     {s.caranya.map((c) => (
-                      <li key={c}>{c}</li>
+                      <li key={c}>{tr(c)}</li>
                     ))}
                   </ul>
                 </details>
@@ -326,7 +322,7 @@ export function DetailAspek({
       {rumahAspek.length + sekolahAspek.length > 0 && (
         <section className="hp-card" aria-labelledby="ortu-a-tindak">
           <h3 id="ortu-a-tindak" className="hp-ct">
-            Checklist untuk {aspek.nama}
+            {tr("Checklist untuk")} {tr(aspek.nama)}
           </h3>
           {rumahAspek.length > 0 && (
             <ul className="hp-tugaslist">
@@ -336,7 +332,7 @@ export function DetailAspek({
             </ul>
           )}
           {sekolahAspek.length > 0 && (
-            <Lipat dalam judul={`Di sekolah: ${nSekolahAspek} dari ${sekolahAspek.length} selesai`}>
+            <Lipat dalam judul={tr("Di sekolah: {n} dari {m} selesai", { n: nSekolahAspek, m: sekolahAspek.length })}>
               <ul className="hp-tugaslist">
                 {sekolahAspek.map((c) => (
                   <BarisTugas key={c.id} butir={c} selesai={Boolean(centang[c.id])} />
@@ -347,19 +343,19 @@ export function DetailAspek({
         </section>
       )}
 
-      <Lipat judul={`Kebiasaan sehari-hari ${namaPendek}`}>
+      <Lipat judul={tr("Kebiasaan sehari-hari {nama}", { nama: namaPendek })}>
         <dl className="hp-faktor">
           {(hasil.pendukung || []).map(([label, nilai]) => (
             <div key={label}>
-              <dt>{label}</dt>
-              <dd>{nilai}</dd>
+              <dt>{tr(label)}</dt>
+              <dd>{tr(nilai)}</dd>
             </div>
           ))}
         </dl>
       </Lipat>
 
       <button type="button" className="hp-ghost" onClick={() => onPilihAspek(berikutnya.id)}>
-        Aspek berikutnya: {berikutnya.nama}
+        {tr("Aspek berikutnya:")} {tr(berikutnya.nama)}
         <Ikon nama="kanan" size={18} />
       </button>
     </div>

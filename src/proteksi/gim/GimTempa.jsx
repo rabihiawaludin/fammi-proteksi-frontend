@@ -3,6 +3,7 @@ import { Ikon } from "../komponen";
 import { Penjaga, PerisaiSekolah } from "./GambarGim";
 import RuangTempat from "./RuangTempat";
 import { namaKecil, namaTingkat } from "./gimAturan";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Tempa perisai di tempat tujuannya. Latar adegan adalah tempat itu sendiri (kantin, lorong, dan
@@ -17,9 +18,9 @@ const LAMA = { panas: 900, dingin: 1000 };
 /** Ketukan untuk kabut habis dan bilah panas penuh (sekitar empat ketukan per detik). */
 const TARGET = 40;
 const NILAI = [
-  { min: 40, bintang: 3, nama: "Tempaan sempurna" },
-  { min: 20, bintang: 2, nama: "Tempaan kuat" },
-  { min: 0, bintang: 1, nama: "Tempaan rapi" },
+  { min: 40, bintang: 3, nama: tr("Tempaan sempurna") },
+  { min: 20, bintang: 2, nama: tr("Tempaan kuat") },
+  { min: 0, bintang: 1, nama: tr("Tempaan rapi") },
 ];
 
 
@@ -89,22 +90,22 @@ export default function GimTempa({ tempat, nama, penjaga, pratinjau, ortu = fals
   const nilai = NILAI.find((x) => ketukan >= x.min);
 
   const judul = {
-    siap: "Tempa perisai",
-    panas: ortu ? "Sedang dipanaskan" : "Lagi dipanasin",
-    tempa: "Ketuk secepatnya",
-    dingin: "Dicelup ke air",
-    jadi: pratinjau.terang ? "Kabut hilang" : pratinjau.naik ? `${namaTingkat(pratinjau.ke)} jadi` : ortu ? "Keping terpasang" : "Keping nempel",
+    siap: tr("Tempa perisai"),
+    panas: ortu ? tr("Sedang dipanaskan") : tr("Lagi dipanasin"),
+    tempa: tr("Ketuk secepatnya"),
+    dingin: tr("Dicelup ke air"),
+    jadi: pratinjau.terang ? tr("Kabut hilang") : pratinjau.naik ? tr("{tingkat} jadi", { tingkat: tr(namaTingkat(pratinjau.ke)) }) : ortu ? tr("Keping terpasang") : tr("Keping nempel"),
   }[fase];
 
   return (
-    <div className="gp-tempa" role="dialog" aria-modal="true" aria-label={`Tempa perisai ${nama}`}>
+    <div className="gp-tempa" role="dialog" aria-modal="true" aria-label={tr("Tempa perisai {nama}", { nama: tr(nama) })}>
       <header className="gp-tempakepala">
         <div>
-          <span className="gp-label">{`${pratinjau.n} keping · ${nama}`}</span>
+          <span className="gp-label">{tr("{n} keping · {nama}", { n: pratinjau.n, nama: tr(nama) })}</span>
           <h2 className="gp-judulkartu">{judul}</h2>
         </div>
         {fase === "siap" && (
-          <button type="button" className="gp-ikonb" onClick={onBatal} aria-label="Batal">
+          <button type="button" className="gp-ikonb" onClick={onBatal} aria-label={tr("Batal")}>
             <Ikon nama="tutup" size={20} />
           </button>
         )}
@@ -112,8 +113,8 @@ export default function GimTempa({ tempat, nama, penjaga, pratinjau, ortu = fals
 
       <div className={`gp-bengkel fase-${fase}`} onPointerDown={ketuk}>
         <span className="gp-tempatlabel">
-          <b>{nama}</b>
-          {fase === "jadi" ? (pratinjau.terang ? "Kabut hilang" : "Kabut menipis") : `Kabut ${Math.round(kabut * 100)}%`}
+          <b>{tr(nama)}</b>
+          {fase === "jadi" ? (pratinjau.terang ? tr("Kabut hilang") : tr("Kabut menipis")) : tr("Kabut {n}%", { n: Math.round(kabut * 100) })}
         </span>
         {fase === "tempa" && (
           <div className="gp-panasbar" aria-hidden="true">
@@ -211,28 +212,28 @@ export default function GimTempa({ tempat, nama, penjaga, pratinjau, ortu = fals
       <div className="gp-tempabawah">
         {fase === "siap" && (
           <>
-            <p className="gp-ket tengah">Ketuk tombol palu secepatnya selama 10 detik.</p>
+            <p className="gp-ket tengah">{tr("Ketuk tombol palu secepatnya selama 10 detik.")}</p>
             <button type="button" className="gp-tombol gp-tombolmulai" onClick={mulai}>
               <IkonPalu />
-              Mulai tempa
+              {tr("Mulai tempa")}
             </button>
           </>
         )}
-        {fase === "panas" && <p className="gp-ket tengah">Tunggu sampai membara...</p>}
+        {fase === "panas" && <p className="gp-ket tengah">{tr("Tunggu sampai membara...")}</p>}
         {fase === "tempa" && (
           <div className="gp-arena">
             <span className="gp-angka">
               <b>{ketukan}</b>
-              ketukan
+              {tr("ketukan")}
             </span>
             <span className="gp-paluwadah">
               <svg className="gp-hitungmundur" viewBox="0 0 132 132" aria-hidden="true">
                 <circle cx="66" cy="66" r="62" fill="none" stroke="var(--gp-abu-lembut)" strokeWidth="6" />
                 <circle cx="66" cy="66" r="62" fill="none" stroke="var(--gp-emas-tua)" strokeWidth="6" strokeLinecap="round" pathLength="100" className="gp-sisawaktu" transform="rotate(-90 66 66)" />
               </svg>
-              <button type="button" className="gp-tombolpalu" onPointerDown={ketuk} onKeyDown={tekanTombol} aria-label={`Pukul perisai, ${ketukan} ketukan`}>
+              <button type="button" className="gp-tombolpalu" onPointerDown={ketuk} onKeyDown={tekanTombol} aria-label={tr("Pukul perisai, {n} ketukan", { n: ketukan })}>
                 <IkonPalu besar />
-                TEMPA!
+                {tr("TEMPA!")}
               </button>
               {plus.map((k) => (
                 <span key={k} className="gp-plus" aria-hidden="true">
@@ -242,11 +243,11 @@ export default function GimTempa({ tempat, nama, penjaga, pratinjau, ortu = fals
             </span>
             <span className="gp-angka">
               <b>{sisa}</b>
-              detik
+              {tr("detik")}
             </span>
           </div>
         )}
-        {fase === "dingin" && <p className="gp-ket tengah">{ortu ? "Sedang didinginkan." : "Sssh. Lagi didinginin."}</p>}
+        {fase === "dingin" && <p className="gp-ket tengah">{ortu ? tr("Sedang didinginkan.") : tr("Sssh. Lagi didinginin.")}</p>}
       </div>
 
       {fase === "jadi" && (
@@ -271,33 +272,33 @@ export default function GimTempa({ tempat, nama, penjaga, pratinjau, ortu = fals
                 </span>
               )}
             </span>
-            <span className="gp-label">{nama}</span>
+            <span className="gp-label">{tr(nama)}</span>
             <h2 id="gp-suksesjudul" className="gp-suksesjudul">
-              {pratinjau.terang ? `Kabut di ${namaKecil(nama)} hilang` : pratinjau.naik ? `${nama} naik ke ${namaTingkat(pratinjau.ke)}` : `${pratinjau.n} keping ${ortu ? "terpasang" : "nempel"}`}
+              {pratinjau.terang ? tr("Kabut di {nama} hilang", { nama: tr(namaKecil(nama)) }) : pratinjau.naik ? tr("{nama} naik ke {tingkat}", { nama: tr(nama), tingkat: tr(namaTingkat(pratinjau.ke)) }) : tr("{n} keping {kata}", { n: pratinjau.n, kata: ortu ? tr("terpasang") : tr("nempel") })}
             </h2>
-            <span className="gp-bintangtempa" aria-label={`${nilai.bintang} dari 3 bintang`}>
+            <span className="gp-bintangtempa" aria-label={tr("{n} dari 3 bintang", { n: nilai.bintang })}>
               {[1, 2, 3].map((n) => (
                 <svg key={n} viewBox="-12 -12 24 24" width="36" height="36" className={n <= nilai.bintang ? "on" : ""} style={{ "--i": n }} aria-hidden="true">
                   <path d="M0,-11 L3.2,-3.4 L11,-3.4 L4.8,1.6 L7,9.4 L0,4.8 L-7,9.4 L-4.8,1.6 L-11,-3.4 L-3.2,-3.4 Z" />
                 </svg>
               ))}
             </span>
-            <p className="gp-ket tengah">{`${nilai.nama} · ${ketukan} ketukan`}</p>
+            <p className="gp-ket tengah">{tr("{nama} · {n} ketukan", { nama: tr(nilai.nama), n: ketukan })}</p>
             <div className="gp-hadiahbaris">
-              <span className="gp-tag emas" style={{ "--i": 0 }}>{`+${pratinjau.n} keping`}</span>
+              <span className="gp-tag emas" style={{ "--i": 0 }}>{tr("+{n} keping", { n: pratinjau.n })}</span>
               {pratinjau.terang && (
                 <span className="gp-tag ungu" style={{ "--i": 1 }}>
-                  +40 XP
+                  {tr("+40 XP")}
                 </span>
               )}
               {pratinjau.naik && !pratinjau.terang && (
                 <span className="gp-tag ungu" style={{ "--i": 1 }}>
-                  Perisai naik tingkat
+                  {tr("Perisai naik tingkat")}
                 </span>
               )}
             </div>
             <button type="button" className="gp-tombol" onClick={onSelesai}>
-              {`Pasang di ${namaKecil(nama)}`}
+              {tr("Pasang di {nama}", { nama: tr(namaKecil(nama)) })}
             </button>
           </div>
         </div>
