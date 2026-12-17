@@ -70,23 +70,7 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
   const panggilan = String(namaAnak || NAMA_ANAK).split(" ")[0];
   const livePeta = Boolean(petaLive);
   const kelompok = livePeta
-    ? (petaLive.kelompok || []).map((k) => {
-        if (k.id !== "teman") return k;
-        const tanpaBuddy = (k.orang || []).filter((o) => !o.buddy && o.nama !== buddy);
-        const orang = buddy
-          ? [
-              {
-                nama: buddy,
-                inisial: inisial(buddy),
-                peran: tr("Teman pendamping"),
-                ket: `Ditetapkan ${HARI_INI}.`,
-                buddy: true,
-              },
-              ...tanpaBuddy,
-            ]
-          : tanpaBuddy;
-        return { ...k, orang };
-      })
+    ? petaLive.kelompok || []
     : susunKelompok(buddy);
   const tempatAman = livePeta ? petaLive.tempatAman || [] : DUKUNGAN_RAKA.tempatAman;
   const titikRawan = livePeta ? petaLive.titikRawan || [] : DUKUNGAN_RAKA.titikRawan;
@@ -219,7 +203,7 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                 <div className="dacts">
                   <button type="button" className="ghost" onClick={mulaiGanti}>
                     <Ikon nama="tugaskan" size={16} />
-                    {tr("Ganti teman pendamping")}
+                    {buddy ? tr("Ganti teman pendamping") : tr("Pilih teman pendamping")}
                   </button>
                 </div>
               </>
@@ -231,11 +215,12 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                       <Ikon nama="kelompok" size={22} />
                     </div>
                   }
-                  judul={tr("Ganti teman pendamping")}
-                  sub={tr("Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain.")}
+                  judul={buddy ? tr("Ganti teman pendamping") : tr("Pilih teman pendamping")}
+                  sub={livePeta ? tr("Pilih teman sekelas berstatus Aman.") : tr("Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain.")}
                   onTutup={() => setLaci(false)} />
                 <fieldset className="dkcalon">
                   <legend className="sr">{tr("Calon teman pendamping")}</legend>
+                  {daftarCalon.length === 0 && <p className="dkket">{tr("Belum ada teman sekelas berstatus Aman.")}</p>}
                   {daftarCalon.map((a) => {
                     let tanda = null;
                     if (a.nama === buddy) tanda = tr("Pendamping sekarang");

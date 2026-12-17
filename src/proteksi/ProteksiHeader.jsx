@@ -86,10 +86,10 @@ export default function ProteksiHeader() {
           <button
             type="button"
             className={`hmerek s-${gerakan.skin}`}
-            onClick={() => pilih(tujuanMerek)}
+            onClick={() => pilih(LAYAR_MEREK)}
             aria-label={tr("Sekolah PROTEKSI, {status}. Buka {tujuan}", {
               status: tr(gerakan.status.label),
-              tujuan: tujuanMerek === "pemetaan" ? tr("Hasil HEART") : tr("Gerakan"),
+              tujuan: tr("Hasil HEART"),
             })}
             title={tr("Sekolah PROTEKSI: {status}", { status: tr(gerakan.status.label) })}
           >
@@ -212,16 +212,14 @@ export default function ProteksiHeader() {
             {!modeDemo && buka === "akun" && (
               <nav id="sp-akun" className={`dd ${dasar.menuMasuk}`} style={{ right: 0, width: 240 }} aria-label={tr("Akun")}>
                 <span className="ddl">{user?.username || authUser?.username}</span>
-                {PANDUAN_DI_AKUN.includes(peran) && (
-                  <button
-                    type="button"
-                    className={`navitem${layar === "alur" ? " active" : ""}`}
-                    aria-current={layar === "alur" ? "page" : undefined}
-                    onClick={() => pilih("alur")}
-                  >
-                    {tr("Panduan")}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`navitem${layar === "alur" ? " active" : ""}`}
+                  aria-current={layar === "alur" ? "page" : undefined}
+                  onClick={() => pilih("alur")}
+                >
+                  {tr("Panduan")}
+                </button>
                 <button
                   type="button"
                   className="navitem"

@@ -464,7 +464,7 @@ export function LaciObservasi({ anakAwal, daftarAnak, tanggal, onSimpan, onTutup
           </div>
         }
         judul={tr("Catat pengamatan")}
-        sub={tr("{hari} 2026 · tulis yang Anda lihat, bukan dugaan", { hari: tr(HARI_DEMO.label) })}
+        sub={tr("{tanggal} · tulis yang Anda lihat, bukan dugaan", { tanggal: tr(tanggal) })}
         onTutup={onTutup}
       />
       <div className="fld">

@@ -16,6 +16,7 @@
  */
 import { ALUR, TAHAP_KASUS } from "../bersama/alur.js";
 import { CHECKLIST } from "../bersama/tindakLanjut.js";
+import { tr } from "../i18n/bahasa.js";
 
 const MENIT_SEHARI = 1440;
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -544,11 +545,15 @@ export const CATATAN_ATURAN = [
 
 /** Dua angka di laci Aturan batas waktu, dari balasan /kasus/kinerja. */
 export function teksKinerja(k) {
-  if (!k) return { rata: "Memuat...", tepat: "Memuat..." };
-  const sejak = k.sejak ? " sejak " + labelHari(menitDariIso(k.sejak)).replace(/^\S+ /, "") : "";
+  if (!k) return { rata: tr("Memuat..."), tepat: tr("Memuat...") };
+  const sejak = k.sejak ? tr(labelHari(menitDariIso(k.sejak)).replace(/^\S+ /, "")) : "";
   return {
-    rata: k.rata_menit == null ? "Belum ada tanggapan tercatat" : durasi(k.rata_menit) + ", semua tingkat" + sejak,
-    tepat: k.persen == null ? "Belum ada tahap yang selesai atau terlambat" : k.persen + "%, " + k.tepat + " dari " + k.tahap + " tahap",
+    rata: k.rata_menit == null
+      ? tr("Belum ada tanggapan tercatat")
+      : tr(sejak ? "{lama}, semua tingkat sejak {tanggal}" : "{lama}, semua tingkat", { lama: tr(durasi(k.rata_menit)), tanggal: sejak }),
+    tepat: k.persen == null
+      ? tr("Belum ada tahap yang selesai atau terlambat")
+      : tr("{persen}%, {n} dari {m} tahap", { persen: k.persen, n: k.tepat, m: k.tahap }),
   };
 }
 

@@ -263,7 +263,7 @@ export default function Pemetaan() {
           <span className="sr">{tr("Cari nama anak")}</span>
           <input
             type="search"
-            placeholder={walas ? tr("Cari nama anak di kelas 2B") : tr("Cari nama anak")}
+            placeholder={walas && !live ? tr("Cari nama anak di kelas 2B") : tr("Cari nama anak")}
             value={cari}
             onChange={(e) => setCari(e.target.value)} />
         </label>
@@ -428,7 +428,10 @@ function LaciAnak({ anak, peran, onTutup, onLaporan, onSkrining }) {
           </span>
         }
         judul={anak.nama}
-        sub={tr("Kelas {kelas} · Wali kelas {wali}", { kelas: anak.kelas, wali: WALI[anak.kelas] || tr("wali kelas") })}
+        sub={tr("Kelas {kelas} · Wali kelas {wali}", {
+          kelas: anak.kelas,
+          wali: (modeDemo ? WALI[anak.kelas] : anak.data?.siswa?.wali) || tr("belum ditetapkan"),
+        })}
         onTutup={onTutup}
       >
         <PilStatus status={anak.status} kecil />

@@ -139,7 +139,7 @@ export default function OrangTuaBeranda({
             <h3 id="ortu-b-cek" className="hp-bk-label">
               {tr("Checklist")}
             </h3>
-            <span className="hp-bk-label">{tr("{n} dari {m} selesai", { n: nSelesai, m: rutin.length })}</span>
+            {rutin.length > 0 && <span className="hp-bk-label">{tr("{n} dari {m} selesai", { n: nSelesai, m: rutin.length })}</span>}
           </div>
           {cuplikan.length > 0 ? (
             <ul className="hp-cuplik">
@@ -148,7 +148,15 @@ export default function OrangTuaBeranda({
               ))}
             </ul>
           ) : (
-            <p className="hp-bk-ket">{tr("Semua checklist selesai. Terima kasih, Ibu.")}</p>
+            <p className="hp-bk-ket">
+              {memuat
+                ? tr("Memuat checklist...")
+                : !rutin.length
+                  ? tr("Belum ada checklist.")
+                  : sebut
+                    ? tr("Semua checklist selesai. Terima kasih, {sebut}.", { sebut })
+                    : tr("Semua checklist selesai. Terima kasih.")}
+            </p>
           )}
           <button type="button" className="hp-tautan" onClick={() => onBukaTab("checklist")}>
             {tr("Lihat semua")}

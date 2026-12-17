@@ -41,6 +41,7 @@ import {
   laporanBaru as buatLaporan,
   rutinOrtu,
 } from "./orangTuaData";
+import { rutinRumah } from "./checklistRumah";
 import { tr } from "../i18n/bahasa.js";
 import SwitchBahasa from "../i18n/SwitchBahasa.jsx";
 
