@@ -18,6 +18,7 @@ import {
   aspekMenonjol,
   bacaHeart,
 } from "./skriningData.js";
+import { tindakDariRencana } from "./skriningLive.js";
 
 export const SEMUA = "semua";
 
@@ -101,11 +102,23 @@ export function aspekTeratas(r, n = 2) {
     .slice(0, n);
 }
 
+/** Anak Perlu Perhatian Lebih di data contoh, dengan penanda sudah punya tindak lanjut. */
+const DATA_CONTOH = {
+  perKelas: PER_KELAS,
+  waspada: WASPADA.map((a) => ({ nama: a.nama, kelas: a.kelas, punya: !WASPADA_BELUM.includes(a) })),
+};
+
+/** Paling banyak lima nama supaya kalimatnya tetap terbaca di kelas yang ramai. */
+function ringkasNama(nama, maks = 5) {
+  return nama.length > maks ? `${nama.slice(0, maks).join(", ")}, dan ${nama.length - maks} lainnya` : nama.join(", ");
+}
+
 /**
  * Tiga sampai empat kalimat temuan untuk satu cakupan, dibaca sebelum masuk ke rincian. `nada`:
  * ok, warn, bad, info (warna ikon kecil di depan kalimat). Kalimatnya disusun dari angka di atas.
+ * `data` = { perKelas, waspada: [{ nama, kelas, punya }] }; tanpa itu dibaca dari data contoh.
  */
-export function temuan(r) {
+export function temuan(r, data = DATA_CONTOH) {
   const daftar = [];
   const cakupan = r.kelas === SEMUA ? "sekolah" : `kelas ${r.kelas}`;
   daftar.push({
@@ -120,19 +133,20 @@ export function temuan(r) {
     });
   }
   if (r.kelas === SEMUA) {
-    const kelasTerbanyak = [...PER_KELAS].sort((p, q) => q.waspada - p.waspada || q.perhatian - p.perhatian)[0];
-    daftar.push({
+    const puncak = Math.max(0, ...data.perKelas.map((k) => k.waspada || 0));
+    const terbanyak = data.perKelas.filter((k) => puncak && k.waspada === puncak).map((k) => k.kelas);
+    const belum = data.waspada.filter((a) => !a.punya).length;
+    if (r.waspada) daftar.push({
       nada: "bad",
-      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas ${kelasTerbanyak.kelas} (${kelasTerbanyak.waspada} anak). ${WASPADA_BELUM.length} di antaranya belum punya tindak lanjut.`,
+      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih; terbanyak di kelas ${terbanyak.join(" dan ")} (${puncak} anak). ${belum ? `${belum} di antaranya belum punya tindak lanjut.` : "Semua sudah punya tindak lanjut."}`,
     });
   } else if (r.waspada) {
-    const nama = anakUntuk(r.kelas)
-      .filter((a) => a.status === "waspada")
-      .map((a) => a.nama.split(" ")[0]);
-    const belum = WASPADA_BELUM.filter((a) => a.kelas === r.kelas).length;
+    const anak = data.waspada.filter((a) => a.kelas === r.kelas);
+    const nama = ringkasNama(anak.map((a) => a.nama.split(" ")[0]));
+    const belum = anak.filter((a) => !a.punya).length;
     daftar.push({
       nada: "bad",
-      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih: ${nama.join(", ")}.${belum ? ` ${belum} belum punya tindak lanjut.` : " Semua sudah punya tindak lanjut."}`,
+      teks: `${r.waspada} anak terindikasi Perlu Perhatian Lebih: ${nama}.${belum ? ` ${belum} belum punya tindak lanjut.` : " Semua sudah punya tindak lanjut."}`,
     });
   } else {
     daftar.push({ nada: "ok", teks: "Tidak ada anak yang terindikasi Perlu Perhatian Lebih di kelas ini." });
@@ -147,6 +161,8 @@ export function temuan(r) {
 export function tindakAnak(a) {
   // Live API: payload hasil HEART tidak punya tindak demo; jangan dibaca seperti data contoh.
   if (a?.dariApi) {
+    const t = tindakDariRencana(a.rencana);
+    if (t) return `Tindak lanjut berjalan, evaluasi ${t.evaluasi}.`;
     if (a.status === "waspada") return "Perlu tindak lanjut dari Guru BK.";
     if (a.status === "perhatian") return "Perlu dipantau wali kelas.";
     return null;

@@ -50,32 +50,25 @@ export const TAB = [
 
 /** Tab sekolah yang boleh dilihat per peran di aplikasi (bukan mode demo), urut seperti tampilnya. */
 export const TAB_PERAN = {
-  kepsek: ["ringkasan", "cegah", "kejadian", "gerakan", "panduan"],
-  bk: ["cegah", "kejadian", "gerakan", "panduan"],
+  kepsek: ["ringkasan", "cegah", "kejadian", "gerakan"],
+  bk: ["cegah", "kejadian", "gerakan"],
   walas: ["cegah", "kejadian", "gerakan", "siswa"],
 };
 
-/** Nama dan layar tab yang berbeda untuk satu peran; sisanya mengikuti TAB. */
-const TAB_KHUSUS = {
-  walas: {
-    cegah: { label: "Hasil Screening", layar: "pemetaan" },
-    kejadian: { label: "Laporan" },
-    gerakan: { label: "Edukasi" },
-  },
+/** Nama dan layar tab di aplikasi sekolah, sama untuk semua peran; sisanya mengikuti TAB. */
+const TAB_SEKOLAH = {
+  cegah: { label: "Hasil Screening", layar: "pemetaan" },
+  kejadian: { label: "Laporan" },
+  gerakan: { label: "Edukasi" },
 };
 
 /** Tab header untuk satu peran. */
 export function tabUntuk(peran) {
-  return (TAB_PERAN[peran] || []).map((id) => ({ ...TAB.find((t) => t.id === id), ...TAB_KHUSUS[peran]?.[id] }));
+  return (TAB_PERAN[peran] || []).map((id) => ({ ...TAB.find((t) => t.id === id), ...TAB_SEKOLAH[id] }));
 }
 
 /** Layar yang dibuka tombol merek di kiri header. */
-export function layarMerek(peran) {
-  return peran === "walas" ? "pemetaan" : "gerakan";
-}
-
-/** Peran yang membuka Panduan dari menu akun, bukan dari tab header. */
-export const PANDUAN_DI_AKUN = ["walas"];
+export const LAYAR_MEREK = "pemetaan";
 
 /** Pilihan "Lihat sebagai" di kanan atas: tiap peran membuka layar utamanya. */
 export const PERAN = [

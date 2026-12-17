@@ -6,7 +6,6 @@ import { BELUM_BUDDY_2B, BUDDY_2B, DUKUNGAN_RAKA } from "../bersama/dukungan";
 import { HARI_INI } from "./profilAnakData";
 
 const NAMA_ANAK = DUKUNGAN_RAKA.anak;
-const PANGGILAN = NAMA_ANAK.split(" ")[0];
 
 /** Teman sebaya Raka di peta dukungan (kelompok yang memuat teman pendamping). */
 const TEMAN_RAKA = new Set(
@@ -70,28 +69,12 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
   const panggilan = String(namaAnak || NAMA_ANAK).split(" ")[0];
   const livePeta = Boolean(petaLive);
   const kelompok = livePeta
-    ? (petaLive.kelompok || []).map((k) => {
-        if (k.id !== "teman") return k;
-        const tanpaBuddy = (k.orang || []).filter((o) => !o.buddy && o.nama !== buddy);
-        const orang = buddy
-          ? [
-              {
-                nama: buddy,
-                inisial: inisial(buddy),
-                peran: "Teman pendamping",
-                ket: `Ditetapkan ${HARI_INI}.`,
-                buddy: true,
-              },
-              ...tanpaBuddy,
-            ]
-          : tanpaBuddy;
-        return { ...k, orang };
-      })
+    ? petaLive.kelompok || []
     : susunKelompok(buddy);
   const tempatAman = livePeta ? petaLive.tempatAman || [] : DUKUNGAN_RAKA.tempatAman;
   const titikRawan = livePeta ? petaLive.titikRawan || [] : DUKUNGAN_RAKA.titikRawan;
-  const daftarCalon = Array.isArray(calonLive) && calonLive.length
-    ? calonLive.map((c) => ({
+  const daftarCalon = livePeta
+    ? (calonLive || []).map((c) => ({
         nama: c.nama,
         inisial: c.inisial || inisial(c.nama),
         status: "baik",
@@ -219,7 +202,7 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                 <div className="dacts">
                   <button type="button" className="ghost" onClick={mulaiGanti}>
                     <Ikon nama="tugaskan" size={16} />
-                    Ganti teman pendamping
+                    {buddy ? "Ganti teman pendamping" : "Pilih teman pendamping"}
                   </button>
                 </div>
               </>
@@ -231,12 +214,13 @@ export default function ProfilAnakDukungan({ buddy, onGanti, namaAnak = NAMA_ANA
                       <Ikon nama="kelompok" size={22} />
                     </div>
                   }
-                  judul="Ganti teman pendamping"
-                  sub="Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain."
+                  judul={buddy ? "Ganti teman pendamping" : "Pilih teman pendamping"}
+                  sub={livePeta ? "Pilih teman sekelas berstatus Aman." : "Pilih teman sekelas berstatus Aman yang belum mendampingi anak lain."}
                   onTutup={() => setLaci(false)}
                 />
                 <fieldset className="dkcalon">
                   <legend className="sr">Calon teman pendamping</legend>
+                  {daftarCalon.length === 0 && <p className="dkket">Belum ada teman sekelas berstatus Aman.</p>}
                   {daftarCalon.map((a) => {
                     let tanda = null;
                     if (a.nama === buddy) tanda = "Pendamping sekarang";

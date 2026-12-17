@@ -43,9 +43,10 @@ import {
 const persen = (n, dari) => `${Math.round((n / dari) * 100)}%`;
 
 /** "Wali kelas · Pak Fajar", "Guru BK · Bu Laras", "Orang tua", "Guru piket · Pak Joko". */
-function labelPemilik(oleh, wali) {
-  const p = PEMILIK[oleh];
-  const orang = oleh === "walas" ? wali : oleh === "ortu" ? null : p.orang;
+function labelPemilik(oleh, wali, netral = false) {
+  const p = PEMILIK[oleh] || { label: "Sekolah" };
+  // Data sekolah: hanya wali kelas yang diketahui namanya, petugas lain cukup perannya.
+  const orang = oleh === "walas" ? wali : oleh === "ortu" || netral ? null : p.orang;
   return orang ? `${p.label} · ${orang}` : p.label;
 }
 
@@ -142,6 +143,7 @@ export function LaciKemajuan({
   onTutup,
   total = TOTAL,
   kelas = KELAS,
+  bisaIngatkan = true,
 }) {
   const kelasBelum = kelas.filter((k) => (k.walas ?? k.terpetakan ?? 0) < k.anak);
   return (
@@ -164,7 +166,7 @@ export function LaciKemajuan({
           <span className="rbar" aria-hidden="true">
             <span className="pu" style={{ width: persen(total.walas, Math.max(1, total.anak)) }} />
           </span>
-          {walasDiingatkan ? (
+          {!bisaIngatkan ? null : walasDiingatkan ? (
             <span className="rsub">Pengingat terkirim</span>
           ) : (
             <button type="button" className="abtn kecil" onClick={onIngatkanWalas}>
@@ -184,7 +186,7 @@ export function LaciKemajuan({
           <span className="rbar" aria-hidden="true">
             <span className="or" style={{ width: persen(total.ortu, Math.max(1, total.anak)) }} />
           </span>
-          {semuaDiingatkan ? (
+          {!bisaIngatkan ? null : semuaDiingatkan ? (
             <span className="rsub">Pengingat terkirim</span>
           ) : (
             <button type="button" className="abtn kecil" onClick={onIngatkanSemua}>
@@ -202,9 +204,11 @@ export function LaciKemajuan({
               <th>Kelas</th>
               <th>Wali kelas</th>
               <th>Orang tua</th>
-              <th>
-                <span className="sr">Pengingat orang tua</span>
-              </th>
+              {bisaIngatkan && (
+                <th>
+                  <span className="sr">Pengingat orang tua</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -226,7 +230,7 @@ export function LaciKemajuan({
                   <td>
                     <Progres nilai={ortu} dari={k.anak} nada={k.anak && ortu / k.anak < 0.85 ? "warn" : "mid"} label="Orang tua" />
                   </td>
-                  <td>
+                  {bisaIngatkan && <td>
                     {diingatkan[k.kelas] || semuaDiingatkan ? (
                       <span className="pill sm ok">Terkirim</span>
                     ) : (
@@ -239,7 +243,7 @@ export function LaciKemajuan({
                         {`Ingatkan ${belum}`}
                       </button>
                     )}
-                  </td>
+                  </td>}
                 </tr>
               );
             })}
@@ -259,14 +263,20 @@ const TAB_SEBARAN = [
 ];
 
 /** Sebaran hasil: batang per aspek HEART, atau tabel jumlah anak per kelas dan aspek. */
-export function LaciSebaran({ onTutup }) {
+export function LaciSebaran({
+  onTutup,
+  ringkas = RINGKAS_SEKOLAH,
+  teratas = ASPEK_TERATAS,
+  perKelas = HASIL_KELAS,
+  belumLengkap = KELAS_WALAS_BELUM,
+}) {
   const [tab, setTab] = useState("aspek");
   return (
     <Laci label="Sebaran hasil screening" labelTutup="Tutup sebaran hasil" onTutup={onTutup}>
       <KepalaLaci
         awal={<UbinLaci ikon="hati" />}
         judul="Sebaran hasil"
-        sub={`${RINGKAS_SEKOLAH.terpetakan} anak sudah ikut screening`}
+        sub={`${ringkas.terpetakan} anak sudah ikut screening`}
         onTutup={onTutup}
       />
       <Segmen label="Tampilan sebaran" pilihan={TAB_SEBARAN} nilai={tab} onPilih={setTab} className="fseg" />
@@ -289,7 +299,7 @@ export function LaciSebaran({ onTutup }) {
           </span>
           <ul className="asplist">
             {HEART.map((a) => {
-              const x = RINGKAS_SEKOLAH.perAspek[a.id];
+              const x = ringkas.perAspek?.[a.id] || { baik: 0, perhatian: 0, waspada: 0 };
               const jumlah = x.baik + x.perhatian + x.waspada;
               return (
                 <li key={a.id} className="asprow">
@@ -304,7 +314,7 @@ export function LaciSebaran({ onTutup }) {
                   >
                     {["baik", "perhatian", "waspada"].map((s, i) =>
                       x[s] > 0 ? (
-                        <span key={s} className={["ok", "warn", "bad"][i]} style={{ width: persen(x[s], jumlah) }} />
+                        <span key={s} className={["ok", "warn", "bad"][i]} style={{ width: persen(x[s], jumlah || 1) }} />
                       ) : null,
                     )}
                   </span>
@@ -317,9 +327,11 @@ export function LaciSebaran({ onTutup }) {
               );
             })}
           </ul>
-          <p className="reco info">
-            {`Terbanyak di ${ASPEK_TERATAS.map((t) => `${t.aspek.nama} (${t.n} anak)`).join(" dan ")}. Bisa jadi tema kelas kesadaran bulan ini.`}
-          </p>
+          {teratas.length > 0 && (
+            <p className="reco info">
+              {`Terbanyak di ${teratas.map((t) => `${t.aspek.nama} (${t.n} anak)`).join(" dan ")}. Bisa jadi tema kelas kesadaran bulan ini.`}
+            </p>
+          )}
         </>
       ) : (
         <>
@@ -340,7 +352,7 @@ export function LaciSebaran({ onTutup }) {
                 </tr>
               </thead>
               <tbody>
-                {HASIL_KELAS.map((k) => (
+                {perKelas.map((k) => (
                   <tr key={k.kelas}>
                     <td>
                       <b>{k.kelas}</b>
@@ -367,7 +379,7 @@ export function LaciSebaran({ onTutup }) {
             </table>
           </div>
           <p className="dfoot">
-            {`Angka: anak Perlu Diperhatikan atau Perlu Perhatian Lebih. Titik merah: ada yang Perlu Perhatian Lebih. Kelas ${KELAS_WALAS_BELUM.map((k) => k.kelas).join(", ")} belum lengkap.`}
+            {`Angka: anak Perlu Diperhatikan atau Perlu Perhatian Lebih. Titik merah: ada yang Perlu Perhatian Lebih.${belumLengkap.length ? ` Kelas ${belumLengkap.map((k) => k.kelas).join(", ")} belum lengkap.` : ""}`}
           </p>
         </>
       )}
@@ -383,21 +395,21 @@ const BARIS_AWAL = 8;
  * Daftar lengkap anak. Kelompok yang dipilih dan "tampilkan semua" dipegang layar, jadi tetap sama
  * sesudah laci anak di atasnya ditutup. `baris` = baris kelompok terpilih (bentuk BarisAnak).
  */
-export function LaciDaftar({ pilihan, kelompok, onPilih, pengantar, baris, semua, onSemua, onTutup }) {
+export function LaciDaftar({ aman = RINGKAS_SEKOLAH.baik, pilihan, kelompok, onPilih, pengantar, baris, semua, onSemua, onTutup }) {
   const tampil = semua ? baris : baris.slice(0, BARIS_AWAL);
   return (
     <Laci label="Daftar anak hasil screening" labelTutup="Tutup daftar anak" onTutup={onTutup}>
       <KepalaLaci
         awal={<UbinLaci ikon="kelompok" />}
         judul="Daftar anak"
-        sub={`${RINGKAS_SEKOLAH.baik} anak Aman ikut kelas kesadaran bersama wali kelasnya`}
+        sub={`${aman} anak Aman ikut kelas kesadaran bersama wali kelasnya`}
         onTutup={onTutup}
       />
       <Segmen label="Kelompok anak" pilihan={pilihan} nilai={kelompok} onPilih={onPilih} className="fseg" />
       <p className="lket">{pengantar}</p>
       <ul className="anaklist">
         {tampil.map((r) => (
-          <BarisAnak key={`${kelompok}:${r.nama}`} r={r} />
+          <BarisAnak key={`${kelompok}:${r.kunci || r.nama}`} r={r} />
         ))}
       </ul>
       {baris.length > BARIS_AWAL ? (
@@ -541,9 +553,9 @@ function HasilSingkat({ kode }) {
  * Guru BK menyusun tindak lanjut satu anak Waspada. Usulan butir diambil dari aspek yang tidak Baik
  * (Waspada lebih dulu); isian mulai dari usulan setiap kali laci dibuka (komponen dipasang ulang).
  */
-export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
+export function LaciTindakLanjut({ anak, calon = [], evaluasiPilihan = EVALUASI, onTutup, onSimpan }) {
   const usulan = usulanAnak(anak.heart);
-  const wali = WALI[anak.kelas];
+  const wali = anak.wali || WALI[anak.kelas] || "Wali kelas";
   const pendampingTetap = anak.tindak.buddy || null;
   const [mati, setMati] = useState({});
   const [pendamping, setPendamping] = useState("");
@@ -552,22 +564,26 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
   // Tindak lanjut tambahan dari sekolah di samping rekomendasi Fammi.
   const [tambahan, setTambahan] = useState([]);
   const [formBuka, setFormBuka] = useState(false);
-  const { peran } = useProteksi();
-  const penambah = ORANG[peran]?.nama || "Guru BK";
+  const [menyimpan, setMenyimpan] = useState(false);
+  const { peran, modeDemo, user } = useProteksi();
+  const penambah = (!modeDemo && user?.name) || ORANG[peran]?.nama || "Guru BK";
+  const label = (oleh) => labelPemilik(oleh, wali, !modeDemo);
   const dipilih = [
     ...usulan.filter((u) => !mati[u.id]),
     ...tambahan.map((t) => ({ id: t.id, aspek: t.aspek, teks: t.judul, oleh: t.oleh, sumber: t.sumber })),
   ];
   const bisaSimpan = dipilih.length > 0;
 
-  function simpan() {
-    if (!bisaSimpan) return;
-    onSimpan(anak, {
-      butir: dipilih.map((u) => ({ ...u, label: labelPemilik(u.oleh, wali) })),
+  async function simpan() {
+    if (!bisaSimpan || menyimpan) return;
+    setMenyimpan(true);
+    await onSimpan(anak, {
+      butir: dipilih.map((u) => ({ ...u, label: label(u.oleh) })),
       buddy: pendampingTetap || pendamping || null,
-      evaluasi: EVALUASI.find((e) => e.id === evaluasi),
+      evaluasi: evaluasiPilihan.find((e) => e.id === evaluasi),
       kirimOrtu,
     });
+    setMenyimpan(false);
   }
 
   return (
@@ -593,7 +609,7 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
               <label key={u.id} className="chk usul">
                 <input type="checkbox" checked={!mati[u.id]} onChange={() => setMati((m) => ({ ...m, [u.id]: !m[u.id] }))} />
                 <span className="usulteks">{u.teks}</span>
-                <span className="oleh">{labelPemilik(u.oleh, wali)}</span>
+                <span className="oleh">{label(u.oleh)}</span>
               </label>
             ))}
         </fieldset>
@@ -605,7 +621,7 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
           {tambahan.map((t) => (
             <div key={t.id} className="chk usul">
               <span className="usulteks">{t.judul}</span>
-              <span className="oleh">{`${labelPemilik(t.oleh, wali)} · ${t.waktu}`}</span>
+              <span className="oleh">{`${label(t.oleh)} · ${t.waktu}`}</span>
               <button
                 type="button"
                 className="abtn"
@@ -650,9 +666,9 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
               </label>
               <select id="skrining-pendamping" className="inp" value={pendamping} onChange={(e) => setPendamping(e.target.value)}>
                 <option value="">Belum dipilih</option>
-                {(anak.calonBuddy || []).map((n) => (
+                {calon.map((n) => (
                   <option key={n} value={n}>
-                    {`${n} (usulan wali kelas)`}
+                    {modeDemo ? `${n} (usulan wali kelas)` : n}
                   </option>
                 ))}
               </select>
@@ -664,7 +680,7 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
             Evaluasi bersama orang tua
           </label>
           <select id="skrining-evaluasi" className="inp" value={evaluasi} onChange={(e) => setEvaluasi(e.target.value)}>
-            {EVALUASI.map((e) => (
+            {evaluasiPilihan.map((e) => (
               <option key={e.id} value={e.id}>
                 {`${e.label}, ${e.tanggal}`}
               </option>
@@ -688,8 +704,8 @@ export function LaciTindakLanjut({ anak, onTutup, onSimpan }) {
         <button type="button" className="ghost" onClick={onTutup}>
           Batal
         </button>
-        <button type="button" className={`btnp${bisaSimpan ? "" : " off"}`} aria-disabled={bisaSimpan ? undefined : "true"} onClick={simpan}>
-          Simpan tindak lanjut
+        <button type="button" className={`btnp${bisaSimpan ? "" : " off"}`} aria-disabled={bisaSimpan && !menyimpan ? undefined : "true"} onClick={simpan}>
+          {menyimpan ? "Menyimpan..." : "Simpan tindak lanjut"}
         </button>
       </div>
     </Laci>
@@ -734,17 +750,50 @@ function DaftarChecklist({ checklist, wali, centang }) {
  * laci di bawahnya bila dibuka dari daftar anak.
  */
 export function LaciRingkasan({ anak, disusun, onTutup, lebar = 480 }) {
-  const { centang } = useProteksi();
+  const { centang, checklistLive, modeDemo } = useProteksi();
+  const live = !modeDemo;
   const heart = bacaHeart(anak.heart);
-  const waspada = Boolean(anak.tindak);
-  const wali = WALI[anak.kelas];
+  const waspada = anak.status ? anak.status === "waspada" : Boolean(anak.tindak);
+  const wali = anak.wali || WALI[anak.kelas] || "Wali kelas";
   const pasangan = BUDDY_2B.find((b) => b.anak === anak.nama);
   const calon = BELUM_BUDDY_2B.find((b) => b.anak === anak.nama);
   const checklist = checklistAnak(anak.nama);
 
   let ket;
   let isi;
-  if (disusun) {
+  if (live) {
+    const t = anak.tindak;
+    const tersimpan = disusun
+      ? { penyusun: disusun.oleh, disusun: "hari ini", evaluasi: disusun.evaluasi.tanggal, butir: disusun.butir }
+      : t.jenis === "berjalan"
+        ? t
+        : null;
+    const milikAnak = (checklistLive || []).filter((c) => c.studentId === anak.studentId && c.alur === "cegah" && c.oleh !== "remaja");
+    const sebaya = t.buddy || disusun?.buddy;
+    ket = [
+      tersimpan ? `Disusun ${tersimpan.disusun} oleh ${tersimpan.penyusun}` : "Belum ada tindak lanjut",
+      tersimpan ? `evaluasi ${tersimpan.evaluasi}` : waspada ? null : `dipantau ${wali}`,
+      sebaya ? `pendamping sebaya ${sebaya}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const butir = tersimpan ? tersimpan.butir : milikAnak.map((c) => ({ id: c.id, teks: c.judul, oleh: c.oleh }));
+    isi = butir.length ? (
+      <ul className="rlist">
+        {butir.map((b) => {
+          const c = milikAnak.find((x) => x.judul === b.teks);
+          return (
+            <ButirRencana
+              key={b.id}
+              teks={b.teks}
+              ket={labelPemilik(b.oleh, wali, true)}
+              selesai={c ? Boolean(centang[c.id] ?? c.selesai) : undefined}
+            />
+          );
+        })}
+      </ul>
+    ) : null;
+  } else if (disusun) {
     ket = `Disusun hari ini oleh Bu Laras · evaluasi ${disusun.evaluasi.tanggal}${disusun.buddy ? ` · pendamping sebaya ${disusun.buddy}` : ""}`;
     isi = (
       <ul className="rlist">

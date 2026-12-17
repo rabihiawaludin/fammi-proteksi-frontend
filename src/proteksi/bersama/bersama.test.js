@@ -18,7 +18,7 @@ import { BELUM_BUDDY_2B, BUDDY_2B, DUKUNGAN_RAKA } from "./dukungan.js";
 import { CENTANG_AWAL, CHECKLIST, LABEL_ALUR, PEMILIK } from "./tindakLanjut.js";
 import { NOTIFIKASI_AWAL } from "./notifikasi.js";
 import { ALUR, bolehLapor, langkahBaku, langkahUntuk, nomorLangkah, TAHAP_KASUS } from "./alur.js";
-import { LAYAR_IDS, ORANG, TAB, cariLayar, layarMerek, tabUntuk } from "../layarProteksi.js";
+import { LAYAR_IDS, LAYAR_MEREK, ORANG, TAB, cariLayar, tabUntuk } from "../layarProteksi.js";
 import { salamHariIni } from "./tanggal.js";
 
 test("HEART: lima aspek, kode H E A R T, lima indikator, ambang naik", () => {
@@ -122,17 +122,17 @@ test("alur dan tab: tiap langkah dan tab menunjuk layar yang ada, tahap kasus le
   for (const l of LAYAR_IDS) assert.ok(TAB.some((t) => t.id === cariLayar(l).tab), `${l}: tab ${cariLayar(l).tab} tidak ada`);
 });
 
-test("menu wali kelas: nama, urutan, dan bilah pencegahan sendiri; peran lain tetap", () => {
-  assert.deepEqual(tabUntuk("walas").map((t) => t.label), ["Hasil Screening", "Laporan", "Edukasi", "Siswa"]);
-  assert.equal(tabUntuk("walas")[0].layar, "pemetaan");
-  assert.equal(layarMerek("walas"), "pemetaan");
-  assert.deepEqual(langkahUntuk("cegah", "walas").map((l) => l.label), ["Hasil HEART", "Checklist", "Screening HEART", "Tindak lanjut"]);
-  assert.equal(nomorLangkah("cegah", "hasil", "walas"), 1);
-
-  assert.deepEqual(tabUntuk("kepsek").map((t) => t.label), ["Ringkasan", "Pencegahan", "Kejadian", "Gerakan", "Panduan"]);
-  assert.deepEqual(tabUntuk("bk").map((t) => t.label), ["Pencegahan", "Kejadian", "Gerakan", "Panduan"]);
-  assert.equal(layarMerek("bk"), "gerakan");
-  assert.deepEqual(langkahUntuk("cegah", "kepsek"), ALUR.cegah.langkah);
+test("menu sekolah: nama dan urutan sama di semua peran; Ringkasan hanya Kepala Sekolah, Siswa hanya wali kelas", () => {
+  const label = (peran) => tabUntuk(peran).map((t) => t.label);
+  assert.deepEqual(label("kepsek"), ["Ringkasan", "Hasil Screening", "Laporan", "Edukasi"]);
+  assert.deepEqual(label("bk"), ["Hasil Screening", "Laporan", "Edukasi"]);
+  assert.deepEqual(label("walas"), ["Hasil Screening", "Laporan", "Edukasi", "Siswa"]);
+  assert.equal(LAYAR_MEREK, "pemetaan");
+  for (const peran of ["kepsek", "bk", "walas"]) {
+    assert.equal(tabUntuk(peran).find((t) => t.id === "cegah").layar, "pemetaan");
+    assert.deepEqual(langkahUntuk("cegah", peran).map((l) => l.label), ["Hasil HEART", "Checklist", "Screening HEART", "Tindak lanjut"]);
+    assert.equal(nomorLangkah("cegah", "hasil", peran), 1);
+  }
 });
 
 test("salamHariIni mengikuti jam setempat", () => {

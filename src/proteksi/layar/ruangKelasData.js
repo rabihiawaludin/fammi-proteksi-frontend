@@ -20,6 +20,17 @@ export function namaDepan(nama) {
   return String(nama || "").split(" ")[0];
 }
 
+/** Kelas yang punya siswa, urut seperti dari API. Kelas kosong tidak bisa dipilih. */
+export function kelasBerisi(perKelas) {
+  return (perKelas || []).filter((k) => k.anak > 0);
+}
+
+/** Kelas yang dibuka: pilihan pengguna, atau kelas pertama yang punya siswa. Null bila tidak ada. */
+export function kelasDibuka(perKelas, dipilih) {
+  const daftar = kelasBerisi(perKelas);
+  return (daftar.find((k) => k.kelas === dipilih) || daftar[0])?.kelas || null;
+}
+
 /** Anak yang formulir wali kelasnya belum diisi (status HEART belum ada). */
 export const ANAK_BELUM_DIISI = ANAK_2B.filter((a) => a.status === "belum").map((a) => a.nama);
 
@@ -36,7 +47,7 @@ export function statusAlasan(alasan) {
 // ── Checklist: kelompok waktu ──────────────────────────────────────────────────────────────────
 
 /** Hari demo: Rabu, 11 November 2026. Minggu ini berakhir Minggu, 15 November. */
-export const HARI_DEMO = { tanggal: 11, akhirMinggu: 15, label: "Rabu, 11 Nov", sejak: "11 Nov" };
+export const HARI_DEMO = { kini: new Date(2026, 10, 11), label: "Rabu, 11 Nov", sejak: "11 Nov" };
 
 /** Kelompok checklist, urut tampil. */
 export const KELOMPOK_CHECKLIST = [
@@ -55,38 +66,45 @@ export const AKSI_KHUSUS = {
   "2b-observasi": "observasi",
 };
 
-const BULAN = { Okt: -31, Nov: 0, Des: 30 };
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const POLA_TANGGAL = new RegExp(`(\\d{1,2}) (${BULAN.join("|")})[a-z]*(?: (\\d{4}))?`);
 
-/** Urutan hari dihitung dari 1 November ("Jumat, 13 Nov" -> 13, "3 Des" -> 33), atau null. */
-export function urutanHari(waktu) {
-  const cocok = /(\d{1,2}) (Okt|Nov|Des)/.exec(String(waktu || ""));
-  return cocok ? Number(cocok[1]) + BULAN[cocok[2]] : null;
+/**
+ * Selisih hari dari `kini` ("Jumat, 13 Nov" pada 11 Nov -> 2, tanggal lewat -> negatif), atau null.
+ * Teks tanpa tahun dianggap tahun berjalan.
+ */
+export function selisihHari(waktu, kini) {
+  const cocok = POLA_TANGGAL.exec(String(waktu || ""));
+  if (!cocok) return null;
+  const tahun = Number(cocok[3]) || kini.getFullYear();
+  const tuju = Date.UTC(tahun, BULAN.indexOf(cocok[2]), Number(cocok[1]));
+  return Math.round((tuju - Date.UTC(kini.getFullYear(), kini.getMonth(), kini.getDate())) / 86400000);
 }
 
 /**
  * Kelompok waktu satu butir yang belum selesai, dibaca dari teks `waktu` di data bersama:
  * "Hari ini ..." dan "Setiap ..." masuk Hari ini, rutinitas "Mulai ..." masuk Minggu ini, tanggal
- * yang sudah lewat ikut Hari ini (terlambat), sampai Minggu 15 Nov masuk Minggu ini, sisanya
- * Berikutnya.
+ * yang sudah lewat ikut Hari ini (terlambat), sampai hari Minggu terdekat masuk Minggu ini,
+ * sisanya Berikutnya.
  */
-export function kelompokWaktu(butir) {
+export function kelompokWaktu(butir, kini = HARI_DEMO.kini) {
   if (PETUNJUK_KELOMPOK[butir.id]) return PETUNJUK_KELOMPOK[butir.id];
   const w = String(butir.waktu || "").toLowerCase();
   if (w.startsWith("hari ini") || w.startsWith("setiap")) return "hari";
   if (w.startsWith("mulai")) return "minggu";
-  const hari = urutanHari(butir.waktu);
+  const hari = selisihHari(butir.waktu, kini);
   if (hari == null) return "minggu";
-  if (hari <= HARI_DEMO.tanggal) return "hari";
-  if (hari <= HARI_DEMO.akhirMinggu) return "minggu";
+  if (hari <= 0) return "hari";
+  if (hari <= (7 - kini.getDay()) % 7) return "minggu";
   return "nanti";
 }
 
 /** Kunci urut di dalam satu kelompok: kasus dulu, lalu tenggat terdekat, rutinitas terakhir. */
-export function kunciUrut(butir) {
-  if (butir.alur === "kejadian") return -1;
-  const hari = urutanHari(butir.waktu);
-  if (String(butir.waktu || "").toLowerCase().startsWith("mulai")) return 1000 + (hari ?? 0);
-  return hari ?? 500;
+export function kunciUrut(butir, kini = HARI_DEMO.kini) {
+  if (butir.alur === "kejadian") return -1e6;
+  const hari = selisihHari(butir.waktu, kini);
+  if (String(butir.waktu || "").toLowerCase().startsWith("mulai")) return 1e6 + (hari ?? 0);
+  return hari ?? 1e5;
 }
 
 // ── Formulir skrining HEART versi wali kelas ───────────────────────────────────────────────────

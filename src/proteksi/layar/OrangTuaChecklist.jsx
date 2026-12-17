@@ -3,13 +3,13 @@ import { PEMILIK } from "../bersama/tindakLanjut";
 import { Ikon } from "../komponen";
 import { Perisai } from "../gim/GambarGim";
 import { misiProfil } from "../gim/gimAturan";
-import { HEART, MANFAAT, STATUS, URUTAN_STATUS } from "../bersama/heart";
+import { HEART, MANFAAT } from "../bersama/heart";
 import { KartuPantau } from "../bersama/KartuPantau";
 import { PANTAU_RAKA } from "../bersama/pantau";
 import { PilStatus } from "../bersama/HeartKecil";
-import { kodeTahap, saranUntukPernyataan, statusIndikator, teksPernyataanIndikator } from "../bersama/tahapHeart";
 import { BarisTugas, Kemajuan, Lipat } from "./OrangTuaBagian";
 import { gabungNama, hitungSelesai } from "./OrangTuaAlat";
+import { kartuIndikatorRumah, tambahanSekolah, tanpaNomorTahap } from "./checklistRumah";
 import { EVALUASI, TUGAS_SEKOLAH, rutinOrtu } from "./orangTuaData";
 
 const PENGERJA_SEKOLAH = gabungNama([...new Set(TUGAS_SEKOLAH.map((c) => PEMILIK[c.oleh].orang))]);
@@ -34,55 +34,10 @@ function opsiPenilaian(rubrikList) {
   }));
 }
 
-/**
- * Mapping master sheet → checklist (FYI client):
- * Indikator = pernyataan; Pendampingan = pembuka; Tahap = tindak lanjut (caranya).
- */
-function teksPernyataan(ind) {
-  if (!ind) return "";
-  return teksPernyataanIndikator(ind);
-}
-
-function teksPembuka(ind, saranRow) {
-  if (saranRow?.pembuka) return String(saranRow.pembuka).trim();
-  if (ind && typeof ind === "object") {
-    const dariInd = String(ind.pembuka || ind.deskripsi || "").trim();
-    if (dariInd) return dariInd;
-  }
-  return "";
-}
-
 function tanyaPantau(aspekId, aspekNama, namaPendek) {
   const mentah = PANTAU_RAKA[aspekId]?.tanya;
   if (mentah) return String(mentah).replace(/\bRaka\b/g, namaPendek);
   return `Bagaimana kondisi indikator di atas setelah Anda melakukan pendampingan ${namaPendek} di rumah?`;
-}
-
-/**
- * Tahap = tindak lanjut master (caranya). Selalu bisa dicentang; kode stabil ke API.
- */
-function bangunTahapCentang({ aspekId, indIdx, saranRow, tugasAspek, pakaiChecklistAspek }) {
-  let teksList = [];
-  if (saranRow?.caranya?.length) teksList = saranRow.caranya.map((t) => String(t));
-
-  if (!teksList.length && pakaiChecklistAspek && tugasAspek?.length) {
-    return tugasAspek
-      .filter((c) => !String(c.id).startsWith("ortu-tahap-"))
-      .slice(0, 5)
-      .map((c) => ({ id: c.id, teks: c.judul, butir: c }));
-  }
-
-  return teksList.slice(0, 5).map((teks, j) => {
-    // Kode sama dengan yang dibaca laci HEART sekolah (bersama/tahapHeart.js).
-    const id = kodeTahap(aspekId, indIdx, j);
-    const dariApi = (tugasAspek || []).find((c) => c.id === id);
-    if (dariApi) return { id: dariApi.id, teks: dariApi.judul || teks, butir: dariApi };
-    return {
-      id,
-      teks,
-      butir: { id, judul: teks, aspek: aspekId, oleh: "ortu", ritme: "mingguan", alur: "cegah" },
-    };
-  });
 }
 
 /**
@@ -108,61 +63,11 @@ export default function OrangTuaChecklist({
   const namaPendek = (namaAnak || "Anak").split(/\s+/).filter(Boolean)[0] || "Anak";
   const nSekolah = hitungSelesai(tugasSekolah, centang);
   const sekolah = [...tugasSekolah].sort((a, b) => Number(Boolean(centang[a.id])) - Number(Boolean(centang[b.id])));
-  const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : 4;
+  const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : gim ? misiProfil(gim).length : 0;
   const [catatanKartu, setCatatanKartu] = useState(null);
 
-  const kartuIndikator = useMemo(() => {
-    const aspekLaporan = laporan?.aspek || {};
-    const out = [];
-    const urut = [...HEART].sort(
-      (a, b) =>
-        URUTAN_STATUS.indexOf(aspekLaporan[b.id]?.status || "baik") -
-        URUTAN_STATUS.indexOf(aspekLaporan[a.id]?.status || "baik"),
-    );
-
-    for (const a of urut) {
-      const row = aspekLaporan[a.id];
-      if (!row || row.status === "baik") continue;
-
-      const indikator = Array.isArray(row.indikator) ? row.indikator : [];
-      const saran = Array.isArray(row.saran) ? row.saran : [];
-      const tugasAspek = semua.filter((c) => c.aspek === a.id);
-      const butuh = indikator.filter((ind) => statusIndikator(ind, row.status) !== "baik");
-      const daftar = butuh.length
-        ? butuh
-        : [{ nama: a.nama, deskripsi: STATUS[row.status]?.arti || a.nama, status: row.status }];
-
-      daftar.forEach((ind, i) => {
-        const st = statusIndikator(ind, row.status);
-        if (st === "baik") return;
-        const pernyataan = teksPernyataan(ind);
-        const saranRow = saranUntukPernyataan(saran, pernyataan, ind?.heart_item_id ?? ind?.id);
-        const tahap = bangunTahapCentang({
-          aspekId: a.id,
-          indIdx: i,
-          saranRow,
-          tugasAspek,
-          pakaiChecklistAspek: i === 0,
-        });
-        const pembuka = teksPembuka(ind, saranRow);
-        out.push({
-          key: `${a.id}-${i}-${pernyataan.slice(0, 24)}`,
-          aspekId: a.id,
-          aspekNama: a.nama,
-          status: st,
-          // Indikator = pernyataan master.
-          teks: pernyataan || a.nama,
-          // Pendampingan di rumah = pembuka master.
-          intro: pembuka || `Langkah berikut membantu dampingan ${a.nama.toLowerCase()} di rumah.`,
-          tahap: tahap.slice(0, 5),
-          // Rubrik 0/1/2 dari sheet untuk opsi penilaian kembali.
-          rubrik: Array.isArray(ind.rubrik) ? ind.rubrik : [],
-          tugasAspek,
-        });
-      });
-    }
-    return out;
-  }, [laporan, semua]);
+  const kartuIndikator = useMemo(() => kartuIndikatorRumah(laporan, semua), [laporan, semua]);
+  const dariSekolah = tambahanSekolah(kartuIndikator, semua);
 
   const aspekAman = HEART.filter((a) => (laporan?.aspek?.[a.id]?.status || "baik") === "baik");
   const aspekDijaga = HEART.filter((a) => {
@@ -206,7 +111,7 @@ export default function OrangTuaChecklist({
         </button>
       )}
 
-      {kartuIndikator.length === 0 ? (
+      {kartuIndikator.length === 0 && dariSekolah.length === 0 ? (
         <section className="hp-card" aria-label="Checklist rumah">
           <p className="hp-cd">
             Belum ada indikator yang perlu dampingan di rumah
@@ -224,6 +129,19 @@ export default function OrangTuaChecklist({
             onCatatan={() => setCatatanKartu(k.key)}
           />
         ))
+      )}
+
+      {dariSekolah.length > 0 && (
+        <section className="hp-card" aria-labelledby="ortu-c-tambahan">
+          <h3 id="ortu-c-tambahan" className="hp-ct">
+            Tambahan dari sekolah
+          </h3>
+          <ul className="hp-tugaslist">
+            {dariSekolah.map((c) => (
+              <BarisTugas key={c.id} butir={c} selesai={Boolean(centang[c.id])} bisaCentang onCentang={onCentang} />
+            ))}
+          </ul>
+        </section>
       )}
 
       {aspekDijaga.some((a) => pantau?.[a.id]?.length) ? (
@@ -307,9 +225,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
           <ul className="hp-tahap">
             {kartu.tahap.map((t, i) => {
               const selesai = Boolean(centang[t.id]);
-              const deskripsi = String(t.teks || "")
-                .replace(/^Tahap\s*\d+\s*[:.\-–]?\s*/i, "")
-                .trim();
+              const deskripsi = tanpaNomorTahap(t.teks);
               return (
                 <li key={t.id} className={selesai ? "beres" : ""}>
                   <label className="hp-tahapisi">

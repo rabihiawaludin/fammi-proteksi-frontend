@@ -183,6 +183,11 @@ export async function apiKasusShow(id) {
   return apiFetch(`/api/v1/kasus/${id}`);
 }
 
+/** Rata-rata tanggapan pertama dan ketepatan waktu satu sekolah. */
+export async function apiKasusKinerja() {
+  return apiFetch("/api/v1/kasus/kinerja");
+}
+
 export async function apiBuatKasus(payload) {
   return apiFetch("/api/v1/kasus", { method: "POST", json: payload });
 }
@@ -239,6 +244,11 @@ export async function apiScreeningWalas(params = {}) {
   });
   const q = sp.toString() ? `?${sp}` : "";
   return apiFetch(`/api/v1/heart/screening-walas${q}`);
+}
+
+/** Simpan rencana tindak lanjut satu hasil HEART: butir dan jadwal evaluasi. */
+export async function apiSimpanRencana(heartId, payload) {
+  return apiFetch(`/api/v1/heart/results/${heartId}/tindak-lanjut`, { method: "POST", json: payload });
 }
 
 export async function apiSiswa(params = {}) {

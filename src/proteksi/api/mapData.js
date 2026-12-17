@@ -4,7 +4,7 @@
  */
 import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
 import { labelPeriodeAtauTanggal } from "../bersama/tanggal.js";
-import { JAM_AWAL, jawabanDariTingkat, menitDariIso } from "../layar/kasusData.js";
+import { ATURAN, JAM_AWAL, jawabanDariTingkat, labelHari, menitDariIso, tingkatEfektif } from "../layar/kasusData.js";
 
 function singkatNama(nama) {
   if (!nama) return "Belum diketahui";
@@ -86,15 +86,31 @@ function jawabanDariCekAwal(cek, tingkatUsulan = null) {
   return [0, 0, 0, 0, 0, 0];
 }
 
+/** Baris kasus yang terlapornya staf sekolah: server hanya mengirim tahap dan tingkatnya. */
+const KASUS_TERBATAS = {
+  topik: "Kasus akses terbatas",
+  siswa: { nama: "Akses terbatas", kelas: "" },
+  pelapor: { anonim: true },
+  uraian: "",
+  riwayat: [],
+  cek_awal: { jawaban: [0, 0, 0, 0, 2, 0] },
+};
+
 /** Kasus API → objek layar Kasus. */
-export function mapKasusDariApi(k) {
+export function mapKasusDariApi(data) {
+  const k = data.terbatas ? { ...data, ...KASUS_TERBATAS } : data;
   const nama = k.siswa?.nama || "Belum diketahui";
   const tingkat = k.tingkat || null;
   const usulan = k.tingkat_usulan || null;
   const cap = labelWaktuIso(k.created_at);
+  const pantau = menitDariIso(k.pantau_at);
   const punyaDetail = k.uraian != null || Array.isArray(k.riwayat);
+  // Server mengurutkan dari yang lama; layar menampilkan terbaru di atas.
   const riwayat = Array.isArray(k.riwayat)
-    ? k.riwayat.map((r) => [labelWaktuIso(r.at), `${r.judul || ""}${r.isi ? `: ${r.isi}` : ""}`.trim()])
+    ? k.riwayat.map((r) => [
+        labelWaktuIso(r.at),
+        r.jenis === "catatan" ? `${r.oleh || "Staf sekolah"}: ${r.isi || ""}` : `${r.judul || ""}${r.isi ? `: ${r.isi}` : ""}`.trim(),
+      ]).reverse()
     : [[cap, "Laporan masuk."]];
 
   return {
@@ -105,8 +121,9 @@ export function mapKasusDariApi(k) {
     judul: k.topik || "Lapor Aman",
     kategori: k.topik || "Lapor Aman",
     anak: nama,
-    anakSingkat: singkatNama(nama),
-    kelas: k.siswa?.kelas || "—",
+    anakSingkat: k.terbatas ? nama : singkatNama(nama),
+    terbatas: Boolean(k.terbatas),
+    kelas: k.siswa?.kelas ?? "—",
     lokasi: k.lokasi || "",
     sumber: k.pelapor?.anonim
       ? "Anonim · Lapor Aman"
@@ -118,6 +135,10 @@ export function mapKasusDariApi(k) {
     masuk: menitDariIso(k.created_at) ?? JAM_AWAL,
     masukLabel: cap,
     batasResponAt: k.batas_respon_at || null,
+    tRespon: menitDariIso(k.respon_at),
+    tRencana: pantau,
+    tinjauLabel: pantau == null ? "belum dijadwalkan" : labelHari(pantau + ATURAN[tingkatEfektif(k)].tinjau * 1440),
+    selesaiLabel: k.selesai_at ? labelHari(menitDariIso(k.selesai_at)) : "",
     jawaban: jawabanDariCekAwal(k.cek_awal, usulan),
     catatanCek: k.catatan_cek || "",
     hasilAkhir: k.hasil_akhir || null,
@@ -134,6 +155,8 @@ export function mapKasusDariApi(k) {
     rencanaBawaan: !(Array.isArray(k.rencana) && k.rencana.length),
     rencana: mapRencanaDariApi(k.rencana) || rencanaKosong(),
     riwayat,
+    eskalasi: punyaDetail && (k.riwayat || []).some((r) => r.jenis === "teruskan"),
+    dariSkrining: k.kanal === "screening_walas",
     kodeLacak: k.kode_lacak,
     kanal: k.kanal || null,
   };
@@ -243,6 +266,7 @@ export function mapHeartAnakDariApi(r) {
     studentId: r.siswa?.id || null,
     // Jangan taruh id numerik di `kode`: pemetaan demo mengartikan kode sebagai lima huruf H/E/A/R/T.
     apiId: r.id,
+    rencana: r.rencana || null,
     kode: null,
     data: r,
     dariApi: true,
@@ -346,6 +370,7 @@ export function mapLaporanDariApi(r, cadangan = LAPORAN_RAKA, opsi = {}) {
     status: r.status_ringkas || cadangan.status,
     ringkas,
     aspek,
+    rencana: r.rencana || null,
     dariApi: true,
     apiId: r.id,
   };
