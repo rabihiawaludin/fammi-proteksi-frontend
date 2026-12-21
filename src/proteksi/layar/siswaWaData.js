@@ -11,9 +11,12 @@ export const KODE_WA = {
   HASIL_HEART: "Status hasil Screening HEART terakhir",
   LINK_APLIKASI: "Alamat aplikasi Sekolah Proteksi",
   USERNAME: "Username penerima",
-  PASSWORD: "Sandi baru bila penerima belum pernah mengganti sandi",
+  PASSCODE: "Passcode masuk pertama, selama akun penerima belum aktif",
   NAMA_WALI_KELAS: "Nama wali kelas pengirim",
 };
+
+/** Nama kode lama di pesan yang sudah telanjur disimpan; server mengisinya sama. */
+const KODE_LAMA = { PASSWORD: "PASSCODE" };
 
 /** Jenjang yang siswanya boleh dikirimi pesan langsung; di bawahnya orang tua saja. */
 const JENJANG_SISWA = ["SMP", "MTS", "SMA", "SMK", "MA"];
@@ -26,7 +29,7 @@ export function bolehKeSiswa(jenjang) {
 export function kodeAsing(isi) {
   const asing = new Set();
   for (const [, kode] of String(isi || "").matchAll(/\[([^[\]]*)\]/g)) {
-    if (!Object.hasOwn(KODE_WA, kode)) asing.add(kode);
+    if (!Object.hasOwn(KODE_WA, KODE_LAMA[kode] || kode)) asing.add(kode);
   }
   return [...asing];
 }
@@ -65,17 +68,27 @@ export const TEMPLATE_BAWAAN = {
     "Assalamu'alaikum warahmatullahi wabarakatuh.\n\n" +
     "Bapak/Ibu [NAMA_ORTU], orang tua/wali ananda [NAMA_SISWA] (kelas [KELAS]).\n\n" +
     "Hasil Screening HEART ananda sudah bisa dilihat di aplikasi Sekolah Proteksi. Hasil terakhir: [HASIL_HEART].\n\n" +
-    "Silakan masuk lewat tautan berikut:\n[LINK_APLIKASI]\nUsername: [USERNAME]\nSandi: [PASSWORD]\n\n" +
+    "Silakan masuk lewat tautan berikut:\n[LINK_APLIKASI]\nUsername: [USERNAME]\nPasscode: [PASSCODE]\n\n" +
     "Hasil ini bukan diagnosis. Bila ada yang ingin didiskusikan, silakan balas pesan ini.\n\n" +
     "Terima kasih atas kerja sama Bapak/Ibu.\n\n" +
     "Wassalamu'alaikum warahmatullahi wabarakatuh.\n[NAMA_WALI_KELAS], wali kelas [KELAS]",
   siswa:
     "Halo [NAMA_SISWA],\n\n" +
     "Ini [NAMA_WALI_KELAS], wali kelasmu. Aplikasi Sekolah Proteksi sudah bisa kamu pakai.\n\n" +
-    "Masuk lewat tautan ini:\n[LINK_APLIKASI]\nUsername: [USERNAME]\nSandi: [PASSWORD]\n\n" +
+    "Masuk lewat tautan ini:\n[LINK_APLIKASI]\nUsername: [USERNAME]\nPasscode: [PASSCODE]\n\n" +
     "Di sana ada hasil Screening HEART-mu, misi kecil yang bisa kamu coba, dan tombol Lapor kalau ada yang bikin kamu nggak nyaman.\n\n" +
     "Salam,\n[NAMA_WALI_KELAS]",
 };
+
+/** Kode passcode dipakai di pesan ini (nama baru atau lama). */
+export function pakaiPasscode(isi) {
+  return /\[(PASSCODE|PASSWORD)\]/.test(String(isi || ""));
+}
+
+/** Akun penerima sudah punya password sendiri. */
+export function akunAktif(siswa, tujuan) {
+  return Boolean(tujuan === "siswa" ? siswa?.siswa_akun_aktif : siswa?.ortu?.akun_aktif);
+}
 
 /** Kelas 2B contoh untuk mode demo (jenjang SD: pesan hanya ke orang tua). */
 export const DEMO_SISWA = {
@@ -91,7 +104,7 @@ export const DEMO_SISWA = {
   })),
 };
 
-/** Pengisian kode di mode demo. Sandi tidak pernah dibuat di demo. */
+/** Pengisian kode di mode demo. Passcode tidak pernah dibuat di demo. */
 export function isiDemo(template, siswa, tujuan, namaWalas = "Bu Rina") {
   const nilai = {
     NAMA_SISWA: siswa.nama,
@@ -100,8 +113,8 @@ export function isiDemo(template, siswa, tujuan, namaWalas = "Bu Rina") {
     HASIL_HEART: siswa.heart ? { baik: "Aman", perhatian: "Perlu Diperhatikan", waspada: "Perlu Perhatian Lebih" }[siswa.heart.status] : "belum ada",
     LINK_APLIKASI: "https://contoh.sekolahproteksi.id",
     USERNAME: tujuan === "siswa" ? "contoh.siswa" : "contoh.ortu",
-    PASSWORD: "(contoh sandi)",
+    PASSCODE: "(contoh passcode)",
     NAMA_WALI_KELAS: namaWalas,
   };
-  return String(template).replace(/\[([A-Z_]+)\]/g, (asli, kode) => (Object.hasOwn(nilai, kode) ? nilai[kode] : asli));
+  return String(template).replace(/\[([A-Z_]+)\]/g, (asli, kode) => nilai[KODE_LAMA[kode] || kode] ?? asli);
 }

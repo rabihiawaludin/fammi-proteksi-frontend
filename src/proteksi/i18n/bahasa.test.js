@@ -16,7 +16,7 @@ test("bahasa Inggris memakai kamus UI", () => {
   setBahasa("en");
   assert.equal(tr("Keluar"), "Sign out");
   assert.equal(tr("Masuk"), "Sign in");
-  assert.equal(tr("Ganti passcode"), "Change passcode");
+  assert.equal(tr("Ganti password"), "Change password");
   assert.equal(tr("Ringkasan"), "Overview");
   assert.equal(tr("{n} kasus aktif", { n: 8 }), "8 active cases");
   setBahasa("id");

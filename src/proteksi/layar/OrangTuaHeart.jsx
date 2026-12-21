@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Ikon } from "../komponen";
 import { PetaHati, PilStatus, SkalaSkor } from "../bersama/HeartKecil";
 import { HEART, LAPORAN_RAKA, MANFAAT, STATUS, cariAspek } from "../bersama/heart";
@@ -17,6 +18,7 @@ import {
   TUGAS_RUMAH,
   TUGAS_SEKOLAH,
 } from "./orangTuaData";
+import { pesanGagalUnduh, unduhLaporanHeart } from "../pdf/unduhLaporan";
 import { tr } from "../i18n/bahasa.js";
 
 /**
@@ -33,6 +35,7 @@ export function HasilHeart({
   onBukaPendamping,
   onInfoSkrining,
   onScreening,
+  onKabar,
   heartSelesai = true,
   laporan = LAPORAN_RAKA,
   live = false,
@@ -41,6 +44,21 @@ export function HasilHeart({
   const namaPendek = L.anak.nama.split(/\s+/)[0] || "Anak";
   const hasilStatus = statusAspekDariLaporan(L);
   const ringkas = L.dariApi ? L.ringkas : RINGKAS_ORTU;
+  const [mengunduh, setMengunduh] = useState(false);
+
+  async function unduh() {
+    if (mengunduh) return;
+    setMengunduh(true);
+    try {
+      await unduhLaporanHeart(L.apiId);
+      onKabar?.(tr("PDF hasil {nama} terunduh.", { nama: namaPendek }));
+    } catch (err) {
+      onKabar?.(pesanGagalUnduh(err));
+    } finally {
+      setMengunduh(false);
+    }
+  }
+
   const tanggalTampil = live ? L.tanggal || "—" : L.tanggal;
 
   return (
@@ -101,6 +119,9 @@ export function HasilHeart({
       </section>
 
       <ul className="hp-menu">
+        {live && L.apiId ? (
+          <MenuBaris ikon="unduh" nada="p" judul={tr("Unduh hasil (PDF)")} ket={mengunduh ? tr("Menyiapkan...") : tr("Satu halaman, bisa dicetak")} onClick={unduh} />
+        ) : null}
         {heartSelesai && (
           <MenuBaris ikon="gembok" nada="p" judul={tr("Screening sudah diisi")} ket={tr("Tonton video Fammi")} onClick={onInfoSkrining} />
         )}

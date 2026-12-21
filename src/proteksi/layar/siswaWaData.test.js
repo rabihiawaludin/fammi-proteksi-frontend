@@ -18,6 +18,7 @@ describe("menu Siswa wali kelas", () => {
     assert.deepEqual(kodeAsing("Halo [NAMA_SISWAA] dan [NAMA_ORTU]"), ["NAMA_SISWAA"]);
     assert.deepEqual(kodeAsing(TEMPLATE_BAWAAN.ortu), []);
     assert.deepEqual(kodeAsing(TEMPLATE_BAWAAN.siswa), []);
+    assert.deepEqual(kodeAsing("Sandi: [PASSWORD]"), [], "pesan tersimpan lama tetap sah");
   });
 
   it("yang paling perlu perhatian tampil di atas, pencarian ikut nama orang tua", () => {
@@ -27,10 +28,10 @@ describe("menu Siswa wali kelas", () => {
     assert.deepEqual(ringkasSiswa(DAFTAR), { total: 3, waspada: 1, perhatian: 0, baik: 1, belum: 1 });
   });
 
-  it("demo mengisi semua kode dan tidak pernah membuat sandi sungguhan", () => {
+  it("demo mengisi semua kode dan tidak pernah membuat passcode sungguhan", () => {
     const teks = isiDemo(TEMPLATE_BAWAAN.ortu, { nama: "Ayu", kelas: "2B", ortu: { nama: "Pak Doni" }, heart: { status: "waspada" } }, "ortu");
     assert.doesNotMatch(teks, /\[[A-Z_]+\]/);
     assert.match(teks, /Perlu Perhatian Lebih/);
-    assert.match(teks, /\(contoh sandi\)/);
+    assert.match(teks, /\(contoh passcode\)/);
   });
 });

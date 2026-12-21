@@ -7,6 +7,7 @@ import {
   apiAktif,
   apiHapusTemplateWa,
   apiKirimWa,
+  apiPasscodeBaru,
   apiPesanWaSiswa,
   apiPesanWaTemplate,
   apiSimpanTemplateWa,
@@ -16,12 +17,15 @@ import {
   FILTER_STATUS,
   KODE_WA,
   TEMPLATE_BAWAAN,
+  akunAktif,
   isiDemo,
   kodeAsing,
+  pakaiPasscode,
   ringkasSiswa,
   saringSiswa,
   statusSiswa,
 } from "./siswaWaData";
+import { pesanGagalUnduh, unduhLaporanHeart } from "../pdf/unduhLaporan";
 import css from "./SiswaWali.module.css";
 
 const LABEL_TUJUAN = { ortu: "Orang tua", siswa: "Siswa" };
@@ -44,6 +48,7 @@ export default function SiswaWali() {
   const [status, setStatus] = useState("semua");
   const [cari, setCari] = useState("");
   const [laci, setLaci] = useState(null);
+  const [mengunduh, setMengunduh] = useState(null);
 
   useEffect(() => {
     if (!live) return undefined;
@@ -60,6 +65,26 @@ export default function SiswaWali() {
       hidup = false;
     };
   }, [live]);
+
+  async function unduh(s) {
+    setMengunduh(s.id);
+    try {
+      await unduhLaporanHeart(s.heart.id);
+      toast(tr("PDF hasil {nama} terunduh.", { nama: s.nama }));
+    } catch (err) {
+      toast(pesanGagalUnduh(err));
+    } finally {
+      setMengunduh(null);
+    }
+  }
+
+  /** Akun kembali memakai passcode sesudah wali kelas membuatkan yang baru. */
+  function tandaiPasscodeBaru(id, tujuan) {
+    const ubah = (s) =>
+      s.id !== id ? s : tujuan === "siswa" ? { ...s, siswa_akun_aktif: false } : { ...s, ortu: { ...s.ortu, akun_aktif: false } };
+    setData((d) => ({ ...d, data: d.data.map(ubah) }));
+    setLaci((l) => l && { ...l, siswa: ubah(l.siswa) });
+  }
 
   const daftar = useMemo(() => data?.data || [], [data]);
   const n = useMemo(() => ringkasSiswa(daftar), [daftar]);
@@ -124,6 +149,7 @@ export default function SiswaWali() {
                       <th scope="col">{tr("Nama siswa")}</th>
                       <th scope="col">{tr("Kondisi HEART")}</th>
                       <th scope="col">{tr("Kirim via WhatsApp")}</th>
+                      {live ? <th scope="col">{tr("PDF hasil")}</th> : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -142,7 +168,7 @@ export default function SiswaWali() {
                         </td>
                         <td>
                           <span className="swAksi">
-                            <button type="button" className="ghost sm" onClick={() => setLaci({ siswa: s, tujuan: "ortu" })}>
+                            <button type="button" className="ghost sm" disabled={s.tertahan} onClick={() => setLaci({ siswa: s, tujuan: "ortu" })}>
                               <Ikon nama="obrolan" size={16} />
                               {tr("Orang tua")}
                             </button>
@@ -153,7 +179,24 @@ export default function SiswaWali() {
                               </button>
                             ) : null}
                           </span>
+                          {s.tertahan ? <span className="swTahan">{tr("Ada tanda bahaya, menunggu dicek Guru BK")}</span> : null}
                         </td>
+                        {live ? (
+                          <td>
+                            {s.heart?.id ? (
+                              <button
+                                type="button"
+                                className="ghost sm"
+                                disabled={s.tertahan || mengunduh !== null}
+                                aria-label={tr("Unduh PDF hasil {nama}", { nama: s.nama })}
+                                onClick={() => unduh(s)}
+                              >
+                                <Ikon nama="unduh" size={16} />
+                                {mengunduh === s.id ? tr("Menyiapkan...") : tr("Unduh")}
+                              </button>
+                            ) : null}
+                          </td>
+                        ) : null}
                       </tr>
                     ))}
                   </tbody>
@@ -175,7 +218,10 @@ export default function SiswaWali() {
           live={live}
           namaWalas={user?.name}
           toast={toast}
-          onTutup={() => setLaci(null)} /> ) : null}
+          onPasscodeBaru={tandaiPasscodeBaru}
+          onTutup={() => setLaci(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -190,15 +236,18 @@ function Angka({ label, nilai, nada }) {
   );
 }
 
-function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live, namaWalas, toast, onTutup }) {
+function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live, namaWalas, toast, onPasscodeBaru, onTutup }) {
   const [tujuan, setTujuan] = useState(tujuanAwal);
   const [isi, setIsi] = useState(() => ({ ortu: template.ortu.isi, siswa: template.siswa.isi }));
   const [kirim, setKirim] = useState(false);
   const [simpan, setSimpan] = useState(false);
   const [hasil, setHasil] = useState(null);
+  const [passcode, setPasscode] = useState(null);
   const areaRef = useRef(null);
   const teks = isi[tujuan];
   const asing = kodeAsing(teks);
+  const aktif = akunAktif(siswa, tujuan);
+  const tertahan = tujuan === "ortu" && Boolean(siswa.tertahan);
   const berubah = teks !== template[tujuan].isi;
   const penerima = tujuan === "siswa" ? siswa.nama : siswa.ortu?.nama || tr("orang tua {nama}", { nama: siswa.nama });
 
@@ -253,8 +302,22 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
     toast(tr("Pesan dikembalikan ke bawaan Fammi."));
   }
 
+  async function buatPasscode() {
+    setPasscode("simpan");
+    try {
+      await apiPasscodeBaru({ student_id: siswa.id, tujuan });
+      onPasscodeBaru(siswa.id, tujuan);
+      setHasil(null);
+      toast(tr("Passcode baru siap. Kirim pesan untuk membagikannya."));
+    } catch (err) {
+      toast(err.message || tr("Passcode baru belum bisa dibuat. Coba lagi."));
+    } finally {
+      setPasscode(null);
+    }
+  }
+
   async function kirimPesan() {
-    if (asing.length) return;
+    if (asing.length || tertahan) return;
     if (!live) {
       const teksJadi = isiDemo(teks, siswa, tujuan, namaWalas || undefined);
       const url = `https://wa.me/?text=${encodeURIComponent(teksJadi)}`;
@@ -272,7 +335,7 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
         jendela.opener = null;
         jendela.location.href = res.url;
       }
-      if (res.sandi_baru) toast(tr("Sandi baru dibuat dan ikut di pesan. Sandi lama tidak berlaku lagi."));
+      if (res.sandi_baru) toast(tr("Passcode baru ikut di pesan. Passcode yang dibagikan sebelumnya tidak berlaku."));
     } catch (err) {
       jendela?.close();
       toast(err.message || tr("Pesan belum bisa dibuat. Coba lagi."));
@@ -305,8 +368,15 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
             onPilih={(id) => {
               setTujuan(id);
               setHasil(null);
+              setPasscode(null);
             }}
           />
+        ) : null}
+
+        {tertahan ? (
+          <p className="reco bad">{tr("Ada tanda bahaya yang belum dicek Guru BK. Pesan ke orang tua bisa dikirim sesudah dicek.")}</p>
+        ) : tujuan === "ortu" && statusSiswa(siswa) === "waspada" ? (
+          <p className="reco info">{tr("Hasilnya Perlu Perhatian Lebih. Bicarakan dulu dengan orang tua sebelum mengirim pesan ini.")}</p>
         ) : null}
 
         <div className="fld">
@@ -339,15 +409,29 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
           ))}
         </div>
 
-        {teks.includes("[PASSWORD]") ? (
-          <p className="swKet">
-            {tr("Bila akun penerima belum pernah mengganti sandi, sandi baru dibuat saat pesan dibuat dan sandi lama tidak berlaku. Akun yang sudah mengganti sandi tidak diubah.")}
-          </p>
+        {live && aktif ? (
+          <div className="swPasscode">
+            <p className="swKet">
+              {passcode
+                ? tr("Password lamanya tidak berlaku lagi dan pemilik akun membuat password baru. Lanjut?")
+                : tr("Akun sudah aktif dan memakai password sendiri. Lupa password? Buatkan passcode baru.")}
+            </p>
+            {passcode ? (
+              <button type="button" className="ghost sm" onClick={() => setPasscode(null)} disabled={passcode === "simpan"}>
+                {tr("Batal")}
+              </button>
+            ) : null}
+            <button type="button" className="ghost sm" onClick={() => (passcode ? buatPasscode() : setPasscode("tanya"))} disabled={passcode === "simpan"}>
+              {passcode ? tr("Ya, buat") : tr("Buat passcode baru")}
+            </button>
+          </div>
+        ) : pakaiPasscode(teks) ? (
+          <p className="swKet">{tr("Passcode hanya untuk masuk pertama kali. Sesudah itu penerima membuat password sendiri.")}</p>
         ) : null}
 
         {hasil ? (
           <p className="reco ok swHasil">
-            {hasil.sandi_baru ? tr("Pesan siap dengan sandi baru. ") : tr("Pesan siap. ")}
+            {tr("Pesan siap. ")}
             {tr("WhatsApp tidak terbuka?")}{" "}
             <a href={hasil.url} target="_blank" rel="noreferrer">
               {tr("Buka WhatsApp")}
@@ -366,7 +450,7 @@ function LaciPesan({ siswa, tujuanAwal, bolehSiswa, template, setTemplate, live,
             <Ikon nama="unduh" size={16} />
             {simpan ? tr("Menyimpan...") : tr("Simpan pesan")}
           </button>
-          <button type="button" className={`btnp${asing.length ? " off" : ""}`} onClick={kirimPesan} disabled={kirim || asing.length > 0}>
+          <button type="button" className={`btnp${asing.length || tertahan ? " off" : ""}`} onClick={kirimPesan} disabled={kirim || tertahan || asing.length > 0}>
             <Ikon nama="kirim" size={16} />
             {kirim ? tr("Menyiapkan...") : tr("Kirim via WhatsApp")}
           </button>

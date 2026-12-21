@@ -53,4 +53,33 @@ export const KAMUS_EN_SISA6 = {
   "pendamping sebaya {nama}": "peer companion {nama}",
   "{daftar} diberi tahu.": "{daftar} notified.",
   "Evaluasi bersama orang tua": "Review with parents",
+  "Buat password": "Create a password",
+  "Halo {nama}. Passcode hanya untuk masuk pertama kali. Berikutnya pakai password ini.":
+    "Hello {nama}. The passcode only works for your first sign-in. Use this password from now on.",
+  "Password atau passcode": "Password or passcode",
+  "Baru pertama kali masuk? Pakai passcode dari sekolah.": "First time signing in? Use the passcode from school.",
+  "PDF hasil": "Result PDF",
+  Unduh: "Download",
+  "Unduh PDF hasil {nama}": "Download the result PDF for {nama}",
+  "PDF hasil {nama} terunduh.": "Result PDF for {nama} downloaded.",
+  "PDF belum bisa dibuat. Muat ulang halaman, lalu coba lagi.": "The PDF could not be made. Reload the page and try again.",
+  "Unduh hasil (PDF)": "Download result (PDF)",
+  "Satu halaman, bisa dicetak": "One page, ready to print",
+  "Ada tanda bahaya, menunggu dicek Guru BK": "Warning sign, waiting for the counselor's check",
+  "Ada tanda bahaya yang belum dicek Guru BK. Pesan ke orang tua bisa dikirim sesudah dicek.":
+    "A warning sign has not been checked by the counselor. You can message the parent after the check.",
+  "Hasilnya Perlu Perhatian Lebih. Bicarakan dulu dengan orang tua sebelum mengirim pesan ini.":
+    "The result Needs More Attention. Talk with the parent before sending this message.",
+  "Passcode baru siap. Kirim pesan untuk membagikannya.": "New passcode ready. Send the message to share it.",
+  "Passcode baru belum bisa dibuat. Coba lagi.": "The new passcode could not be made. Try again.",
+  "Passcode baru ikut di pesan. Passcode yang dibagikan sebelumnya tidak berlaku.":
+    "The message has a new passcode. Any passcode shared earlier no longer works.",
+  "Password lamanya tidak berlaku lagi dan pemilik akun membuat password baru. Lanjut?":
+    "The old password stops working and the owner creates a new one. Continue?",
+  "Akun sudah aktif dan memakai password sendiri. Lupa password? Buatkan passcode baru.":
+    "The account is active with its own password. Forgotten it? Make a new passcode.",
+  "Ya, buat": "Yes, make it",
+  "Buat passcode baru": "Make a new passcode",
+  "Passcode hanya untuk masuk pertama kali. Sesudah itu penerima membuat password sendiri.":
+    "The passcode only works for the first sign-in. After that the recipient creates a password.",
 };

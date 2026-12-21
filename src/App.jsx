@@ -4,6 +4,7 @@ import { useBahasa } from "./proteksi/i18n/useBahasa.js";
 import SwitchBahasa from "./proteksi/i18n/SwitchBahasa.jsx";
 import AjakanPwa from "./proteksi/bersama/AjakanPwa";
 import DialogGantiSandi from "./proteksi/bersama/DialogGantiSandi";
+import BuatPassword from "./proteksi/layar/BuatPassword";
 import Login from "./proteksi/layar/Login";
 import SekolahProteksi from "./proteksi/SekolahProteksi";
 
@@ -28,6 +29,10 @@ function Gerbang() {
 
   if (!user) {
     return <Login />;
+  }
+
+  if (user.must_change_password) {
+    return <BuatPassword />;
   }
 
   if (user.ui_peran === "admin") {

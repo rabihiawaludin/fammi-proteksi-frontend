@@ -659,6 +659,7 @@ export default function OrangTua() {
                 onBukaPendamping={() => buka("pendamping")}
                 onInfoSkrining={() => setInfoSkrining(true)}
                 onScreening={() => mulaiAlur("screening")}
+                onKabar={tampilkanToast}
                 heartSelesai={heartOrtu.selesai || Boolean(anakApi?.heart)}
                 laporan={laporanHeart}
                 live={live}

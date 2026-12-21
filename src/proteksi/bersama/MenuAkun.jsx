@@ -56,7 +56,7 @@ export default function MenuAkun({ inisial = "?", username, className = "" }) {
             }}
           >
             <Ikon nama="gembok" size={18} />
-            {tr("Ganti passcode")}
+            {tr("Ganti password")}
           </button>
           <button
             type="button"

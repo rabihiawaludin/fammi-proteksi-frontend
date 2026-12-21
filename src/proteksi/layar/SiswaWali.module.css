@@ -42,6 +42,8 @@
 .layar :global .swOrtu { display: block; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
 .layar :global .swHeart { display: inline-flex; align-items: center; gap: 8px; }
 .layar :global .swAksi { display: inline-flex; gap: 8px; }
+.layar :global .swAksi button:disabled, .layar :global .swTabel td button:disabled { cursor: not-allowed; opacity: 0.6; }
+.layar :global .swTahan { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--sp-merah-teks); }
 .layar :global .swKosong { margin: 0; padding: 16px 0; font-size: 14px; line-height: 20px; color: var(--sp-tinta-3); }
 
 /* ---------- laci pesan ---------- */
@@ -64,6 +66,8 @@
 .layar :global .swChip:hover { background: var(--sp-ungu-lembut); color: var(--sp-ungu); }
 .layar :global .swChip:focus-visible { outline: var(--sp-fokus); outline-offset: 2px; }
 .layar :global .swKet { margin: 0; font-size: 12px; line-height: 16px; color: var(--sp-tinta-3); }
+.layar :global .swPasscode { display: flex; align-items: center; gap: 8px; }
+.layar :global .swPasscode .swKet { flex: 1; }
 .layar :global .swHasil a { color: inherit; font-weight: 600; }
 .layar :global .swTombol { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .layar :global .swSela { flex: 1; }

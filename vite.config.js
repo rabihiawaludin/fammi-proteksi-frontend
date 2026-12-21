@@ -55,6 +55,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
+        // Pembuat PDF besar dan jarang dipakai; diambil saat tombolnya ditekan.
+        globIgnores: ["**/buatLaporan-*.js"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         runtimeCaching: [
           {

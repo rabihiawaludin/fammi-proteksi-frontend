@@ -363,7 +363,17 @@ export async function apiHapusTemplateWa(tujuan) {
   return apiFetch(`/api/v1/pesan-wa/template/${tujuan}`, { method: "DELETE" });
 }
 
-/** Isi pesan untuk satu siswa. Server bisa membuat sandi baru untuk [PASSWORD]. */
+/** Isi pesan untuk satu siswa. [PASSCODE] memakai passcode yang masih berlaku. */
 export async function apiKirimWa({ student_id, tujuan, isi }) {
   return apiFetch("/api/v1/pesan-wa/kirim", { method: "POST", json: { student_id, tujuan, isi } });
+}
+
+/** Pemilik akun lupa password: passcode baru, password lamanya tidak berlaku. */
+export async function apiPasscodeBaru({ student_id, tujuan }) {
+  return apiFetch("/api/v1/pesan-wa/passcode-baru", { method: "POST", json: { student_id, tujuan } });
+}
+
+/** Isi PDF hasil HEART untuk orang tua. POST karena bisa membuat passcode pertama. */
+export async function apiLaporanPdf(heartId) {
+  return apiFetch(`/api/v1/heart/results/${heartId}/pdf`, { method: "POST" });
 }
