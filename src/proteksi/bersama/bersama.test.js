@@ -122,11 +122,11 @@ test("alur dan tab: tiap langkah dan tab menunjuk layar yang ada, tahap kasus le
   for (const l of LAYAR_IDS) assert.ok(TAB.some((t) => t.id === cariLayar(l).tab), `${l}: tab ${cariLayar(l).tab} tidak ada`);
 });
 
-test("menu sekolah: nama dan urutan sama di semua peran; Ringkasan hanya Kepala Sekolah, Siswa hanya wali kelas", () => {
+test("menu sekolah: nama dan urutan sama di semua peran; Ringkasan hanya Kepala Sekolah", () => {
   const label = (peran) => tabUntuk(peran).map((t) => t.label);
   assert.deepEqual(label("kepsek"), ["Ringkasan", "Hasil Screening", "Laporan", "Edukasi"]);
   assert.deepEqual(label("bk"), ["Hasil Screening", "Laporan", "Edukasi"]);
-  assert.deepEqual(label("walas"), ["Hasil Screening", "Laporan", "Edukasi", "Siswa"]);
+  assert.deepEqual(label("walas"), ["Hasil Screening", "Laporan", "Edukasi"]);
   assert.equal(LAYAR_MEREK, "pemetaan");
   for (const peran of ["kepsek", "bk", "walas"]) {
     assert.equal(tabUntuk(peran).find((t) => t.id === "cegah").layar, "pemetaan");

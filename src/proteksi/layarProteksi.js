@@ -26,7 +26,6 @@ export const LAYAR = [
   { id: "pemetaan", grup: "Alur pencegahan", tab: "cegah", alur: "cegah", label: "Hasil HEART", ikon: "hati", peran: null },
   { id: "anak", grup: "Alur pencegahan", tab: "cegah", alur: "cegah", label: "Laporan anak", ikon: "orang", peran: "walas" },
   { id: "kelas", grup: "Alur pencegahan", tab: "cegah", alur: "cegah", label: "Ruang wali kelas", ikon: "kelompok", peran: "walas" },
-  { id: "siswa", grup: "Siswa", tab: "siswa", alur: null, label: "Siswa", ikon: "kelompok", peran: "walas" },
   { id: "kasus", grup: "Alur kejadian", tab: "kejadian", alur: "kejadian", label: "Kasus", ikon: "tiket", peran: "bk", hitung: 8 },
   { id: "gerakan", grup: "Gerakan", tab: "gerakan", alur: null, label: "Gerakan PROTEKSI", ikon: "perisai", peran: null },
   { id: "orangtua", grup: "Aplikasi keluarga", tab: "orangtua", alur: null, label: "Aplikasi orang tua", ikon: "ponsel", peran: "ortu" },
@@ -42,7 +41,6 @@ export const TAB = [
   { id: "ringkasan", label: "Ringkasan", layar: "ringkasan" },
   { id: "cegah", label: "Pencegahan", layar: "skrining" },
   { id: "kejadian", label: "Kejadian", layar: "kasus", hitung: true },
-  { id: "siswa", label: "Siswa", layar: "siswa" },
   { id: "gerakan", label: "Gerakan", layar: "gerakan" },
   { id: "orangtua", label: "Orang tua", layar: "orangtua" },
   { id: "panduan", label: "Panduan", layar: "alur" },
@@ -52,7 +50,7 @@ export const TAB = [
 export const TAB_PERAN = {
   kepsek: ["ringkasan", "cegah", "kejadian", "gerakan"],
   bk: ["cegah", "kejadian", "gerakan"],
-  walas: ["cegah", "kejadian", "gerakan", "siswa"],
+  walas: ["cegah", "kejadian", "gerakan"],
 };
 
 /** Nama dan layar tab di aplikasi sekolah, sama untuk semua peran; sisanya mengikuti TAB. */
