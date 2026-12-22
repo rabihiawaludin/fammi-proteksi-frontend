@@ -377,3 +377,13 @@ export async function apiPasscodeBaru({ student_id, tujuan }) {
 export async function apiLaporanPdf(heartId) {
   return apiFetch(`/api/v1/heart/results/${heartId}/pdf`, { method: "POST" });
 }
+
+/** Sekolah di bawah yayasan, masing-masing dengan laporan terbarunya yang sudah terbit. */
+export async function apiYayasanLaporan() {
+  return apiFetch("/api/v1/yayasan/laporan");
+}
+
+/** Isi 11 slide untuk semua kelas di satu laporan. */
+export async function apiYayasanLaporanShow(id) {
+  return apiFetch(`/api/v1/yayasan/laporan/${id}`);
+}
