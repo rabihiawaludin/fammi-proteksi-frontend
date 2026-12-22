@@ -28,8 +28,6 @@ const KAMUS_EN_DASAR = {
   Aksi: "Action",
   "Aku mau cerita": "I want to talk",
   Akun: "Account",
-  "Akun ini masih memakai passcode awal dari sekolah. Lebih aman diganti (6 digit angka).":
-    "This account still uses the school starter passcode. Change it (6 digits).",
   Aman: "Safe",
   "Amankan anak dulu dan minta bantuan guru piket atau orang dewasa terdekat. Laporan ini langsung diterima Kepala Sekolah.":
     "Get the child safe first and ask the duty teacher or a nearby adult. This report goes straight to the Principal.",
@@ -118,8 +116,6 @@ const KAMUS_EN_DASAR = {
   Berkabut: "Foggy",
   "Bila 4 minggu belum membaik, Guru BK menyusun tindak lanjut.":
     "If there is no improvement in 4 weeks, the counselor sets a follow-up.",
-  "Bila akun penerima belum pernah mengganti sandi, sandi baru dibuat saat pesan dibuat dan sandi lama tidak berlaku. Akun yang sudah mengganti sandi tidak diubah.":
-    "If the recipient has never changed their passcode, a new one is made with the message and the old one stops working. Accounts that already changed stay as they are.",
   "Bila anak dalam bahaya saat ini, amankan anak dulu dan minta bantuan orang dewasa terdekat. Isi laporan setelah anak aman.":
     "If the child is in danger now, get them safe and ask a nearby adult. Fill the report after they are safe.",
   "Bisa dibantu": "Can be helped",
@@ -214,8 +210,7 @@ const KAMUS_EN_DASAR = {
   "Formulir wali kelas untuk anak ini belum masuk, jadi hasilnya belum ada.":
     "The homeroom form for this child is not in, so there is no result yet.",
   "Gambaran kasus aktif": "Active case overview",
-  "Ganti passcode": "Change passcode",
-  "Ganti passcode sekarang?": "Change passcode now?",
+  "Ganti password": "Change password",
   "Ganti teman pendamping": "Change companion friend",
   "Ganti topik": "Change topic",
   "Gerakan PROTEKSI": "PROTEKSI Movement",
@@ -429,8 +424,8 @@ const KAMUS_EN_DASAR = {
     "Watch daily. Tap a name to see the summary.",
   Pasang: "Install",
   "Pasangan keluarga": "Family partner",
-  "Passcode baru (6 digit)": "New passcode (6 digits)",
-  "Passcode lama": "Current passcode",
+  "Password baru (6 digit angka)": "New password (6 digits)",
+  "Password lama": "Current password",
   "Pelapor dan kanal": "Reporter and channel",
   "Penanggung jawab": "Person in charge",
   "Pendamping sebaya": "Peer companion",
@@ -515,7 +510,6 @@ const KAMUS_EN_DASAR = {
   "Riwayat anak": "Child history",
   "Ruang wali kelas": "Homeroom space",
   "Salin pesan": "Copy message",
-  Sandi: "Passcode",
   "Saran dari instrumen muncul di sini setelah tersedia.": "Advice from the instrument shows here when ready.",
   "Saran untuk orang tua dan sekolah": "Advice for parents and school",
   "Saring anak menurut status": "Filter children by status",
@@ -658,7 +652,7 @@ const KAMUS_EN_DASAR = {
   "Tutup notifikasi": "Close notifications",
   "Udah bagus, pertahanin": "Looks good, keep it up",
   "Ujung peta": "End of the map",
-  "Ulangi passcode baru": "Repeat new passcode",
+  "Ulangi password baru": "Repeat new password",
   "Unduh laporan pimpinan": "Download leadership report",
   "Unduh materi": "Download materials",
   "Untuk aspek": "For aspect",
@@ -715,13 +709,13 @@ const KAMUS_EN_DASAR = {
   "Selamat sore": "Good evening",
   "Selamat malam": "Good evening",
   Semester: "Semester",
-  "Passcode baru harus 6 digit angka.": "The new passcode must be 6 digits.",
-  "Ulangan passcode belum sama.": "The new passcodes do not match.",
-  "Gagal mengganti passcode.": "Could not change the passcode.",
-  "Sembunyikan passcode": "Hide passcode",
-  "Lihat passcode": "Show passcode",
+  "Password baru harus 6 digit angka.": "The new password must be 6 digits.",
+  "Ulangan password belum sama.": "The new passwords do not match.",
+  "Password belum tersimpan. Coba lagi.": "Password not saved. Try again.",
+  "Sembunyikan password": "Hide password",
+  "Lihat password": "Show password",
   "Menyimpan...": "Saving...",
-  "Simpan passcode": "Save passcode",
+  "Simpan password": "Save password",
   "Pasang di HP": "Add to phone",
   "Pasang di HP-mu": "Add to your phone",
   "Buka Sekolah Proteksi seperti aplikasi, tanpa bilah browser.":
@@ -1084,7 +1078,6 @@ const KAMUS_EN_DASAR = {
   "Pesan bawaan belum bisa dipulihkan. Coba lagi.": "Default message could not be restored. Try again.",
   "Pesan dikembalikan ke bawaan Fammi.": "Message restored to the Fammi default.",
   "Pesan disalin. Tempel di grup WhatsApp.": "Message copied. Paste it in the WhatsApp group.",
-  "Pesan siap dengan sandi baru. ": "Message ready with a new passcode. ",
   "Pesan siap. ": "Message ready. ",
   "Pesan terkirim ke pelapor.": "Message sent to the reporter.",
   "Pesan tersimpan untuk siswa lain juga.": "Message saved for other students too.",
@@ -1114,8 +1107,6 @@ const KAMUS_EN_DASAR = {
   "Ringkasan sekolah ·": "School overview ·",
   "Salin tidak tersedia di peramban ini. Pakai tombol Buka WhatsApp.":
     "Copy is not available in this browser. Use Open WhatsApp.",
-  "Sandi baru dibuat dan ikut di pesan. Sandi lama tidak berlaku lagi.":
-    "A new passcode was made and included. The old one no longer works.",
   "Screening berikutnya dibuka sama tim Fammi. Sekarang waktunya baca hasilmu dan jalanin misinya.":
     "The next screening opens with the Fammi team. For now, read your results and do the missions.",
   "Sebaran per aspek dan kelas": "Spread by aspect and class",

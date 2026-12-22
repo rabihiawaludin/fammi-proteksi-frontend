@@ -7,7 +7,7 @@ export const KAMUS_EN_SISA4 = {
   "Status hasil Screening HEART terakhir": "Latest HEART screening status",
   "Alamat aplikasi Sekolah Proteksi": "Sekolah Proteksi app address",
   "Username penerima": "Recipient username",
-  "Sandi baru bila penerima belum pernah mengganti sandi": "New passcode if the recipient has never changed it",
+  "Passcode masuk pertama, selama akun penerima belum aktif": "First sign-in passcode, while the account is not active yet",
   "Nama wali kelas pengirim": "Sending homeroom teacher name",
   Perpustakaan: "Library",
   berulang: "repeated",

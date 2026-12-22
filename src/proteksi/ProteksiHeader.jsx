@@ -21,7 +21,7 @@ function inisialDari(nama) {
 
 /**
  * Header ringkas yang menempel di atas saat digulir: merek, tab yang selalu terlihat (tabUntuk),
- * lalu lonceng notifikasi, menu akun (Panduan, ganti passcode, keluar), dan Lapor kejadian. Lapor
+ * lalu lonceng notifikasi, menu akun (Panduan, ganti password, keluar), dan Lapor kejadian. Lapor
  * kejadian membuka formulir di layar Kasus dari layar mana pun; di aplikasi orang tua tombol ini
  * disembunyikan karena ponsel punya Lapor Aman sendiri.
  */
@@ -228,7 +228,7 @@ export default function ProteksiHeader() {
                     bukaGantiSandi();
                   }}
                 >
-                  {tr("Ganti passcode")}
+                  {tr("Ganti password")}
                 </button>
                 <button type="button" className="navitem" onClick={() => logout()}>
                   {tr("Keluar")}

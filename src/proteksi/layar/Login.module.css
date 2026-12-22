@@ -207,6 +207,13 @@
   line-height: 1.4;
 }
 
+.bantu {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--lg-tinta-3);
+}
+
 .hint {
   margin: 16px 0 0;
   font-size: 12px;

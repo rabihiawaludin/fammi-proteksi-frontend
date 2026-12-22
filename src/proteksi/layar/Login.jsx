@@ -78,7 +78,7 @@ export default function Login() {
           </div>
 
           <div className={css.field}>
-            <label htmlFor="password">{tr("Sandi")}</label>
+            <label htmlFor="password">{tr("Password atau passcode")}</label>
             <div className={css.inputWrap}>
               <input
                 id="password"
@@ -101,6 +101,7 @@ export default function Login() {
                 {lihatSandi ? tr("Sembunyi") : tr("Lihat")}
               </button>
             </div>
+            <p className={css.bantu}>{tr("Baru pertama kali masuk? Pakai passcode dari sekolah.")}</p>
           </div>
 
           <button className={css.btn} type="submit" disabled={!apiSiap || loading}>
