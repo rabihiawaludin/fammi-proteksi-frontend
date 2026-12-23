@@ -194,7 +194,7 @@ function kataUntuk(p, namaLive = null, state = null) {
     pribadiSama: ortu ? tr("Daftar yang sama ada di menu Checklist.") : tr("Daftar yang sama ada di menu Misi."),
     pasanganNama: ortu
       ? tr("{anak}, anak {sebut}", { anak, sebut: tr(sebut) })
-      : tr("{nama}, {sebut}", { nama: namaOrtu, sebut: tr(sebutmu) }),
+      : tr("{nama}, {sebut}", { nama: namaOrtu === sebut ? tr(sebut) : namaOrtu, sebut: tr(sebutmu) }),
     pasanganBelum: ortu
       ? tr("{anak} belum mulai main.", { anak })
       : tr("{sebut} belum mulai main.", { sebut: tr(sebut) }),
@@ -842,7 +842,7 @@ function PilihDaerah({ kata, daftarSekolah = [], memuat = false, sekolahAwalId =
               <option value="">{kota ? tr("Pilih kecamatan") : tr("Pilih kota dulu")}</option>
               {daftarKec.map((k) => (
                 <option key={k} value={k}>
-                  {k}
+                  {k === "Lainnya" ? tr(k) : k}
                 </option>
               ))}
             </select>
@@ -850,7 +850,7 @@ function PilihDaerah({ kata, daftarSekolah = [], memuat = false, sekolahAwalId =
 
           {kecamatan && (
             <fieldset className="gp-pilihan">
-              <legend className="gp-bagian">{tr("Sekolah di {kecamatan}", { kecamatan })}</legend>
+              <legend className="gp-bagian">{tr("Sekolah di {kecamatan}", { kecamatan: kecamatan === "Lainnya" ? tr("Lainnya") : kecamatan })}</legend>
               {daftarSek.length === 0 ? (
                 <p className="gp-ket">{tr("Belum ada sekolah di kecamatan ini. Lengkapi data sekolah di CMS.")}</p>
               ) : (
@@ -1180,11 +1180,15 @@ function DetailTempat({ id, state, kata, onTutup, onTempa, onBuka, onMisi }) {
     kaki = (
       <>
         <p className="gp-ket tengah">
-          {tr("Keping {siapa} masuk ke {tempat} dulu. {lain} sedang membantu di sini.", {
-            siapa: kata.ortu ? tr("Ibu") : tr("kamu"),
-            tempat: tr(namaKecil(tempatUntuk(state, depan).nama)),
-            lain: kata.ortu ? tr("Siswa dan keluarga lain") : tr("Teman-temanmu"),
-          })}
+          {kata.ortu
+            ? tr("Keping {siapa} masuk ke {tempat} dulu. {lain} sedang membantu di sini.", {
+                siapa: tr("Ibu"),
+                tempat: tr(namaKecil(tempatUntuk(state, depan).nama)),
+                lain: tr("Siswa dan keluarga lain"),
+              })
+            : tr("Keping kamu masuk ke {tempat} dulu. Teman-temanmu sedang membantu di sini.", {
+                tempat: tr(namaKecil(tempatUntuk(state, depan).nama)),
+              })}
         </p>
         <button type="button" className="gp-tombol lembut" onClick={() => onBuka(depan)}>
           {tr("Lihat {tempat}", { tempat: tr(namaKecil(tempatUntuk(state, depan).nama)) })}

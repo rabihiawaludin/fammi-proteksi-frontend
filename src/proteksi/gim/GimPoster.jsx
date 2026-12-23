@@ -108,10 +108,10 @@ async function buatPoster(svgAvatar, isi) {
 
   ctx.fillStyle = "#211B2E";
   ctx.font = `600 38px ${font}`;
-  ctx.fillText(isi.ajakan, W / 2, 1236);
+  ctx.fillText(tr(isi.ajakan), W / 2, 1236);
   ctx.fillStyle = "#7C7689";
   ctx.font = `400 28px ${font}`;
-  ctx.fillText(`${isi.sekolah} · #SekolahPROTEKSI`, W / 2, 1290);
+  ctx.fillText(`${tr(isi.sekolah)} · #SekolahPROTEKSI`, W / 2, 1290);
 
   return new Promise((ok) => kanvas.toBlob(ok, "image/png"));
 }
@@ -168,14 +168,14 @@ export function LembarBagikan({ state, onTutup, onToast }) {
     const berkas = new File([b], "sekolah-proteksi.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [berkas] })) {
       try {
-        await navigator.share({ files: [berkas], text: isi.caption });
+        await navigator.share({ files: [berkas], text: tr(isi.caption) });
         return;
       } catch (e) {
         if (e?.name === "AbortError") return;
       }
     }
     if (app === "whatsapp") {
-      window.open(`https://wa.me/?text=${encodeURIComponent(isi.caption)}`, "_blank", "noopener");
+      window.open(`https://wa.me/?text=${encodeURIComponent(tr(isi.caption))}`, "_blank", "noopener");
       simpan(b);
       onToast(tr("Poster tersimpan. Lampirkan di chat WhatsApp."));
     } else if (app === "simpan") {

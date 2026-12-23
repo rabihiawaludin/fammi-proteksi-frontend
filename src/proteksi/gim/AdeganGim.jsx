@@ -284,7 +284,7 @@ export function AdeganKantin({ pilihan, kerumunan, terakhir, contoh }) {
         <Orang x={196} y={150} baju="#4f1db8" label={tr("Kamu")} ekspresi={kemajuan ? "senang" : "biasa"} tunda={-1.1} />
       </g>
       {terakhir && <JurusMuncul key={terakhir.id} penjaga={terakhir.penjaga} x={posisiKamu.x + 34} y={posisiKamu.y - 26} />}
-      {terakhir && contoh && <Balon key={`b${terakhir.id}`} x={posisiKamu.x} y={posisiKamu.y - 46} teks={contoh} />}
+      {terakhir && contoh && <Balon key={`b${terakhir.id}`} x={posisiKamu.x} y={posisiKamu.y - 46} teks={tr(contoh)} />}
     </svg>
   );
 }
@@ -324,7 +324,7 @@ export function AdeganRumah({ pilihan, terakhir, contoh }) {
         </g>
       )}
       {terakhir && <JurusMuncul key={terakhir.id} penjaga={terakhir.penjaga} x={72} y={84} />}
-      {terakhir && contoh && <Balon key={`b${terakhir.id}`} x={tenang ? 124 : 110} y={84} teks={contoh} />}
+      {terakhir && contoh && <Balon key={`b${terakhir.id}`} x={tenang ? 124 : 110} y={84} teks={tr(contoh)} />}
     </svg>
   );
 }

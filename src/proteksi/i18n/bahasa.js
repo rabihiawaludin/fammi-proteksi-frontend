@@ -106,6 +106,15 @@ function isi(teks, vars) {
   return String(teks).replace(/\{(\w+)\}/g, (_, k) => (vars[k] == null ? "" : String(vars[k])));
 }
 
+const SATU_JAMAK =
+  /(^|[^\d.,])1 (area|place|token|case|parent|note|statement|report|mission|item|pair|tap|hit|student|minute|message|badge|school|stage|session|point|step|day|week)s\b/g;
+
+/** Kamus Inggris memakai bentuk jamak; angka 1 dikembalikan ke bentuk tunggal. */
+function tunggal(teks) {
+  if (bahasa !== "en" || !teks.includes("1 ")) return teks;
+  return teks.replace(SATU_JAMAK, "$11 $2").replace(/(^|[^\d.,])1 children\b/g, "$11 child");
+}
+
 const LABEL_TAHAP = {
   lapor: "Lapor",
   triage: "Cek awal",
@@ -193,7 +202,7 @@ export function tr(kunci, vars) {
     if (ingatan.size > BATAS_INGATAN) ingatan.clear();
     ingatan.set(kunci, teks);
   }
-  return isi(teks, vars);
+  return tunggal(isi(teks, vars));
 }
 
 if (typeof window !== "undefined") initBahasa();

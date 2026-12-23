@@ -385,7 +385,7 @@ export const KAMUS_EN_SISA = {
   "Menuju {tingkat}": "Toward {tingkat}",
   "{n} keping lagi": "{n} tokens left",
   "Tiap minggu {siapa} menambah sekitar {n} keping di sini.":
-    "Each week {siapa} adds about {n} tokens here.",
+    "Each week {siapa} add about {n} tokens here.",
   "warga sekolah ini": "people at this school",
   "Kabut paling dekat ada di {tempat}. Tempa sekarang supaya menipis.":
     "The nearest fog is at {tempat}. Forge now so it thins.",

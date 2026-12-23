@@ -19,6 +19,12 @@ const TANGGAL =
   { jenis: "teks", cocok: "(?:(?:Sen|Sel|Rab|Kam|Jum|Sab|Min|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu),? )?\\d{1,2} \\S+.*|hari ini.*" };
 
 export const POLA = [
+  ["{n} dari {m} tempat di sekolah anak saya sudah aman", "{n} of {m} places at my child's school are safe", { n: ANGKA, m: ANGKA }],
+  ["{n} dari {m} tempat di sekolahku sudah aman", "{n} of {m} places at my school are safe", { n: ANGKA, m: ANGKA }],
+  ["Karakter saya sudah Lv {level} di Sekolah PROTEKSI dari Fammi. Mari jaga sekolah anak kita dari perundungan. #SekolahPROTEKSI",
+    "My character is Lv {level} in Sekolah PROTEKSI by Fammi. Let's keep our children's school free from bullying. #SekolahPROTEKSI", { level: ANGKA }],
+  ["Karakterku udah Lv {level} di Sekolah PROTEKSI. Yuk jaga sekolah kita dari perundungan. #SekolahPROTEKSI",
+    "My character is Lv {level} in Sekolah PROTEKSI. Let's keep our school free from bullying. #SekolahPROTEKSI", { level: ANGKA }],
   ["Laporan remaja {kode} · {tingkat}", "Teen report {kode} · {tingkat}", { tingkat: TEKS }],
   ["{topik}. Tanpa nama. Menunggu dicek.", "{topik}. No name. Waiting to be checked.", { topik: TEKS }],
   ["{topik}. Kelas {kelas}. Menunggu dicek.", "{topik}. Class {kelas}. Waiting to be checked.", { topik: TEKS }],

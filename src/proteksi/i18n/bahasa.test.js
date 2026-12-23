@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { bacaVersiTeks, pasangUbahan, setBahasa, terapkanBahasaAkun, tr, bacaBahasa } from "./bahasa.js";
 import { KAMUS_EN } from "./kamusEn.js";
 import { POLA } from "./pola.js";
+import { awalGim, isiPoster } from "../gim/gimAturan.js";
+import { TEMPAT } from "../gim/gimData.js";
 
 test("bahasa bawaan Indonesia, kunci tidak diterjemahkan", () => {
   setBahasa("id");
@@ -132,5 +134,23 @@ test("nama di tengah kalimat dan kabar dari server ikut diterjemahkan", () => {
   assert.equal(tr("Tahap cek awal, tingkat Sedang"), "Step: initial check, level Medium");
   assert.equal(tr("KS-012 diteruskan ke Anda"), "KS-012 forwarded to you");
   assert.equal(tr("Anak menemani temannya belajar."), "Anak menemani temannya belajar.");
+  setBahasa("id");
+});
+
+test("angka 1 memakai bentuk tunggal, angka lain tetap jamak", () => {
+  setBahasa("en");
+  assert.equal(tr("{n} hal terindikasi perlu dijaga", { n: 1 }), "1 area indicated as needing care");
+  assert.equal(tr("{n} hal terindikasi perlu dijaga", { n: 11 }), "11 areas indicated as needing care");
+  setBahasa("id");
+  assert.equal(tr("{n} hal terindikasi perlu dijaga", { n: 1 }), "1 hal terindikasi perlu dijaga");
+});
+
+test("poster, balon kata, dan cerita di peta game punya versi Inggris", () => {
+  setBahasa("en");
+  for (const profil of ["remaja", "ortu"]) {
+    const isi = isiPoster(awalGim(profil));
+    for (const teks of [isi.sekolah, isi.ajakan, isi.caption]) assert.notEqual(tr(teks), teks);
+  }
+  for (const t of Object.values(TEMPAT)) for (const teks of [t.cerita.sebelum, t.cerita.sesudah]) assert.notEqual(tr(teks), teks);
   setBahasa("id");
 });
