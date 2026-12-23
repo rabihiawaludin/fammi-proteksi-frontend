@@ -122,7 +122,7 @@ function Ilustrasi({ id }) {
         ].map(([pj, label], n) => (
           <span key={pj} className="gp-turpenjaga" style={{ "--i": n }}>
             <Penjaga id={pj} tingkat={3} ukuran={72} ekspresi="senang" />
-            <b>{label}</b>
+            <b>{tr(label)}</b>
           </span>
         ))}
       </div>

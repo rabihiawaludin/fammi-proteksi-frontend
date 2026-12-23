@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiAktif, apiKasusList } from "./client";
 import { mapKasusDariApi } from "./mapData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Daftar kasus sekolah dari API.
@@ -39,7 +40,7 @@ export function useKasusListApi({ enabled = true, perPage = 100 } = {}) {
           if (!hidup || diam) return;
           setState({
             loading: false,
-            error: err.message || "Gagal memuat kasus",
+            error: err.message || tr("Gagal memuat kasus"),
             daftar: [],
             sumber: "api",
           });

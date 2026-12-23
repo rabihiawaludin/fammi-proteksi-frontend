@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pasangKamusEn, setBahasa, terapkanBahasaAkun, tr, bacaBahasa } from "./bahasa.js";
+import { bacaVersiTeks, pasangUbahan, setBahasa, terapkanBahasaAkun, tr, bacaBahasa } from "./bahasa.js";
 import { KAMUS_EN } from "./kamusEn.js";
-
-pasangKamusEn(KAMUS_EN);
+import { POLA } from "./pola.js";
 
 test("bahasa bawaan Indonesia, kunci tidak diterjemahkan", () => {
   setBahasa("id");
@@ -72,5 +71,66 @@ test("peran dan aspek ikut kamus Inggris", () => {
   assert.equal(tr("KS-021 masuk pemantauan. Cek ulang Sel 15 Des."), "KS-021 moved to watching. Recheck Tue 15 Dec.");
   assert.equal(tr("Ditetapkan 14 Des oleh Bu Rina"), "Set 14 Dec by Bu Rina");
   assert.equal(tr("Terima kasih. {sebut} sudah melakukan hal yang benar.", { sebut: "Bapak" }), "Thank you. You did the right thing.");
+  setBahasa("id");
+});
+
+test("ubahan dari CMS dipakai di kedua bahasa, sisanya tetap bawaan", () => {
+  const versi = bacaVersiTeks();
+  pasangUbahan({
+    id: { Keluar: "Sign off dulu", "{n} kasus aktif": "Ada {n} kasus berjalan", "Sisa {lama}": "Tinggal {lama}", "{n} hari": "{n} hr" },
+    en: { Keluar: "Log out", "Sisa {lama}": "{lama} to go" },
+  });
+  assert.ok(bacaVersiTeks() > versi);
+  setBahasa("id");
+  assert.equal(tr("Keluar"), "Sign off dulu");
+  assert.equal(tr("{n} kasus aktif", { n: 3 }), "Ada 3 kasus berjalan");
+  assert.equal(tr("Sisa 2 hari"), "Tinggal 2 hr");
+  assert.equal(tr("Masuk"), "Masuk");
+  assert.equal(tr("Rab 11 Nov"), "Rab 11 Nov");
+  setBahasa("en");
+  assert.equal(tr("Keluar"), "Log out");
+  assert.equal(tr("Sisa 2 hari"), "2 days to go");
+  assert.equal(tr("Masuk"), "Sign in");
+  setBahasa("id");
+  pasangUbahan(null);
+  assert.equal(tr("Keluar"), "Keluar");
+});
+
+test("teks HEART yang tampil sebagian ikut diterjemahkan", () => {
+  const panjang = "Anak sering merasa gelisah, terlalu aktif, dan tidak bisa diam dalam waktu yang lama di mana pun";
+  pasangUbahan({
+    en: {
+      "Tahap 1: Ajak bermain di luar.": "Step 1: Play outside.",
+      "Agak Contoh (Sesekali dalam sebulan)": "Sort of (Once in a while)",
+      [panjang]: "Child is often restless",
+    },
+  });
+  setBahasa("en");
+  assert.equal(tr("Ajak bermain di luar."), "Play outside.");
+  assert.equal(tr("Agak Contoh"), "Sort of");
+  assert.equal(tr(`Pantau: ${panjang.slice(0, 69).trimEnd()}…`), "Watch: Child is often restless");
+  assert.equal(tr(`Kadang tampak. ${panjang}`), "Seen sometimes. Child is often restless");
+  setBahasa("id");
+  pasangUbahan(null);
+});
+
+test("isian di versi Inggris selalu dikenal versi Indonesianya", () => {
+  const isian = (t) => [...new Set(t.match(/\{\w+\}/g) ?? [])];
+  for (const [id, en] of Object.entries(KAMUS_EN)) {
+    assert.deepEqual(isian(en).filter((x) => !isian(id).includes(x)), [], id);
+  }
+});
+
+test("kunci pola tidak ganda", () => {
+  assert.equal(new Set(POLA.map(([id]) => id)).size, POLA.length);
+});
+
+test("nama di tengah kalimat dan kabar dari server ikut diterjemahkan", () => {
+  setBahasa("en");
+  assert.equal(tr("Kabut di kantin hilang."), "The fog at the canteen is gone.");
+  assert.equal(tr("Misi personal beres: +2 keping, +20 XP."), "Personal mission done: +2 tokens, +20 XP.");
+  assert.equal(tr("Tahap cek awal, tingkat Sedang"), "Step: initial check, level Medium");
+  assert.equal(tr("KS-012 diteruskan ke Anda"), "KS-012 forwarded to you");
+  assert.equal(tr("Anak menemani temannya belajar."), "Anak menemani temannya belajar.");
   setBahasa("id");
 });

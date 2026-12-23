@@ -159,7 +159,7 @@ export function LaciSkrining({
                     {nomor}
                   </span>
                   <span className="fsteks" id={`rk-butir-${nomor}`}>
-                    {teks}
+                    {tr(teks)}
                   </span>
                   <span className="fsopsi" role="group" aria-labelledby={`rk-butir-${nomor}`}>
                     {langkah.skala.map((label, j) => {

@@ -146,7 +146,7 @@ export default function OrangTuaScreening({
           <span style={{ width: `${Math.round(((nomor + 1) / jumlah) * 100)}%` }} />
         </div>
         <h3 className="hp-qtext hp-pernyataan" tabIndex={-1} data-fokus-langkah key={butir.id}>
-          {butir.teks}
+          {tr(butir.teks)}
         </h3>
         <div className="hp-jawab" role="group" aria-label={tr("Pilih jawaban")}>
           {opsi.map((j) => (

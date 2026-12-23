@@ -6,6 +6,10 @@ import { HEART, LAPORAN_RAKA } from "../bersama/heart.js";
 import { labelPeriodeAtauTanggal } from "../bersama/tanggal.js";
 import { ATURAN, JAM_AWAL, jawabanDariTingkat, labelHari, menitDariIso, tingkatEfektif } from "../layar/kasusData.js";
 
+/** Nama jalur laporan untuk tampilan; server mengirim kodenya. */
+const NAMA_KANAL = { cerita_anak: "Mode cerita anak", screening_walas: "Screening wali kelas" };
+const namaKanal = (kanal) => NAMA_KANAL[kanal] ?? "Lapor Aman";
+
 function singkatNama(nama) {
   if (!nama) return "Belum diketahui";
   return nama
@@ -127,7 +131,7 @@ export function mapKasusDariApi(data) {
     lokasi: k.lokasi || "",
     sumber: k.pelapor?.anonim
       ? "Anonim · Lapor Aman"
-      : `${k.pelapor?.nama || "Pelapor"} · ${k.kanal || "lapor_aman"}`,
+      : `${k.pelapor?.nama || "Pelapor"} · ${namaKanal(k.kanal)}`,
     uraian: k.uraian || (punyaDetail ? "Belum ada uraian." : "Memuat uraian…"),
     tingkat,
     tingkatUsulan: usulan,
@@ -223,7 +227,7 @@ export function mapLaporanKeluargaDariApi(k) {
     dariApi: true,
     apiId: k.id,
     idKasus: k.kode,
-    sumber: k.kanal || "Lapor Aman",
+    sumber: namaKanal(k.kanal),
   };
 }
 

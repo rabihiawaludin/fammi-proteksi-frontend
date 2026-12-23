@@ -454,7 +454,7 @@ export function LaciFormulir({ onTutup }) {
             <b>{tr("Jawaban:")}</b>
             {JAWABAN_HEART.map((j) => (
               <span key={j} className="pill sm gray">
-                {j}
+                {tr(j)}
               </span>
             ))}
             <span className="mut">{tr("Label abu-abu: indikator di laporan anak.")}</span>
@@ -729,7 +729,7 @@ function ButirRencana({ teks, ket, selesai }) {
       )}
       <span>
         {teks}
-        {selesai != null ? <span className="sr">{selesai ? tr(", selesai") : ", belum"}</span> : null}
+        {selesai != null ? <span className="sr">{selesai ? tr(", selesai") : tr(", belum")}</span> : null}
         <span className="mut">{ket}</span>
       </span>
     </li>

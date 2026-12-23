@@ -102,7 +102,7 @@ export function KartuPantau({ idAspek, tanya, riwayat, onJawab, sudahCek, suara 
                   setBuka(false);
                 }}
               >
-                {j}
+                {tr(j)}
               </button>
             ))}
           </div>

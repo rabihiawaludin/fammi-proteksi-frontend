@@ -10,6 +10,8 @@
  *   VITE_API_BASE=http://IP-LAPTOP:8000
  */
 
+import { tr } from "../i18n/bahasa.js";
+
 const RAW = import.meta.env.VITE_API_BASE;
 const SAME_ORIGIN = RAW === "" || RAW === "/";
 const BASE = SAME_ORIGIN ? "" : String(RAW || "").replace(/\/$/, "");
@@ -67,7 +69,7 @@ export async function apiFetch(path, opts = {}) {
   }
 
   if (!res.ok) {
-    const err = new Error(data?.message || `HTTP ${res.status}`);
+    const err = new Error(tr(data?.message) || `HTTP ${res.status}`);
     err.status = res.status;
     err.data = data;
     throw err;
@@ -86,7 +88,7 @@ export async function apiLogin(username, password) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data?.message || "Login gagal");
+    const err = new Error(tr(data?.message || "Login gagal"));
     err.status = res.status;
     err.data = data;
     throw err;
@@ -345,4 +347,14 @@ export async function apiGimMissions() {
 /** Master sekolah (kota / kecamatan / nama) untuk onboarding daerah gim. */
 export async function apiGimDaerahSekolah() {
   return apiFetch("/api/v1/gim/daerah-sekolah");
+}
+
+/** Teks aplikasi yang diubah di CMS. `versi` = versi yang sudah dipegang. */
+export async function apiTeks(versi) {
+  return apiFetch(`/api/v1/teks${versi ? `?versi=${versi}` : ""}`);
+}
+
+/** Teks HEART dan misi yang diubah di CMS. Butuh login. */
+export async function apiTeksIsi(versi) {
+  return apiFetch(`/api/v1/teks/isi${versi ? `?versi=${versi}` : ""}`);
 }

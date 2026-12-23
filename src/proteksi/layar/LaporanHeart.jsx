@@ -70,7 +70,7 @@ export default function LaporanHeart({ aspek, onPilih, laporan = LAPORAN_RAKA })
         </dl>
       </div>
 
-      <p className="lhringkas">{LAPORAN.ringkas}</p>
+      <p className="lhringkas">{tr(LAPORAN.ringkas)}</p>
 
       <div className="lhpeta">
         <div className="lhhati">
@@ -243,7 +243,7 @@ function LaciRincian({ aspek, onPilih, onTutup, laporan = LAPORAN_RAKA }) {
                           </span>
                           <span className="lhaksiteks">
                             <span className="sr">{a.selesai ? tr("Sudah dilakukan: ") : tr("Belum dilakukan: ")}</span>
-                            {a.teks}
+                            {tr(a.teks)}
                             {a.selesai && a.oleh && <small className="lhaksioleh">{tr("Dicentang")} {a.oleh}</small>}
                           </span>
                         </li>

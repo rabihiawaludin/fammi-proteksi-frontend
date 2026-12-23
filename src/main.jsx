@@ -4,12 +4,15 @@ import { MotionConfig } from "motion/react";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import I18nProvider from "./proteksi/i18n/I18nProvider.jsx";
-import { initBahasa, pasangKamusEn } from "./proteksi/i18n/bahasa.js";
-import { KAMUS_EN } from "./proteksi/i18n/kamusEn.js";
+import { initBahasa } from "./proteksi/i18n/bahasa.js";
+import { muatTeks, pasangTeksTersimpan } from "./proteksi/i18n/teksServer.js";
 import "./dasar.css";
 
-pasangKamusEn(KAMUS_EN);
 initBahasa();
+pasangTeksTersimpan();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") muatTeks();
+});
 
 // Service worker PWA (aktif di build/preview). Cache aset; API tetap network-only.
 registerSW({ immediate: true });

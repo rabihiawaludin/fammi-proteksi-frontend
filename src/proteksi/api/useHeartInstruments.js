@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiAktif, apiInstrumenScreening } from "./client";
 import { mapInstrumenKeScreening } from "./mapData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Ambil master instrumen HEART untuk form screening / saran.
@@ -38,7 +39,7 @@ export function useHeartInstruments({ versi, usia, aspek, enabled = true } = {})
         if (!hidup) return;
         setState({
           loading: false,
-          error: err.message || "Gagal memuat instrumen",
+          error: err.message || tr("Gagal memuat instrumen"),
           butir: [],
           mentah: [],
           sumber: "mock",

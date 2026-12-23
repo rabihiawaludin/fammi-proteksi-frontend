@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { RINGKAS_SEKOLAH } from "../bersama/heart";
 import { apiAktif, apiDashboardSummary } from "./client";
+import { tr } from "../i18n/bahasa.js";
 
 const KOSONG = {
   loading: false,
@@ -76,7 +77,7 @@ export function useDashboardApi(opts) {
         setState({
           ...KOSONG,
           loading: false,
-          error: err.message || "Gagal memuat API",
+          error: err.message || tr("Gagal memuat API"),
           sumber: "api",
         });
       });
