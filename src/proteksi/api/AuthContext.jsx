@@ -2,18 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { apiAktif, apiGantiPassword, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
 import { terapkanBahasaAkun } from "../i18n/bahasa.js";
 import { muatTeks } from "../i18n/teksServer.js";
+import { layarRumah } from "../layarProteksi";
 import { resetHeartSchoolCache } from "./useHeartSchoolApi";
 
 const AuthCtx = createContext(null);
-
-/** Layar rumah per ui_peran dari API. */
-export const LAYAR_RUMAH = {
-  kepsek: "ringkasan",
-  bk: "kasus",
-  walas: "kelas",
-  ortu: "orangtua",
-  remaja: "remaja",
-};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -116,7 +108,7 @@ export function AuthProvider({ children }) {
       logout,
       apiSiap: apiAktif(),
       peran: user?.ui_peran || null,
-      layarRumah: user ? LAYAR_RUMAH[user.ui_peran] || null : null,
+      layarRumah: user ? layarRumah(user.ui_peran) : null,
       gantiSandiTerbuka,
       bukaGantiSandi,
       tutupGantiSandi,

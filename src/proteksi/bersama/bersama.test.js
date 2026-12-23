@@ -18,7 +18,7 @@ import { BELUM_BUDDY_2B, BUDDY_2B, DUKUNGAN_RAKA } from "./dukungan.js";
 import { CENTANG_AWAL, CHECKLIST, LABEL_ALUR, PEMILIK } from "./tindakLanjut.js";
 import { NOTIFIKASI_AWAL } from "./notifikasi.js";
 import { ALUR, bolehLapor, langkahBaku, langkahUntuk, nomorLangkah, TAHAP_KASUS } from "./alur.js";
-import { LAYAR_IDS, LAYAR_MEREK, ORANG, TAB, cariLayar, tabUntuk } from "../layarProteksi.js";
+import { LAYAR_IDS, LAYAR_MEREK, ORANG, TAB, cariLayar, layarRumah, tabUntuk } from "../layarProteksi.js";
 import { salamHariIni } from "./tanggal.js";
 
 test("HEART: lima aspek, kode H E A R T, lima indikator, ambang naik", () => {
@@ -133,6 +133,17 @@ test("menu sekolah: nama dan urutan sama di semua peran; Ringkasan hanya Kepala 
     assert.deepEqual(langkahUntuk("cegah", peran).map((l) => l.label), ["Hasil HEART", "Checklist", "Screening HEART", "Tindak lanjut"]);
     assert.equal(nomorLangkah("cegah", "hasil", peran), 1);
   }
+});
+
+test("sesudah masuk, tiap peran sekolah mulai dari menu pertamanya", () => {
+  for (const peran of ["kepsek", "bk", "walas"]) assert.equal(layarRumah(peran), tabUntuk(peran)[0].layar);
+  assert.equal(layarRumah("kepsek"), "ringkasan");
+  assert.equal(layarRumah("bk"), "pemetaan");
+  assert.equal(layarRumah("walas"), "pemetaan");
+  assert.equal(layarRumah("ortu"), "orangtua");
+  assert.equal(layarRumah("remaja"), "remaja");
+  assert.equal(layarRumah("admin"), null);
+  assert.equal(langkahUntuk("cegah", "walas")[0].layar, "pemetaan");
 });
 
 test("salamHariIni mengikuti jam setempat", () => {

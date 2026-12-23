@@ -65,6 +65,14 @@ export function tabUntuk(peran) {
   return (TAB_PERAN[peran] || []).map((id) => ({ ...TAB.find((t) => t.id === id), ...TAB_SEKOLAH[id] }));
 }
 
+/** Aplikasi keluarga tidak punya tab header; tiap peran hanya punya satu layar. */
+const LAYAR_KELUARGA = { ortu: "orangtua", remaja: "remaja" };
+
+/** Layar yang terbuka sesudah masuk: selalu menu pertama peran itu. */
+export function layarRumah(peran) {
+  return LAYAR_KELUARGA[peran] || tabUntuk(peran)[0]?.layar || null;
+}
+
 /** Layar yang dibuka tombol merek di kiri header. */
 export const LAYAR_MEREK = "pemetaan";
 
