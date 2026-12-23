@@ -61,6 +61,8 @@ export default function OrangTuaChecklist({
 }) {
   const semua = rutin || rutinOrtu();
   const namaPendek = (namaAnak || "Anak").split(/\s+/).filter(Boolean)[0] || "Anak";
+  // Nama dan tanggal evaluasi hanya ada di data contoh, jangan tampil di akun sungguhan.
+  const contohSekolah = tugasSekolah.some((c) => TUGAS_SEKOLAH.includes(c));
   const nSekolah = hitungSelesai(tugasSekolah, centang);
   const sekolah = [...tugasSekolah].sort((a, b) => Number(Boolean(centang[a.id])) - Number(Boolean(centang[b.id])));
   const sisaDunia = gim && gim.fase === "main" ? misiProfil(gim).filter((m) => !gim.misiSelesai[m.id]).length : gim ? misiProfil(gim).length : 0;
@@ -161,7 +163,7 @@ export default function OrangTuaChecklist({
         </>
       ) : null}
 
-      <Lipat judul={`Tugas sekolah: ${nSekolah} dari ${tugasSekolah.length} selesai`} ket={`Oleh ${PENGERJA_SEKOLAH}. Dievaluasi ${EVALUASI}.`}>
+      <Lipat judul={`Tugas sekolah: ${nSekolah} dari ${tugasSekolah.length} selesai`} ket={contohSekolah ? `Oleh ${PENGERJA_SEKOLAH}. Dievaluasi ${EVALUASI}.` : tugasSekolah.length ? undefined : "Belum ada tugas dari sekolah."}>
         <Kemajuan n={nSekolah} m={tugasSekolah.length} label="Kemajuan tugas sekolah" />
         <ul className="hp-tugaslist">
           {sekolah.map((c) => (
