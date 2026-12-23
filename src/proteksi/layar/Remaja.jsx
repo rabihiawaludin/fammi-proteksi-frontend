@@ -276,6 +276,12 @@ export default function Remaja() {
   );
   const langkahChecklist = kartuChecklist.flatMap((k) => k.tahap);
 
+  // Daftar di game sama dengan menu Misi: langkah dari hasil HEART dan tambahan sekolah.
+  const misiPersonal = [
+    ...langkahChecklist.map((t) => ({ ...t, selesai: Boolean(centang[t.id]) })),
+    ...SEMUA_MISI.map((m) => ({ ...m, selesai: Boolean(misiSelesaiEfektif[m.id]) })),
+  ].map(({ id, teks, aspek, selesai }) => ({ id, judul: teks, aspek, selesai }));
+
   // Keping dan XP hanya untuk centang pertama tiap minggu; bonusnya saat semua butir beres.
   function beriHadiah(id, aspek, sebutan) {
     const beres = (x) => (String(x.id).startsWith(AWALAN_TAHAP_REMAJA) ? centang[x.id] : misiSelesaiEfektif[x.id]);
@@ -497,8 +503,12 @@ export default function Remaja() {
               kirim={kirimGim}
               tabAwal={gimBuka}
               pasangan={lihat(keluarga, "ortu")}
-              pribadi={SEMUA_MISI.map((m) => ({ id: m.id, judul: m.teks, aspek: m.aspek, selesai: Boolean(misiSelesaiEfektif[m.id]) }))}
-              onPribadi={ubahMisi}
+              pribadi={misiPersonal}
+              onPribadi={(id) => {
+                const langkah = langkahChecklist.find((t) => t.id === id);
+                if (langkah) ubahChecklist(langkah);
+                else ubahMisi(id);
+              }}
               guruBk={guruBk}
               namaLive={namaLiveGim}
               modeDemo={modeDemo}
