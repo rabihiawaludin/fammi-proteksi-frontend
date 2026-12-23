@@ -229,7 +229,7 @@ export default function Remaja() {
       setCatatan(
         moodApi.map((m) => ({
           mood: m.mood,
-          tanggal: labelTanggalMood(m.tanggal) || tanggalHariIni(),
+          tanggal: m.tanggal || isoHariIni(),
           cerita: m.cerita || "",
         })),
       );
@@ -253,8 +253,9 @@ export default function Remaja() {
   // Umpan balik mood tampil di kartu mood sendiri (Beranda), jadi di sini cukup mencatat.
   // Live: simpan pribadi ke server (sekolah tidak membaca).
   function simpanMood(mood, cerita) {
-    const entri = { mood, tanggal: tanggalHariIni(), cerita };
-    setCatatan((d) => [entri, ...d]);
+    const entri = { mood, tanggal: isoHariIni(), cerita };
+    // Server menyimpan satu mood per hari, jadi yang baru menggantikan yang tadi.
+    setCatatan((d) => [entri, ...d.filter((c) => c.tanggal !== entri.tanggal)]);
     if (live && apiAktif()) {
       apiSimpanMood({ mood, cerita: cerita || null, tanggal: entri.tanggal }).catch(() => {
         tampilkanToast(tr("Mood belum tersimpan. Cek koneksi lalu coba lagi."));
@@ -594,7 +595,7 @@ function Beranda({
   function simpan(denganCerita) {
     const teks = denganCerita ? cerita.trim() : "";
     onSimpanMood(mood, teks);
-    setUmpan({ mood, adaCerita: Boolean(teks), tanggal: tanggalHariIni() });
+    setUmpan({ mood, adaCerita: Boolean(teks), tanggal: isoHariIni() });
     setMood(null);
     setCerita("");
   }
@@ -1308,7 +1309,7 @@ function Lapor({ laporan, onKirim, guruBk = GURU_BK, memuatLaporan = false }) {
               <li key={c.kode} className="rj-kartu rj-putih">
                 <span className="rj-teks">
                   <b>{tr(c.topik)}</b>
-                  <span>{`${c.kode} · ${tr(c.tanggal)}`}</span>
+                  <span>{`${c.kode} · ${labelTanggalMood(c.tanggal)}`}</span>
                 </span>
                 <span className={`pill sm ${c.nada}`}>{tr(c.status)}</span>
               </li>
