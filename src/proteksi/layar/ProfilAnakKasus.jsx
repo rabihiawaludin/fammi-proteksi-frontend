@@ -166,7 +166,7 @@ export function RiwayatAnak({ riwayat = [] }) {
   const daftar = Array.isArray(riwayat) ? riwayat : [];
   const terbaru = daftar[0];
   const cuplikan = terbaru
-    ? tr("{n} catatan · Terakhir {tanggal}: {teks}", { n: daftar.length, tanggal: terbaru.d, teks: tr(terbaru.t) })
+    ? tr("{n} catatan · Terakhir {tanggal}: {teks}", { n: daftar.length, tanggal: tr(terbaru.d), teks: tr(terbaru.t) })
     : tr("Belum ada catatan di sesi ini.");
 
   return (
@@ -200,13 +200,13 @@ export function RiwayatAnak({ riwayat = [] }) {
             <ol className="rwdaftar">
               {daftar.map((e) => (
                 <li key={e.id} className="rwi">
-                  <span className="rwtgl">{e.d}</span>
+                  <span className="rwtgl">{tr(e.d)}</span>
                   <span className={`rwikon ${e.jenis}`} aria-hidden="true">
                     <Ikon nama={IKON_RIWAYAT[e.jenis] || "riwayat"} size={15} />
                   </span>
                   <span className="rwteks">
-                    <b>{e.t}</b>
-                    {e.x}
+                    <b>{tr(e.t)}</b>
+                    {tr(e.x)}
                   </span>
                 </li>
               ))}

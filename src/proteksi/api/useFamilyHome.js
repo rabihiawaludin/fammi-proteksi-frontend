@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiAktif, apiFamilyHome } from "./client";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Ringkasan aplikasi keluarga dari Laravel.
@@ -29,7 +30,7 @@ export function useFamilyHome({ enabled = true } = {}) {
       .catch((err) => {
         setState((s) => ({
           loading: false,
-          error: err.message || "Gagal memuat data keluarga",
+          error: err.message || tr("Gagal memuat data keluarga"),
           data: diam ? s.data : null,
           sumber: diam && s.data ? "api" : "mock",
         }));
@@ -53,7 +54,7 @@ export function useFamilyHome({ enabled = true } = {}) {
         if (!hidup) return;
         setState({
           loading: false,
-          error: err.message || "Gagal memuat data keluarga",
+          error: err.message || tr("Gagal memuat data keluarga"),
           data: null,
           sumber: "mock",
         });

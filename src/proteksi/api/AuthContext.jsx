@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { apiAktif, apiGantiPassword, apiLogin, apiLogout, apiMe, bacaToken, simpanToken } from "./client";
 import { terapkanBahasaAkun } from "../i18n/bahasa.js";
+import { muatTeks } from "../i18n/teksServer.js";
 import { resetHeartSchoolCache } from "./useHeartSchoolApi";
 
 const AuthCtx = createContext(null);
@@ -55,6 +56,11 @@ export function AuthProvider({ children }) {
       hidup = false;
     };
   }, [terapkanUser]);
+
+  // Sesudah masuk, teks HEART dan misi ikut dimuat.
+  useEffect(() => {
+    if (!loading) muatTeks({ paksa: true });
+  }, [loading, user?.id]);
 
   const login = useCallback(
     async (username, password) => {

@@ -1184,7 +1184,7 @@ export default function RuangKelas() {
                   <span className="rkteks">
                     <span className="rknama">
                       {m.judul}
-                      {m.tanda && <span className="rktanda" aria-label={"perlu tindakan"} role="img" />}
+                      {m.tanda && <span className="rktanda" aria-label={tr("perlu tindakan")} role="img" />}
                     </span>
                     <span className="rkket">{m.ket}</span>
                   </span>

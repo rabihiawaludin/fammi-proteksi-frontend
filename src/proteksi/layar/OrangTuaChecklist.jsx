@@ -200,7 +200,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
         </span>
         <h3 className="hp-indjudul">{tr("Indikator")}</h3>
       </div>
-      <p className="hp-indteks">{kartu.teks}</p>
+      <p className="hp-indteks">{tr(kartu.teks)}</p>
       <div className="hp-indpill">
         <span className="hp-pill aspek">{tr(kartu.aspekNama)}</span>
         <PilStatus status={kartu.status} kecil />
@@ -235,7 +235,7 @@ function KartuIndikatorRumah({ kartu, centang, onCentang, sudahCek, onCatatan })
                     />
                     <span className="hp-tahapteks">
                       <b>{tr("Tahap {n}", { n: i + 1 })}</b>
-                      {deskripsi ? ` ${deskripsi}` : ""}
+                      {deskripsi ? ` ${tr(deskripsi)}` : ""}
                     </span>
                   </label>
                 </li>
@@ -286,7 +286,7 @@ function LembarPenilaian({ kartu, namaPendek, tanya, sudahCek, onKembali, onKiri
           </span>
           <h3 className="hp-indjudul">{tr("Indikator")}</h3>
         </div>
-        <p className="hp-indteks">{kartu.teks}</p>
+        <p className="hp-indteks">{tr(kartu.teks)}</p>
         <div className="hp-indpill">
           <span className="hp-pill aspek">{tr(kartu.aspekNama)}</span>
           <PilStatus status={kartu.status} kecil />

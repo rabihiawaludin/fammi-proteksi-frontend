@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiAktif, apiGerakanSummary } from "./client";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Ringkasan Gerakan Sekolah PROTEKSI dari Laravel.
@@ -29,7 +30,7 @@ export function useGerakanApi({ enabled = true, schoolId } = {}) {
         if (!hidup) return;
         setState({
           loading: false,
-          error: err.message || "Gagal memuat gerakan",
+          error: err.message || tr("Gagal memuat gerakan"),
           data: null,
           sumber: "api",
         });

@@ -71,7 +71,6 @@ export const KAMUS_EN_SISA3 = {
   "Laporan {kasus}: tanda bahaya dari screening {nama}": "Report {kasus}: safety flag from {nama} screening",
   "Menampilkan {aspek}: {status}, skor {n} dari 10.": "Showing {aspek}: {status}, score {n} of 10.",
   "Menjadi teman pendamping ": "Became a companion friend ",
-  "Orang tua {nama}": "Parent of {nama}",
   "Orang tua: {nama}": "Parent: {nama}",
   "Paling banyak terindikasi perlu diperhatikan: {daftar}.": "Most often indicated as needing attention: {daftar}.",
   "Pemukulan di 4B · orang tua belum bisa dihubungi · diteruskan ke Anda":

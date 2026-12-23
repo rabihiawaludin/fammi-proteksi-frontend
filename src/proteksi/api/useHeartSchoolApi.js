@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiAktif, apiHeartResults, apiHeartSummary } from "./client";
 import { mapHeartAnakDariApi, mapHeartRingkasDariApi } from "./mapData";
+import { tr } from "../i18n/bahasa.js";
 
 /**
  * Satu fetch bersama untuk Ringkasan / Skrining / Hasil HEART.
@@ -91,7 +92,7 @@ export function useHeartSchoolApi({ enabled = true } = {}) {
         if (!hidup) return;
         setState({
           loading: false,
-          error: err.message || "Gagal memuat hasil HEART",
+          error: err.message || tr("Gagal memuat hasil HEART"),
           ringkas: null,
           anak: [],
           perKelas: [],

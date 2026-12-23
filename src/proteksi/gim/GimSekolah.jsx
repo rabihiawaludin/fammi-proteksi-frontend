@@ -648,7 +648,7 @@ export default function GimSekolah({
 /* ================================ Onboarding ================================ */
 
 function teksProlog(teks, anak) {
-  return String(teks || "").replaceAll("{anak}", anak || "anak");
+  return tr(teks, { anak: anak || "anak" });
 }
 
 function Prolog({ panel, onMulai, anak = "anak" }) {
@@ -659,7 +659,7 @@ function Prolog({ panel, onMulai, anak = "anak" }) {
     <div className="gp-prolog">
       <div className="gp-panggungadegan besar" key={pn.id}>
         <AdeganProlog adegan={pn.adegan} />
-        {pn.tokoh && <span className="gp-tokohpanel">{pn.tokoh}</span>}
+        {pn.tokoh && <span className="gp-tokohpanel">{tr(pn.tokoh)}</span>}
       </div>
       <p className="gp-proloteks" key={`t${pn.id}`}>
         {teksProlog(pn.teks, anak)}
