@@ -58,13 +58,7 @@ export const KAMUS_EN_SISA6 = {
     "Hello {nama}. The passcode only works for your first sign-in. Use this password from now on.",
   "Password atau passcode": "Password or passcode",
   "Baru pertama kali masuk? Pakai passcode dari sekolah.": "First time signing in? Use the passcode from school.",
-  "PDF hasil": "Result PDF",
   Unduh: "Download",
-  "Unduh PDF hasil {nama}": "Download the result PDF for {nama}",
-  "PDF hasil {nama} terunduh.": "Result PDF for {nama} downloaded.",
-  "PDF belum bisa dibuat. Muat ulang halaman, lalu coba lagi.": "The PDF could not be made. Reload the page and try again.",
-  "Unduh hasil (PDF)": "Download result (PDF)",
-  "Satu halaman, bisa dicetak": "One page, ready to print",
   "Ada tanda bahaya, menunggu dicek Guru BK": "Warning sign, waiting for the counselor's check",
   "Ada tanda bahaya yang belum dicek Guru BK. Pesan ke orang tua bisa dikirim sesudah dicek.":
     "A warning sign has not been checked by the counselor. You can message the parent after the check.",

@@ -346,8 +346,3 @@ export async function apiGimMissions() {
 export async function apiGimDaerahSekolah() {
   return apiFetch("/api/v1/gim/daerah-sekolah");
 }
-
-/** Isi PDF hasil HEART untuk anak orang tua yang masuk. */
-export async function apiLaporanPdf(heartId) {
-  return apiFetch(`/api/v1/heart/results/${heartId}/pdf`, { method: "POST" });
-}
