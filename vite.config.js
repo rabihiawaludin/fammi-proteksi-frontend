@@ -55,6 +55,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
+        // Layar yayasan hanya dibuka akun yayasan dan admin; diambil saat dibuka.
+        globIgnores: ["**/LaporanYayasan-*"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         runtimeCaching: [
           {

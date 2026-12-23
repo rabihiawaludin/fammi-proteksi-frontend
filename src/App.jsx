@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { AuthProvider, useAuth } from "./proteksi/api/AuthContext";
 import { tr } from "./proteksi/i18n/bahasa.js";
 import { useBahasa } from "./proteksi/i18n/useBahasa.js";
@@ -7,6 +8,12 @@ import DialogGantiSandi from "./proteksi/bersama/DialogGantiSandi";
 import BuatPassword from "./proteksi/layar/BuatPassword";
 import Login from "./proteksi/layar/Login";
 import SekolahProteksi from "./proteksi/SekolahProteksi";
+
+// Hanya akun yayasan yang memuat layar ini, jadi tidak ikut diunduh keluarga dan sekolah.
+const LaporanYayasan = lazy(() => import("./proteksi/layar/yayasan/LaporanYayasan"));
+
+/** Tautan "Lihat slide" dari CMS: Admin Fammi meninjau tampilan sebelum laporan terbit. */
+const TINJAU = Number(new URLSearchParams(window.location.search).get("laporan-yayasan")) || null;
 
 /**
  * Aplikasi Sekolah Proteksi (frontend terpisah).
@@ -33,6 +40,14 @@ function Gerbang() {
 
   if (user.must_change_password) {
     return <BuatPassword />;
+  }
+
+  if (user.ui_peran === "yayasan" || (user.ui_peran === "admin" && TINJAU)) {
+    return (
+      <Suspense fallback={<div className="penampil" />}>
+        <LaporanYayasan tinjau={user.ui_peran === "admin" ? TINJAU : null} />
+      </Suspense>
+    );
   }
 
   if (user.ui_peran === "admin") {

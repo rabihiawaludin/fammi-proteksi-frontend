@@ -358,3 +358,13 @@ export async function apiTeks(versi) {
 export async function apiTeksIsi(versi) {
   return apiFetch(`/api/v1/teks/isi${versi ? `?versi=${versi}` : ""}`);
 }
+
+/** Sekolah di bawah yayasan, masing-masing dengan laporan terbarunya yang sudah terbit. */
+export async function apiYayasanLaporan() {
+  return apiFetch("/api/v1/yayasan/laporan");
+}
+
+/** Isi 11 slide untuk semua kelas di satu laporan. */
+export async function apiYayasanLaporanShow(id) {
+  return apiFetch(`/api/v1/yayasan/laporan/${id}`);
+}

@@ -1,0 +1,90 @@
+/* Mengikuti desain klien apa adanya, termasuk latar bergradasinya. */
+.halaman {
+  min-height: 100svh;
+  padding: 30px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #000000;
+  line-height: normal;
+  background:
+    radial-gradient(760px 620px at 92% 0%, #c9dcff 0%, rgba(249, 242, 255, 0) 70%),
+    radial-gradient(700px 600px at 0% 70%, #fff1cc 0%, rgba(249, 242, 255, 0) 70%),
+    radial-gradient(900px 600px at 30% 0%, #ece2ff 0%, rgba(249, 242, 255, 0) 70%),
+    #f9f2ff;
+}
+.halaman b { font-weight: 700; }
+
+.kepala { width: 100%; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.renggang { flex: 1; }
+.tombol { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16); font-size: 12px; color: #000000; }
+.tombol:hover:not(:disabled) { background: #fbf8ff; }
+.tombol:disabled { color: #5e5e5e; cursor: progress; }
+.tombol:focus-visible, .menu button:focus-visible, .babTombol:focus-visible, .daftarSlide button:focus-visible { outline: 2px solid #521fac; outline-offset: 2px; }
+.lencana { width: 24px; height: 24px; border-radius: 50%; background: #521fac; color: #ffffff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.kelasAktif { color: #521fac; min-width: 60px; text-align: right; }
+.tinjau { font-size: 12px; padding: 5px 10px; border-radius: 8px; background: #ffeec1; color: #7a4600; }
+
+.pilihan { position: relative; }
+.menu { position: absolute; top: 52px; left: 0; z-index: 20; min-width: 260px; max-height: 60vh; overflow-y: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 8px 24px rgba(43, 5, 114, 0.16); padding: 6px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.menuKanan { left: auto; right: 0; min-width: 180px; }
+.menu p { padding: 6px 10px; color: #5e5e5e; }
+.menu button { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 36px; padding: 6px 10px; border-radius: 8px; text-align: left; font-size: 12px; color: #000000; }
+.menu button:hover:not(:disabled) { background: #f9f2ff; }
+.menu button[aria-checked="true"] { background: #eeeaff; color: #521fac; }
+.menu button:disabled { color: #5e5e5e; cursor: default; }
+.menu small { font-size: 12px; color: #5e5e5e; white-space: nowrap; }
+.menu hr { border: 0; border-top: 1px solid #eaeaea; margin: 4px 0; }
+
+.utama { margin-top: 36px; }
+.bingkaiSlide { position: relative; }
+.memuat { background: #ffffff; border-radius: 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+.muncul { width: 100%; height: 100%; animation: muncul 180ms ease-out; }
+@keyframes muncul { from { opacity: 0.4; } }
+.pesan { width: min(560px, calc(100vw - 40px)); margin-top: 60px; padding: 40px 32px; background: #ffffff; border-radius: 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; font-size: 14px; }
+.pesan h1 { font-size: 24px; font-weight: 400; color: #2b0572; }
+
+.dock { margin-top: 32px; display: inline-flex; align-items: flex-start; gap: 12px; padding: 14px 16px 10px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+.bab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.babTombol { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #f3f3f3; color: #000000; transition: transform 160ms ease-out; }
+.merah { background: #ffdcdc; color: #cb494b; }
+.hijau { background: #dcf4ca; color: #236f1a; }
+.babTombol[aria-current="true"] { background: #eeeaff; color: #521fac; box-shadow: 0 0 0 2px #521fac; }
+/* Ikon yang disorot membesar bersama tetangganya, seperti dock macOS. */
+.babTombol { transform-origin: 50% 100%; }
+.bab:hover .babTombol { transform: scale(1.18); }
+.bab:has(+ .bab:hover) .babTombol, .bab:hover + .bab .babTombol { transform: scale(1.07); }
+.titik { display: flex; gap: 4px; height: 5px; }
+.titik span { width: 5px; height: 5px; border-radius: 50%; background: #d0d0d0; }
+.titik .titikAktif { background: #521fac; }
+.pemisah { width: 1px; height: 40px; background: #eaeaea; }
+
+/* Bantalan di atas daftar menjaga sorotan tidak putus saat kursor berpindah dari ikon. */
+.daftarSlide { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 10; padding-top: 10px; display: none; }
+.keAtas { top: auto; bottom: 100%; padding: 0 0 16px; }
+.bab:hover .daftarSlide, .bab:focus-within:has(:focus-visible) .daftarSlide { display: block; }
+.daftarSlide::before { content: ""; position: absolute; top: 6px; left: calc(50% - 5px); width: 10px; height: 10px; background: #2b0572; transform: rotate(45deg); }
+.keAtas::before { top: auto; bottom: 12px; }
+.daftarSlide > div { position: relative; background: #2b0572; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 220px; }
+.daftarSlide > div > span { color: #dfd8ff; font-size: 11px; padding: 2px 8px 4px; }
+.daftarSlide button { padding: 6px 8px; border-radius: 6px; font-size: 12px; white-space: nowrap; text-align: left; color: #ffffff; }
+.daftarSlide button:hover { background: rgba(255, 255, 255, 0.12); }
+.daftarSlide button[aria-current="true"] { background: #521fac; }
+
+/* Layar pendek: jarak dirapatkan supaya slide dan dock tetap terlihat tanpa menggulir. */
+@media (max-height: 839px) {
+  .halaman { padding: 14px 20px 12px; }
+  .utama { margin-top: 14px; }
+  .dock { margin-top: 12px; }
+}
+@media (max-width: 700px) {
+  .halaman { padding-inline: 12px; }
+  .namaSekolah { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kelasAktif { min-width: 0; }
+  .dock { gap: 6px; padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .muncul { animation: none; }
+  .babTombol { transition: none; }
+  .bab .babTombol { transform: none !important; }
+}
