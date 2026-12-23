@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  BAB, SLIDE, inisialSekolah, judulSlide, nadaAman, nadaCerita, nadaGagal, nadaMarah, namaBerkas, siswa, slideBab,
+  BAB, SLIDE, inisialSekolah, judulSlide, nadaAman, nadaCerita, nadaGagal, nadaMarah, siswa, slideBab,
 } from "./dataSlide.js";
 import { IKON_YAYASAN } from "./ikonYayasan.js";
 
@@ -40,13 +40,6 @@ test("lencana sekolah memakai dua huruf tanpa jenis sekolah", () => {
   assert.equal(inisialSekolah("SMP Harapan"), "HA");
   assert.equal(inisialSekolah("SMA Negeri"), "SN");
   assert.equal(inisialSekolah(""), "?");
-});
-
-test("nama berkas PPT aman untuk Windows", () => {
-  assert.equal(
-    namaBerkas("SMA Cahaya", "X.1", "Semester 1 · 2026/2027"),
-    "Laporan SMA Cahaya Kelas X.1 Semester 1 2026-2027.pptx",
-  );
 });
 
 test("semua ikon yang dipakai slide dan dock tersedia", () => {

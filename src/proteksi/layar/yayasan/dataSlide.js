@@ -68,8 +68,3 @@ export function inisialSekolah(nama) {
   const huruf = pakai.length === 1 ? pakai[0].slice(0, 2) : pakai[0][0] + pakai[pakai.length - 1][0];
   return huruf.toUpperCase();
 }
-
-export function namaBerkas(sekolah, kelas, periode) {
-  const teks = `Laporan ${sekolah} Kelas ${kelas} ${periode}`;
-  return `${teks.replace(/·/g, "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim()}.pptx`;
-}

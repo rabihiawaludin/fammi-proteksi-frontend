@@ -418,11 +418,8 @@ function F1({ k }) {
 
 const ISI_SLIDE = { A1, B1, C1, C2, D1, D2, D3, D4, D5, E1, F1 };
 
-/**
- * Satu slide 16:9 berukuran tetap 1060 x 596; layar dan ekspor PPT memakai komponen yang sama.
- * `asal` mengganti tombol panah saat diekspor, supaya tiap slide tetap tahu sekolah dan kelasnya.
- */
-export default function Slide({ kelas, nomor, asal, onPindah }) {
+/** Satu slide 16:9 berukuran tetap 1060 x 596. */
+export default function Slide({ kelas, nomor, onPindah }) {
   const slide = SLIDE[nomor];
   const Isi = ISI_SLIDE[slide.id];
   const tombol = (arah, ikon, label) => {
@@ -437,9 +434,9 @@ export default function Slide({ kelas, nomor, asal, onPindah }) {
     <article className={s.slide} data-slide={slide.id} aria-roledescription="slide" aria-label={`${nomor + 1} dari ${SLIDE.length}`}>
       <div className={s.atas}>
         <h1>{judulSlide(slide, kelas.kode)}</h1>
-        {asal ? <span className={s.asal}>{asal}</span> : null}
         <span className={s.hitungan}>{nomor + 1} / {SLIDE.length}</span>
-        {asal ? null : <>{tombol(-1, "west", "Slide sebelumnya")}{tombol(1, "east", "Slide berikutnya")}</>}
+        {tombol(-1, "west", "Slide sebelumnya")}
+        {tombol(1, "east", "Slide berikutnya")}
       </div>
       <Isi k={kelas} />
     </article>

@@ -22,7 +22,6 @@
 
 .atas { display: flex; align-items: center; gap: 12px; flex: none; }
 .atas h1 { flex: 1; min-width: 280px; font-size: 24px; font-weight: 400; line-height: 1.25; color: #2b0572; }
-.asal { font-size: 12px; color: #5e5e5e; white-space: nowrap; }
 .hitungan { display: flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; background: #f3f3f3; font-size: 16px; white-space: nowrap; }
 .panah { width: 40px; height: 40px; border-radius: 50%; background: #f3f3f3; color: #000000; display: flex; align-items: center; justify-content: center; }
 .panah:hover:not(:disabled) { background: #eeeaff; color: #521fac; }

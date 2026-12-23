@@ -55,8 +55,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        // Pembuat PDF dan PPT besar dan jarang dipakai; diambil saat tombolnya ditekan.
-        globIgnores: ["**/buatLaporan-*.js", "**/buatPptx-*.js", "**/LaporanYayasan-*"],
+        // Layar yayasan hanya dibuka akun yayasan dan admin; diambil saat dibuka.
+        globIgnores: ["**/LaporanYayasan-*"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         runtimeCaching: [
           {

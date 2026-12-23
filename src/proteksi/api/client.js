@@ -347,11 +347,6 @@ export async function apiGimDaerahSekolah() {
   return apiFetch("/api/v1/gim/daerah-sekolah");
 }
 
-/** Isi PDF hasil HEART untuk anak orang tua yang masuk. */
-export async function apiLaporanPdf(heartId) {
-  return apiFetch(`/api/v1/heart/results/${heartId}/pdf`, { method: "POST" });
-}
-
 /** Sekolah di bawah yayasan, masing-masing dengan laporan terbarunya yang sudah terbit. */
 export async function apiYayasanLaporan() {
   return apiFetch("/api/v1/yayasan/laporan");

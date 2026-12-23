@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../api/AuthContext";
 import { apiYayasanLaporan, apiYayasanLaporanShow } from "../../api/client";
 import { Ikon } from "./bagianSlide.jsx";
-import { SLIDE, inisialSekolah, namaBerkas } from "./dataSlide.js";
+import { SLIDE, inisialSekolah } from "./dataSlide.js";
 import Dock from "./Dock.jsx";
 import Slide from "./Slide.jsx";
 import s from "./LaporanYayasan.module.css";
@@ -71,7 +71,6 @@ export default function LaporanYayasan({ tinjau = null }) {
   const [nomor, setNomor] = useState(0);
   const [gagal, setGagal] = useState(false);
   const [coba, setCoba] = useState(0);
-  const [unduh, setUnduh] = useState(null);
   const skala = useSkala();
 
   useEffect(() => {
@@ -117,22 +116,6 @@ export default function LaporanYayasan({ tinjau = null }) {
   }, []);
 
   const kelas = laporan?.kelas.find((x) => x.kode === kode) ?? null;
-
-  async function unduhPpt() {
-    setUnduh("proses");
-    try {
-      const { unduhPptx } = await import("./buatPptx.jsx");
-      await unduhPptx({
-        kelas,
-        asal: `${laporan.sekolah} · ${laporan.periode}`,
-        nama: namaBerkas(laporan.sekolah, kelas.kode, laporan.periode),
-      });
-      setUnduh(null);
-    } catch (e) {
-      console.error(e);
-      setUnduh("gagal");
-    }
-  }
 
   function ulangi() {
     setGagal(false);
@@ -196,25 +179,19 @@ export default function LaporanYayasan({ tinjau = null }) {
         {tinjau ? <span className={s.tinjau}>Tinjauan admin</span> : null}
         <span className={s.renggang} />
         {kelas ? (
-          <>
-            <Pilihan
-              kanan
-              label={`Pilih kelas, sekarang ${kode}`}
-              tombol={<><Ikon nama="groups" ukuran={24} /><b>Kelas</b><span className={s.kelasAktif}>{kode}</span><Ikon nama="expand_more" ukuran={24} /></>}
-            >
-              {laporan.kelas.map((x) => (
-                <button key={x.kode} type="button" role="menuitemradio" aria-checked={x.kode === kode} onClick={() => setKode(x.kode)}>
-                  <span>Kelas {x.kode}</span><small>{x.n} siswa</small>
-                </button>
-              ))}
-            </Pilihan>
-            <button type="button" className={s.tombol} disabled={unduh === "proses"} onClick={unduhPpt}>
-              <Ikon nama="file_download" ukuran={24} /><b>{unduh === "proses" ? "Menyiapkan PPT..." : "Download Laporan"}</b>
-            </button>
-          </>
+          <Pilihan
+            kanan
+            label={`Pilih kelas, sekarang ${kode}`}
+            tombol={<><Ikon nama="groups" ukuran={24} /><b>Kelas</b><span className={s.kelasAktif}>{kode}</span><Ikon nama="expand_more" ukuran={24} /></>}
+          >
+            {laporan.kelas.map((x) => (
+              <button key={x.kode} type="button" role="menuitemradio" aria-checked={x.kode === kode} onClick={() => setKode(x.kode)}>
+                <span>Kelas {x.kode}</span><small>{x.n} siswa</small>
+              </button>
+            ))}
+          </Pilihan>
         ) : null}
       </header>
-      {unduh === "gagal" ? <p className={s.gagalUnduh} role="alert">PPT belum berhasil dibuat. Coba tekan Download Laporan lagi.</p> : null}
       <main className={s.utama}>{isi}</main>
       {kelas && !gagal ? <Dock nomor={nomor} onPindah={pindah} /> : null}
     </div>
