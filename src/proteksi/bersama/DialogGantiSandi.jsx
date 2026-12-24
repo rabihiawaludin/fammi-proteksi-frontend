@@ -60,7 +60,7 @@ export function FormSandi({ judulId, pertamaRef, onBatal, onSimpan, wajib = fals
       });
     } catch (e2) {
       const pesan =
-        e2?.data?.errors?.password?.[0] ||
+        tr(e2?.data?.errors?.password?.[0]) ||
         e2?.data?.message ||
         e2?.message ||
         tr("Password belum tersimpan. Coba lagi.");
